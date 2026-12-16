@@ -646,9 +646,17 @@
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
   .grid-2 > * { min-width: 0; }
   @media (max-width: 520px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
   .field {
     width: 100%;
     min-width: 0;
+    min-height: 33px;
     padding: 7px 10px;
     border-radius: 7px;
     border: 1px solid var(--border-strong);
@@ -883,6 +891,7 @@
   };
   let pullInFlight = null;
   let lastPullAt = 0;
+  let lastBranchesFetchAt = 0;
 
   function openVaultDb() {
     return new Promise((resolve, reject) => {
@@ -1562,21 +1571,81 @@
 
   async function discoverRepoTrips(cfg = getGhCfg()) {
     if (!cfg.repo) return [];
-    const branch = cfg.branch || 'main';
-    const headers = { 'Accept': 'application/vnd.github+json' };
-    if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
-    const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-    if (!res.ok) return cfg.knownTrips || [];
-    const entries = await res.json();
-    if (!Array.isArray(entries)) return cfg.knownTrips || [];
-    const dirs = entries
-      .filter((e) => e.type === 'dir' && !e.name.startsWith('.') && e.name !== 'attachments')
-      .map((e) => e.name)
-      .sort();
-    const updated = { ...cfg, knownTrips: dirs };
-    if (!updated.trip && dirs.length === 1) updated.trip = dirs[0];
-    saveGhCfg(updated);
-    return dirs;
+    try {
+      const branch = cfg.branch || 'main';
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+      const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+      if (!res.ok) return getGhCfg().knownTrips || [];
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return getGhCfg().knownTrips || [];
+      const dirs = entries
+        .filter((e) => e.type === 'dir' && !e.name.startsWith('.') && e.name !== 'attachments')
+        .map((e) => e.name)
+        .sort();
+      const latest = getGhCfg();
+      if (latest.repo === cfg.repo) {
+        const updated = { ...latest, knownTrips: dirs };
+        if (!updated.trip && dirs.length === 1) updated.trip = dirs[0];
+        saveGhCfg(updated);
+      }
+      return dirs;
+    } catch (_) {
+      return getGhCfg().knownTrips || [];
+    }
+  }
+
+  function sortBranches(names) {
+    return Array.from(new Set((names || []).filter(Boolean))).sort((a, b) => {
+      if (a === 'main') return -1;
+      if (b === 'main') return 1;
+      return a.localeCompare(b);
+    });
+  }
+
+  async function discoverRepoBranches(cfg = getGhCfg()) {
+    if (!cfg.repo) return [];
+    try {
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+      const res = await fetch(`https://api.github.com/repos/${cfg.repo}/branches?per_page=100`, { headers, cache: 'no-store' });
+      if (!res.ok) return getGhCfg().knownBranches || [];
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return getGhCfg().knownBranches || [];
+      const names = sortBranches(entries.map((b) => b && b.name));
+      const latest = getGhCfg();
+      if (latest.repo === cfg.repo) {
+        lastBranchesFetchAt = Date.now();
+        saveGhCfg({ ...latest, knownBranches: names });
+      }
+      return names;
+    } catch (_) {
+      return getGhCfg().knownBranches || [];
+    }
+  }
+
+  function buildBranchOptions(knownBranches, currentBranch) {
+    const cur = (currentBranch || 'main').trim() || 'main';
+    const known = sortBranches(knownBranches);
+    const list = known.length ? [...known] : ['main'];
+    if (!list.includes(cur)) list.push(cur);
+    const opts = list.map((b) => ({
+      value: b,
+      label: (known.length && !known.includes(b)) ? `${b} (not on remote)` : b
+    }));
+    opts.push({ value: '__custom__', label: 'Other branch / ref…' });
+    return { cur, opts };
+  }
+
+  function populateBranchSelect(sel, knownBranches, currentBranch) {
+    if (!sel || sel.value === '__custom__') return;
+    const { cur, opts } = buildBranchOptions(knownBranches, currentBranch);
+    const sig = JSON.stringify(opts);
+    if (sel.dataset.optsSig !== sig) {
+      sel.innerHTML = opts.map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+      sel.dataset.optsSig = sig;
+    }
+    sel.value = cur;
   }
 
   function formatSyncStatusHtml(cfg = getGhCfg()) {
@@ -1627,7 +1696,8 @@
     }
   }
 
-  async function pullFromGitHub(silent = false) {
+  async function pullFromGitHub(silent = false, opts = {}) {
+    const forcePdfs = opts.forcePdfs !== undefined ? !!opts.forcePdfs : !silent;
     if (pullInFlight) {
       if (silent) return pullInFlight;
       try { await pullInFlight; } catch (_) {}
@@ -1661,6 +1731,7 @@
           }
         }
         if (res.status === 401 || res.status === 403) throw new Error(`Auth failed (HTTP ${res.status}) — check PAT`);
+        if (res.status === 404) throw new Error(`HTTP 404 — check branch (${branch}) or trip folder`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const changed = !silent || !state.md || (data.sha && data.sha !== state.sha);
@@ -1690,18 +1761,24 @@
         await Promise.all(Array.from({ length: 4 }, async () => {
           while (queue.length) {
             const fname = queue.shift();
-            if (silent && (await idbGet(idbPdfKey(fname, ns)))) continue;
+            if (!forcePdfs && (await idbGet(idbPdfKey(fname, ns)))) continue;
             try {
               const pRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders });
               if (pRes.ok) {
                 const pb = new Blob([await pRes.blob()], { type: 'application/pdf' });
                 await idbPut(idbPdfKey(fname, ns), pb);
-                registerPdfBlobUrl(fname, pb, ns, !silent);
+                registerPdfBlobUrl(fname, pb, ns, forcePdfs);
               }
             } catch (_) {}
           }
         }));
 
+        if (!silent && forcePdfs) {
+          discoverRepoBranches(curCfg).then((names) => {
+            const s = document.getElementById('ghBranchSelect');
+            if (s && getGhCfg().repo === curCfg.repo) populateBranchSelect(s, names, getGhCfg().branch || 'main');
+          });
+        }
         if (!silent) showToast('Synced');
       } catch (err) {
         if (!silent) showToast('Pull failed: ' + err.message);
@@ -1767,28 +1844,42 @@
     const syncPanel = document.createElement('div');
     syncPanel.className = 'panel';
     const trips = Array.from(new Set([...(cfg.knownTrips || []), ...(cfg.trip ? [cfg.trip] : [])]));
+    const activeBranch = (cfg.branch || 'main').trim() || 'main';
     syncPanel.innerHTML = `
       <h3>Trips &amp; GitHub Sync</h3>
-      <p class="sync-note">Read-only viewer. Syncs automatically when opened; change the branch to preview a PR. Make edits in GitHub.</p>
+      <p class="sync-note">Read-only viewer. Syncs automatically when opened; pick a branch to preview a PR. Make edits in GitHub.</p>
       <div class="grid-2">
-        <input id="ghRepoInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner/trips (private repo)" value="${escapeHtml(cfg.repo || '')}">
-        <div style="display:flex;gap:6px">
-          ${trips.length ? `
-            <select id="ghTripSelect" class="field" style="flex:1">
-              <option value=""${!cfg.trip ? ' selected' : ''}>(repo root)</option>
-              ${trips.map((t) => `<option value="${escapeHtml(t)}"${cfg.trip === t ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}
-            </select>
-          ` : ''}
-          <input id="ghTripInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" placeholder="Trip folder (e.g. trip-2027)" value="${escapeHtml(cfg.trip || '')}">
+        <div>
+          <label class="field-label" for="ghRepoInput">Repository</label>
+          <input id="ghRepoInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner/trips (private repo)" value="${escapeHtml(cfg.repo || '')}">
+        </div>
+        <div>
+          <label class="field-label" for="${trips.length ? 'ghTripSelect' : 'ghTripInput'}">Trip folder</label>
+          <div style="display:flex;gap:6px">
+            ${trips.length ? `
+              <select id="ghTripSelect" class="field" style="flex:1">
+                <option value=""${!cfg.trip ? ' selected' : ''}>(repo root)</option>
+                ${trips.map((t) => `<option value="${escapeHtml(t)}"${cfg.trip === t ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+              </select>
+            ` : ''}
+            <input id="ghTripInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" placeholder="e.g. trip-2027" value="${escapeHtml(cfg.trip || '')}">
+          </div>
         </div>
       </div>
       <div class="grid-2">
-        <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Fine-grained PAT (Contents: Read-only)" value="${escapeHtml(cfg.token || '')}">
-        <input id="ghBranchInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Branch (default: main)" value="${escapeHtml(cfg.branch || 'main')}">
+        <div>
+          <label class="field-label" for="ghTokenInput">Token (read-only)</label>
+          <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Fine-grained PAT (Contents: Read-only)" value="${escapeHtml(cfg.token || '')}">
+        </div>
+        <div>
+          <label class="field-label" for="ghBranchSelect">Branch</label>
+          <select id="ghBranchSelect" class="field"></select>
+          <input id="ghBranchInput" class="field" style="display:none;margin-top:6px" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Branch, tag, or commit SHA" value="${escapeHtml(activeBranch)}">
+        </div>
       </div>
       <div class="btn-group">
         <button class="btn solid" id="pullGhBtn">Pull</button>
-        <button class="btn" id="saveCfgBtn">Save &amp; List Trips</button>
+        <button class="btn" id="saveCfgBtn">Save &amp; Refresh Lists</button>
       </div>
       <div class="sync-status" id="syncStatusLine">${formatSyncStatusHtml(cfg)}</div>
       <div class="btn-group" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
@@ -1807,18 +1898,49 @@
         await switchActiveTrip(tripSel.value);
       };
     }
+    const branchSel = syncPanel.querySelector('#ghBranchSelect');
+    const branchInp = syncPanel.querySelector('#ghBranchInput');
+    populateBranchSelect(branchSel, cfg.knownBranches, activeBranch);
+
     const persistSyncForm = () => {
+      const prevCfg = getGhCfg();
+      const nextRepo = document.getElementById('ghRepoInput').value.trim();
+      const chosenBranch = branchSel.value === '__custom__'
+        ? (branchInp.value.trim() || prevCfg.branch || 'main')
+        : (branchSel.value || 'main');
+      const repoChanged = nextRepo !== (prevCfg.repo || '');
       const nextCfg = {
-        ...getGhCfg(),
-        repo: document.getElementById('ghRepoInput').value.trim(),
+        ...prevCfg,
+        ...(repoChanged ? { knownTrips: [], knownBranches: [] } : {}),
+        repo: nextRepo,
         trip: tripInp.value.trim(),
-        branch: document.getElementById('ghBranchInput').value.trim() || 'main',
+        branch: chosenBranch,
         token: document.getElementById('ghTokenInput').value.trim()
       };
+      if (repoChanged) lastBranchesFetchAt = 0;
       saveGhCfg(nextCfg);
       refreshSyncStatusLine();
       return nextCfg;
     };
+    branchSel.onchange = () => {
+      if (branchSel.value === '__custom__') {
+        branchInp.style.display = '';
+        branchInp.value = '';
+        branchInp.focus();
+        return;
+      }
+      branchInp.style.display = 'none';
+      branchInp.value = branchSel.value;
+      const nextCfg = persistSyncForm();
+      if (nextCfg.repo) pullFromGitHub(false, { forcePdfs: false });
+    };
+    branchInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nextCfg = persistSyncForm();
+        if (nextCfg.repo) pullFromGitHub(false, { forcePdfs: false });
+      }
+    });
     ['#ghRepoInput', '#ghTripInput', '#ghBranchInput', '#ghTokenInput'].forEach((sel) => {
       const el = syncPanel.querySelector(sel);
       if (el) el.addEventListener('change', persistSyncForm);
@@ -1827,15 +1949,28 @@
       const prevTrip = getGhCfg().trip || '';
       const nextCfg = persistSyncForm();
       const nextTrip = nextCfg.trip;
-      const found = await discoverRepoTrips(nextCfg);
+      const [foundTrips, foundBranches] = await Promise.all([
+        discoverRepoTrips(nextCfg),
+        discoverRepoBranches(nextCfg)
+      ]);
       if (nextTrip !== prevTrip || (!nextTrip && getGhCfg().trip)) {
         await switchActiveTrip(getGhCfg().trip || '');
       } else {
         render();
       }
-      showToast(found.length ? `Saved (${found.length} trip${found.length > 1 ? 's' : ''} found)` : 'Saved');
+      const bits = [];
+      if (foundTrips.length) bits.push(`${foundTrips.length} trip${foundTrips.length > 1 ? 's' : ''}`);
+      if (foundBranches.length) bits.push(`${foundBranches.length} branch${foundBranches.length > 1 ? 'es' : ''}`);
+      showToast(bits.length ? `Saved (${bits.join(', ')})` : 'Saved');
     };
-    syncPanel.querySelector('#pullGhBtn').onclick = () => { persistSyncForm(); pullFromGitHub(false); };
+    syncPanel.querySelector('#pullGhBtn').onclick = () => { persistSyncForm(); pullFromGitHub(false, { forcePdfs: true }); };
+
+    if (cfg.repo && cfg.token && navigator.onLine !== false && Date.now() - lastBranchesFetchAt > 15000) {
+      discoverRepoBranches(cfg).then((names) => {
+        const s = document.getElementById('ghBranchSelect');
+        if (s && getGhCfg().repo === cfg.repo) populateBranchSelect(s, names, getGhCfg().branch || 'main');
+      });
+    }
     syncPanel.querySelector('#exportBundleBtn').onclick = exportStandaloneOfflineHtml;
 
     syncPanel.querySelector('#openFileBtn').onclick = () => document.getElementById('localFileInput').click();
@@ -1870,7 +2005,7 @@
       banner.querySelector('button').onclick = () => {
         saveGhCfg({ ...getGhCfg(), branch: 'main' });
         render();
-        pullFromGitHub(false);
+        pullFromGitHub(false, { forcePdfs: false });
       };
       main.appendChild(banner);
     }
