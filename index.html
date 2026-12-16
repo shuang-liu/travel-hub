@@ -114,15 +114,6 @@
     align-items: center;
     gap: 6px;
   }
-  .dirty-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--warn);
-    display: none;
-  }
-  .dirty-dot.show { display: inline-block; }
-
   .search-wrap {
     position: relative;
     flex: 1;
@@ -172,16 +163,6 @@
   }
   .ghost-btn:hover { color: var(--text); border-color: var(--border-strong); text-decoration: none; }
 
-  .ghost-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  :root[data-theme="dark"] .ghost-btn.active { color: #071318; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .ghost-btn.active { color: #071318; }
-  }
-
   /* Self-explanatory 3-way Theme Segmented Pill */
   .theme-seg {
     display: inline-flex;
@@ -229,198 +210,26 @@
     .theme-opt { padding: 3.5px 4.5px; font-size: 11px; }
   }
 
-  /* In-Place Edit Mode Cues & Block WYSIWYG Editor */
-  body.edit-mode .editable-block {
-    position: relative;
-    border-radius: 7px;
-    outline: 1px dashed var(--border-strong);
-    outline-offset: 3px;
-    cursor: text;
-    transition: outline-color 0.12s ease, background 0.12s ease;
-  }
-  body.edit-mode .editable-block:hover {
-    outline-color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .card-edit-bar {
+  .branch-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
-    margin-top: 10px;
-    padding-top: 9px;
-    border-top: 1px dashed var(--border);
-  }
-  .section-card .card-edit-bar {
-    margin: 0;
-    padding: 8px 15px;
-    border-top: 1px dashed var(--border);
-  }
-
-  .inline-editor {
-    background: var(--surface);
-    border: 1.5px solid var(--accent);
-    border-radius: 10px;
-    padding: 9px 10px;
-    margin: 6px 0;
-    min-width: 0;
-    max-width: 100%;
-    box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.18);
-  }
-  .ie-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 7px;
-  }
-  .ie-tools {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .ie-tool {
-    border: 1px solid var(--border);
-    background: var(--surface-subtle);
-    color: var(--text);
-    border-radius: 6px;
-    padding: 3.5px 7.5px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    line-height: 1.2;
-  }
-  .ie-tool:hover { border-color: var(--border-strong); }
-  .ie-badge {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 2px 6px;
-    background: var(--surface-subtle);
-    border-radius: 5px;
-  }
-  .ie-mode-seg {
-    display: inline-flex;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1.5px;
-  }
-  .ie-mode-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 7px;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  .ie-mode-btn.active {
-    background: var(--surface);
-    color: var(--text);
-  }
-  .ie-link-bar {
-    display: none;
-    align-items: center;
-    gap: 5px;
-    margin-bottom: 7px;
-    padding: 5px 7px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-  }
-  .ie-link-bar.show { display: flex; flex-wrap: wrap; }
-  .ie-link-input {
-    flex: 1;
-    min-width: 140px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text);
-    border-radius: 5px;
-    padding: 4px 7px;
-    font-size: 12px;
-    outline: none;
-  }
-  .ie-rich {
-    min-height: 40px;
-    padding: 8px 10px;
-    border: 1px solid var(--border-strong);
-    border-radius: 7px;
-    background: var(--surface-subtle);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.58;
-    outline: none;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    min-width: 0;
-  }
-  .ie-rich:focus {
-    background: var(--surface);
-    border-color: var(--accent);
-  }
-  .ie-rich a.ce-link {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .ie-rich code.ce-code {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    padding: 0 4px;
-    overflow-wrap: anywhere;
-  }
-  .ie-rich span.ce-pdf {
-    display: inline-flex;
-    align-items: center;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--accent-text);
     background: var(--accent-soft);
-    border-radius: 5px;
-    padding: 1px 6px;
-    margin: 0 1px;
-    user-select: all;
-    max-width: 100%;
-    white-space: normal;
+    border: 1px solid var(--border);
+    color: var(--accent-text);
+    border-radius: 9px;
+    padding: 6px 11px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
-  .ie-raw {
-    width: 100%;
-    min-height: 76px;
-    padding: 8px 10px;
-    border: 1px solid var(--border-strong);
-    border-radius: 7px;
-    background: var(--surface-subtle);
-    color: var(--text);
+  .branch-banner code {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.5;
-    resize: vertical;
-    outline: none;
-    overflow-wrap: anywhere;
-  }
-  .ie-raw:focus { background: var(--surface); border-color: var(--accent); }
-  .ie-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-  .ie-danger { color: #dc2626; }
-  :root[data-theme="dark"] .ie-danger { color: #f87171; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .ie-danger { color: #f87171; }
+    font-weight: 600;
+    font-size: 11.5px;
   }
 
   main { max-width: 780px; margin: 0 auto; padding: 12px 14px 24px; }
@@ -769,13 +578,29 @@
     min-width: 0;
   }
   .task-row:last-child { border-bottom: none; }
-  .task-row input[type="checkbox"] {
+  .task-check {
     width: 15px;
     height: 15px;
     margin-top: 3.5px;
-    accent-color: var(--accent);
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-subtle);
     flex-shrink: 0;
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .task-check svg { width: 10px; height: 10px; display: block; }
+  .task-row.done .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  :root[data-theme="dark"] .task-row.done .task-check { color: #071318; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .task-row.done .task-check { color: #071318; }
   }
   .task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
@@ -796,6 +621,28 @@
     overflow-wrap: anywhere;
   }
   .panel h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .sync-note {
+    margin: -2px 0 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .sync-status {
+    margin-top: 9px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sync-status code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+  }
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
   .grid-2 > * { min-width: 0; }
   @media (max-width: 520px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -929,16 +776,12 @@
   <div class="top-inner">
     <span class="title-mark">
       <span id="docTitleMark">Travel Hub</span>
-      <span id="dirtyDot" class="dirty-dot" title="Unsaved / unsynced local edits"></span>
     </span>
     <div class="search-wrap">
       <input id="searchInput" class="search-input" type="search" placeholder="Search...">
       <button id="clearSearchBtn" class="clear-search" aria-label="Clear">&times;</button>
     </div>
-    <button class="ghost-btn" id="editModeBtn" title="Toggle tap-to-edit mode">Edit</button>
-    <button class="ghost-btn" id="undoBtn" style="display:none" title="Undo last edit">Undo</button>
     <button class="ghost-btn" id="expandToggleBtn">Expand<span class="hide-xs"> all</span></button>
-    <button class="ghost-btn" id="removeDoneBtn" style="display:none">Remove done</button>
     <div class="theme-seg" role="group" aria-label="Color theme">
       <button type="button" class="theme-opt" data-theme-opt="light" title="Light theme" aria-label="Light theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
@@ -990,8 +833,19 @@
     return t || 'default';
   }
   function keyMd(ns = activeTripNamespace()) { return `th_md_v1:${ns}`; }
-  function keyDirty(ns = activeTripNamespace()) { return `th_dirty_v1:${ns}`; }
   function keySha(ns = activeTripNamespace()) { return `th_sha_v1:${ns}`; }
+  function keySynced(ns = activeTripNamespace()) { return `th_synced_v1:${ns}`; }
+  function clearLegacyDirty(ns = activeTripNamespace()) {
+    const legacyKey = `th_dirty_v1:${ns}`;
+    const val = lsGet(legacyKey);
+    if (val === null) return false;
+    lsRemove(legacyKey);
+    if (val === '1') {
+      lsRemove(keySha(ns));
+      return true;
+    }
+    return false;
+  }
   function idbPdfKey(fname, ns = activeTripNamespace()) { return `pdf:${ns}:${fname}`; }
   function idbMdKey(ns = activeTripNamespace()) { return `md:${ns}`; }
   function ghTripPrefix(cfg = getGhCfg()) {
@@ -1016,20 +870,19 @@
     return blob;
   }
 
+  clearLegacyDirty();
   const state = {
     md: lsGet(keyMd()) || (embeddedBundle?.md || ''),
-    dirty: lsGet(keyDirty()) === '1',
     sha: lsGet(keySha()) || '',
     tab: 'itinerary',
     activeLeg: 'all',
     query: '',
     allExpanded: false,
     openDays: new Set(),
-    editMode: false,
-    activeEdit: null,
-    undoStack: [],
     parsed: null
   };
+  let pullInFlight = null;
+  let lastPullAt = 0;
 
   function openVaultDb() {
     return new Promise((resolve, reject) => {
@@ -1112,28 +965,6 @@
     p.then(() => showToast(`Copied ${val}`)).catch(() => showToast('Copy failed'));
   }
 
-  function updateDirtyIndicator() {
-    document.getElementById('dirtyDot').classList.toggle('show', state.dirty);
-  }
-
-  async function saveToLocalServer(mdText) {
-    if (!['127.0.0.1', 'localhost'].includes(location.hostname)) return false;
-    try {
-      const r = await fetch('./plan.md', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'text/markdown;charset=utf-8' },
-        body: mdText
-      });
-      if (r.ok) {
-        state.dirty = false;
-        lsSet(keyDirty(), '0');
-        updateDirtyIndicator();
-        return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
   const IDB_GH_CFG = 'cfg:gh';
   function requestPersistentVault() {
     try { navigator.storage?.persist?.().catch(() => {}); } catch (_) {}
@@ -1176,13 +1007,12 @@
     if (!merged.branch && recovered.branch) merged.branch = recovered.branch;
     saveGhCfg(merged);
     const ns = activeTripNamespace();
+    clearLegacyDirty(ns);
     if (!state.md) {
       state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || (embeddedBundle?.md || '');
-      state.dirty = lsGet(keyDirty(ns)) === '1';
       state.sha = lsGet(keySha(ns)) || '';
       if (state.md) {
         state.parsed = parsePlan(state.md);
-        updateDirtyIndicator();
         render();
       }
     }
@@ -1240,24 +1070,18 @@
       const item = typeof lineObjs[i] === 'object' ? lineObjs[i] : { idx: -1, line: lineObjs[i] };
       const trimmed = item.line.trim();
       if (!trimmed || trimmed === '---') { closeUl(); continue; }
-      const editAttr = item.idx >= 0 ? ` class="editable-block" data-edit-line="${item.idx}"` : '';
-      if (state.activeEdit && state.activeEdit.lineIdx === item.idx && state.activeEdit.endLineIdx === item.idx) {
-        closeUl();
-        html += `<div data-editor-mount="${item.idx}"></div>`;
-        continue;
-      }
       if (trimmed.startsWith('>')) {
         closeUl();
-        html += `<p${editAttr}>${renderInline(trimmed.replace(/^>\s?/, ''))}</p>`;
+        html += `<p>${renderInline(trimmed.replace(/^>\s?/, ''))}</p>`;
         continue;
       }
       if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         if (!inUl) { html += '<ul>'; inUl = true; }
-        html += `<li${editAttr}>${renderInline(trimmed.slice(2))}</li>`;
+        html += `<li>${renderInline(trimmed.slice(2))}</li>`;
         continue;
       }
       closeUl();
-      html += `<p${editAttr}>${renderInline(trimmed)}</p>`;
+      html += `<p>${renderInline(trimmed)}</p>`;
     }
     closeUl();
     return `<div class="md-prose">${html}</div>`;
@@ -1351,529 +1175,6 @@
     const label = (shortH1 && shortH1.length <= 18) ? shortH1 : fallbackSlug;
     el.textContent = label;
     document.title = raw ? `${label} · Travel Hub` : 'Travel Hub';
-  }
-
-  // --- Lossless Single-Block Rich WYSIWYG <-> Markdown Engine ---
-  function splitBlockPrefix(rawLine) {
-    let m;
-    if ((m = rawLine.match(/^(#{1,6}\s+)(.*)$/))) {
-      return { prefix: m[1], badge: m[1].trim(), body: m[2] };
-    }
-    if ((m = rawLine.match(/^(\s*-\s+\[[ xX]\]\s+)(.*)$/))) {
-      return { prefix: m[1], badge: 'Task', body: m[2] };
-    }
-    if ((m = rawLine.match(/^(\s*-\s+\*\*(?:路线[^*]*|行程概览|航班(?:通行证)?|火车(?:通行证)?|高铁(?:通行证)?|交通(?:参考|通行证)?|渡轮(?:通行证)?|租车(?:通行证)?|包车(?:通行证)?|接送(?:通行证)?|住宿(?:通行证|待定)?|酒店(?:通行证)?|规划(?:方案)?|待定(?:方案)?|(?:乘客|Passenger|Traveler|Pax)\s*[·•:-]?\s*[^*]+?|Route[^*]*|Drive[^*]*|Flight|Train|Rail|Transit|Transfer|Ferry|Car|Rental|Stay|Hotel|Lodging|Pass|Ticket|Plan|Status)[：:]\*\*\s*)(.*)$/i))) {
-      const tag = m[1].replace(/^\s*-\s+\*\*/, '').replace(/[：:]\*\*\s*$/, '');
-      return { prefix: m[1], badge: tag, body: m[2] };
-    }
-    if ((m = rawLine.match(/^(\s*[-*]\s+)(.*)$/))) {
-      return { prefix: m[1], badge: 'Bullet', body: m[2] };
-    }
-    if ((m = rawLine.match(/^(\s*>\s*)(.*)$/))) {
-      return { prefix: m[1], badge: 'Note', body: m[2] };
-    }
-    return { prefix: '', badge: 'Text', body: rawLine };
-  }
-
-  function mdInlineToRichHtml(md) {
-    const tokenRe = /\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)|\*\*((?:[^*]|\*(?!\*))+)\*\*|`([^`]+)`/g;
-    let out = '';
-    let last = 0;
-    let m;
-    while ((m = tokenRe.exec(md)) !== null) {
-      if (m.index > last) out += escapeHtml(md.slice(last, m.index));
-      if (m[1] !== undefined) {
-        const label = m[1];
-        const href = m[2];
-        if (href.toLowerCase().endsWith('.pdf')) {
-          out += `<span class="ce-pdf" contenteditable="false" data-href="${escapeHtml(href)}" data-label="${escapeHtml(label)}">${escapeHtml(label)}</span>\u200B`;
-        } else {
-          out += `<a class="ce-link" href="${escapeHtml(href)}" data-href="${escapeHtml(href)}">${mdInlineToRichHtml(label)}</a>`;
-        }
-      } else if (m[3] !== undefined) {
-        out += `<strong>${mdInlineToRichHtml(m[3])}</strong>`;
-      } else if (m[4] !== undefined) {
-        out += `<code class="ce-code">${escapeHtml(m[4])}</code>`;
-      }
-      last = tokenRe.lastIndex;
-    }
-    if (last < md.length) out += escapeHtml(md.slice(last));
-    return out;
-  }
-
-  function richDomToMdInline(root) {
-    function walk(node) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        return node.nodeValue.replace(/\u200B/g, '').replace(/\u00A0/g, ' ');
-      }
-      if (node.nodeType !== Node.ELEMENT_NODE) return '';
-      const tag = node.tagName;
-      if (tag === 'BR') return ' ';
-      if (node.classList.contains('ce-pdf')) {
-        return `[${node.getAttribute('data-label') || node.textContent}](${node.getAttribute('data-href') || ''})`;
-      }
-      if (tag === 'CODE') {
-        const txt = node.textContent.replace(/\u200B/g, '').replace(/\u00A0/g, ' ');
-        return txt ? '`' + txt + '`' : '';
-      }
-      const inner = Array.from(node.childNodes).map(walk).join('');
-      if (tag === 'A') {
-        const href = node.getAttribute('data-href') || node.getAttribute('href') || '';
-        return inner ? `[${inner}](${href})` : '';
-      }
-      if (tag === 'STRONG' || tag === 'B') {
-        const sm = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
-        return (sm && sm[2]) ? `${sm[1]}**${sm[2]}**${sm[3]}` : inner;
-      }
-      if (tag === 'EM' || tag === 'I') {
-        const sm = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
-        return (sm && sm[2]) ? `${sm[1]}*${sm[2]}*${sm[3]}` : inner;
-      }
-      return inner;
-    }
-    return Array.from(root.childNodes).map(walk).join('').replace(/\s*\n\s*/g, ' ');
-  }
-
-  function commitMdChange(newMd, toastMsg = '') {
-    if (newMd === state.md) return;
-    state.undoStack.push(state.md);
-    if (state.undoStack.length > 25) state.undoStack.shift();
-    state.md = newMd;
-    state.dirty = true;
-    lsSet(keyMd(), state.md);
-    lsSet(keyDirty(), '1');
-    idbPut(idbMdKey(), state.md);
-    state.parsed = parsePlan(state.md);
-    updateDirtyIndicator();
-    updateUndoButton();
-    saveToLocalServer(state.md);
-    if (toastMsg) showToast(toastMsg);
-  }
-
-  function updateUndoButton() {
-    const btn = document.getElementById('undoBtn');
-    if (!btn) return;
-    btn.style.display = state.undoStack.length > 0 ? '' : 'none';
-  }
-
-  function undoLastEdit() {
-    if (!state.undoStack.length) return;
-    const prev = state.undoStack.pop();
-    state.activeEdit = null;
-    state.md = prev;
-    state.dirty = true;
-    lsSet(keyMd(), state.md);
-    lsSet(keyDirty(), '1');
-    idbPut(idbMdKey(), state.md);
-    state.parsed = parsePlan(state.md);
-    updateDirtyIndicator();
-    updateUndoButton();
-    saveToLocalServer(state.md);
-    render();
-    showToast('Undid last change');
-  }
-
-  function findSiblingBounds(lineIdx) {
-    const lines = state.md.split(/\r?\n/);
-    let minIdx = 0;
-    let maxIdx = lines.length - 1;
-    for (let i = lineIdx - 1; i >= 0; i--) {
-      if (/^#{1,4}\s+/.test(lines[i])) { minIdx = i + 1; break; }
-    }
-    for (let i = lineIdx + 1; i < lines.length; i++) {
-      if (/^#{1,4}\s+/.test(lines[i])) { maxIdx = i - 1; break; }
-    }
-    while (maxIdx > minIdx && !lines[maxIdx].trim()) maxIdx--;
-    return { lines, minIdx, maxIdx };
-  }
-
-  function openBlockEditor(lineIdx, endLineIdx = lineIdx, opts = {}) {
-    if (!opts.skipFlush) flushActiveInlineEditor();
-    state.activeEdit = {
-      lineIdx,
-      endLineIdx,
-      mode: (endLineIdx > lineIdx || opts.raw) ? 'raw' : 'rich',
-      isNew: !!opts.isNew
-    };
-    render();
-    requestAnimationFrame(() => {
-      const mount = document.querySelector(`[data-editor-mount="${lineIdx}"]`);
-      const focusEl = mount?.querySelector('.ie-rich, .ie-raw');
-      if (focusEl) {
-        focusEl.focus();
-        if (focusEl.tagName === 'TEXTAREA') {
-          focusEl.selectionStart = focusEl.selectionEnd = focusEl.value.length;
-        } else {
-          const sel = window.getSelection();
-          const range = document.createRange();
-          range.selectNodeContents(focusEl);
-          range.collapse(false);
-          sel.removeAllRanges();
-          sel.addRange(range);
-        }
-        mount.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-    });
-  }
-
-  function insertNewItemAt(afterLineIdx, prefixStr = '- ') {
-    flushActiveInlineEditor();
-    const lines = state.md.split(/\r?\n/);
-    const insertIdx = Math.min(lines.length, afterLineIdx + 1);
-    lines.splice(insertIdx, 0, prefixStr);
-    commitMdChange(lines.join('\n'));
-    openBlockEditor(insertIdx, insertIdx, { isNew: true, skipFlush: true });
-  }
-
-  function buildInlineEditorDom(editState) {
-    const { lineIdx, endLineIdx } = editState;
-    const allLines = state.md.split(/\r?\n/);
-    const sliceLines = allLines.slice(lineIdx, endLineIdx + 1);
-    const isMulti = endLineIdx > lineIdx;
-    const rawInitial = sliceLines.join('\n');
-    const split = isMulti ? { prefix: '', badge: `Lines ${lineIdx + 1}–${endLineIdx + 1}`, body: rawInitial } : splitBlockPrefix(rawInitial);
-
-    let curMode = isMulti ? 'raw' : editState.mode;
-    let workingRaw = rawInitial;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'inline-editor';
-    wrap.addEventListener('click', (e) => e.stopPropagation());
-
-    const syncDraftFromDom = () => {
-      if (curMode === 'rich') {
-        const richEl = wrap.querySelector('.ie-rich');
-        if (richEl) workingRaw = split.prefix + richDomToMdInline(richEl);
-      } else {
-        const rawEl = wrap.querySelector('.ie-raw');
-        if (rawEl) workingRaw = rawEl.value;
-      }
-    };
-
-    const saveCurrent = (silent = false) => {
-      activeEditorSaveFn = null;
-      syncDraftFromDom();
-      const updatedLines = state.md.split(/\r?\n/);
-      const replacement = workingRaw.split(/\r?\n/);
-      if (editState.isNew && replacement.length === 1 && replacement[0].trim() === split.prefix.trim()) {
-        updatedLines.splice(lineIdx, 1);
-        state.activeEdit = null;
-        commitMdChange(updatedLines.join('\n'));
-        if (!silent) render();
-        return;
-      }
-      const changed = workingRaw !== rawInitial;
-      updatedLines.splice(lineIdx, endLineIdx - lineIdx + 1, ...replacement);
-      state.activeEdit = null;
-      if (changed) commitMdChange(updatedLines.join('\n'), silent ? '' : 'Saved');
-      if (!silent) render();
-    };
-    activeEditorSaveFn = saveCurrent;
-
-    const cancelCurrent = () => {
-      activeEditorSaveFn = null;
-      if (editState.isNew && state.undoStack.length) {
-        undoLastEdit();
-        return;
-      }
-      state.activeEdit = null;
-      render();
-    };
-
-    const paint = () => {
-      const curSplit = isMulti ? split : splitBlockPrefix(workingRaw);
-      split.prefix = curSplit.prefix;
-      split.badge = curSplit.badge;
-      split.body = curSplit.body;
-
-      wrap.innerHTML = `
-        <div class="ie-top">
-          <div class="ie-tools">
-            <span class="ie-badge">${escapeHtml(split.badge)}</span>
-            ${curMode === 'rich' ? `
-              <button type="button" class="ie-tool" data-cmd="bold" title="Bold"><strong>B</strong></button>
-              <button type="button" class="ie-tool" data-cmd="code" title="Code token"><code>Code</code></button>
-              <button type="button" class="ie-tool" data-cmd="link" title="Insert or edit link">Link</button>
-              <button type="button" class="ie-tool" data-cmd="star" title="Toggle ★ priority">★</button>
-            ` : ''}
-          </div>
-          ${!isMulti ? `
-            <div class="ie-mode-seg">
-              <button type="button" class="ie-mode-btn${curMode === 'rich' ? ' active' : ''}" data-mode="rich">Visual</button>
-              <button type="button" class="ie-mode-btn${curMode === 'raw' ? ' active' : ''}" data-mode="raw">Raw MD</button>
-            </div>
-          ` : ''}
-        </div>
-        <div class="ie-link-bar" id="ieLinkBar">
-          <input type="url" class="ie-link-input" id="ieLinkInput" placeholder="https://...">
-          <button type="button" class="ie-tool" id="ieLinkApply">Apply</button>
-          <button type="button" class="ie-tool" id="ieLinkOpen">Open ↗</button>
-          <button type="button" class="ie-tool ie-danger" id="ieLinkRemove">Unlink</button>
-        </div>
-        ${curMode === 'rich'
-          ? `<div class="ie-rich" contenteditable="true" spellcheck="false">${mdInlineToRichHtml(split.body)}</div>`
-          : `<textarea class="ie-raw" spellcheck="false"></textarea>`}
-        <div class="ie-foot">
-          <div class="ie-tools">
-            <button type="button" class="btn solid" data-act="save">Save</button>
-            <button type="button" class="btn" data-act="cancel">Cancel</button>
-          </div>
-          ${!isMulti && !/^#{1,4}\s+/.test(workingRaw) ? `
-            <div class="ie-tools">
-              <button type="button" class="ie-tool" data-act="up" title="Move up">↑</button>
-              <button type="button" class="ie-tool" data-act="down" title="Move down">↓</button>
-              <button type="button" class="ie-tool" data-act="add-below" title="Add item below">+ Below</button>
-              <button type="button" class="ie-tool ie-danger" data-act="delete" title="Delete line">Delete</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-      const richEl = wrap.querySelector('.ie-rich');
-      const rawEl = wrap.querySelector('.ie-raw');
-      if (rawEl) {
-        rawEl.value = workingRaw;
-        rawEl.style.height = Math.max(82, Math.min(340, rawEl.scrollHeight + 8)) + 'px';
-      }
-
-      let activeLinkEl = null;
-      let savedRange = null;
-      const linkBar = wrap.querySelector('#ieLinkBar');
-      const linkInput = wrap.querySelector('#ieLinkInput');
-
-      const updateLinkInspector = () => {
-        if (!richEl) return;
-        const sel = window.getSelection();
-        if (!sel || !sel.rangeCount) return;
-        const node = sel.anchorNode;
-        if (!node || !richEl.contains(node)) return;
-        savedRange = sel.getRangeAt(0).cloneRange();
-        const el = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('a.ce-link');
-        if (el && richEl.contains(el)) {
-          activeLinkEl = el;
-          linkInput.value = el.getAttribute('data-href') || el.getAttribute('href') || '';
-          linkBar.classList.add('show');
-        } else {
-          activeLinkEl = null;
-          linkBar.classList.remove('show');
-        }
-      };
-
-      if (richEl) {
-        richEl.addEventListener('keyup', updateLinkInspector);
-        richEl.addEventListener('mouseup', updateLinkInspector);
-        richEl.addEventListener('touchend', () => setTimeout(updateLinkInspector, 30));
-        richEl.addEventListener('keydown', (e) => {
-          if (e.isComposing || e.keyCode === 229) return;
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            if (e.metaKey || e.ctrlKey) saveCurrent();
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            cancelCurrent();
-          }
-        });
-      }
-      if (rawEl) {
-        rawEl.addEventListener('keydown', (e) => {
-          if (e.isComposing || e.keyCode === 229) return;
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-            e.preventDefault();
-            saveCurrent();
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            cancelCurrent();
-          }
-        });
-      }
-
-      wrap.querySelectorAll('.ie-mode-btn').forEach((b) => {
-        b.onclick = () => {
-          const nextMode = b.dataset.mode;
-          if (nextMode === curMode) return;
-          syncDraftFromDom();
-          curMode = nextMode;
-          editState.mode = nextMode;
-          paint();
-        };
-      });
-
-      wrap.querySelectorAll('[data-cmd]').forEach((btn) => {
-        btn.onmousedown = (e) => e.preventDefault();
-        btn.onclick = () => {
-          if (!richEl) return;
-          richEl.focus();
-          const cmd = btn.dataset.cmd;
-          if (cmd === 'bold') {
-            document.execCommand('bold', false, null);
-          } else if (cmd === 'star') {
-            const curTxt = richEl.textContent || '';
-            if (curTxt.includes('★')) {
-              const walker = document.createTreeWalker(richEl, NodeFilter.SHOW_TEXT);
-              let n;
-              while ((n = walker.nextNode())) {
-                if (n.nodeValue.includes('★')) n.nodeValue = n.nodeValue.replace(/★/g, '');
-              }
-            } else {
-              document.execCommand('insertText', false, '★');
-            }
-          } else if (cmd === 'code') {
-            const sel = window.getSelection();
-            if (!sel || !sel.rangeCount) return;
-            const range = sel.getRangeAt(0);
-            const codeAnc = (sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement)?.closest('code.ce-code');
-            if (codeAnc && richEl.contains(codeAnc)) {
-              const txtNode = document.createTextNode(codeAnc.textContent);
-              codeAnc.replaceWith(txtNode);
-            } else if (!range.collapsed) {
-              const codeEl = document.createElement('code');
-              codeEl.className = 'ce-code';
-              codeEl.textContent = range.toString();
-              range.deleteContents();
-              range.insertNode(codeEl);
-              richEl.appendChild(document.createTextNode('\u200B'));
-            }
-          } else if (cmd === 'link') {
-            if (activeLinkEl) {
-              linkBar.classList.add('show');
-              linkInput.focus();
-              return;
-            }
-            const sel = window.getSelection();
-            if (sel && sel.rangeCount) savedRange = sel.getRangeAt(0).cloneRange();
-            linkInput.value = 'https://';
-            linkBar.classList.add('show');
-            linkInput.focus();
-            linkInput.select();
-          }
-        };
-      });
-
-      wrap.querySelector('#ieLinkApply').onclick = () => {
-        const url = linkInput.value.trim();
-        if (!url) return;
-        if (activeLinkEl) {
-          activeLinkEl.setAttribute('data-href', url);
-          activeLinkEl.setAttribute('href', url);
-          showToast('Updated link');
-          return;
-        }
-        if (richEl && savedRange) {
-          const sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(savedRange);
-          const label = savedRange.toString() || url.replace(/^https?:\/\//, '').split('/')[0];
-          const a = document.createElement('a');
-          a.className = 'ce-link';
-          a.setAttribute('href', url);
-          a.setAttribute('data-href', url);
-          a.textContent = label;
-          savedRange.deleteContents();
-          savedRange.insertNode(a);
-          activeLinkEl = a;
-        }
-      };
-      wrap.querySelector('#ieLinkOpen').onclick = () => {
-        const url = linkInput.value.trim();
-        if (url) window.open(url, '_blank', 'noopener');
-      };
-      wrap.querySelector('#ieLinkRemove').onclick = () => {
-        if (activeLinkEl) {
-          const txt = document.createTextNode(activeLinkEl.textContent);
-          activeLinkEl.replaceWith(txt);
-          activeLinkEl = null;
-          linkBar.classList.remove('show');
-        } else {
-          linkBar.classList.remove('show');
-        }
-      };
-
-      wrap.querySelector('[data-act="save"]').onclick = () => saveCurrent(false);
-      wrap.querySelector('[data-act="cancel"]').onclick = cancelCurrent;
-
-      const upBtn = wrap.querySelector('[data-act="up"]');
-      if (upBtn) {
-        upBtn.onclick = () => {
-          syncDraftFromDom();
-          const { lines, minIdx } = findSiblingBounds(lineIdx);
-          lines[lineIdx] = workingRaw;
-          let prev = lineIdx - 1;
-          while (prev >= minIdx && !lines[prev].trim()) prev--;
-          if (prev < minIdx) { showToast('Already at top'); return; }
-          const tmp = lines[prev];
-          lines[prev] = lines[lineIdx];
-          lines[lineIdx] = tmp;
-          commitMdChange(lines.join('\n'), 'Moved up');
-          activeEditorSaveFn = null;
-          openBlockEditor(prev, prev, { raw: curMode === 'raw', skipFlush: true });
-        };
-      }
-      const downBtn = wrap.querySelector('[data-act="down"]');
-      if (downBtn) {
-        downBtn.onclick = () => {
-          syncDraftFromDom();
-          const { lines, maxIdx } = findSiblingBounds(lineIdx);
-          lines[lineIdx] = workingRaw;
-          let next = lineIdx + 1;
-          while (next <= maxIdx && !lines[next].trim()) next++;
-          if (next > maxIdx) { showToast('Already at bottom'); return; }
-          const tmp = lines[next];
-          lines[next] = lines[lineIdx];
-          lines[lineIdx] = tmp;
-          commitMdChange(lines.join('\n'), 'Moved down');
-          activeEditorSaveFn = null;
-          openBlockEditor(next, next, { raw: curMode === 'raw', skipFlush: true });
-        };
-      }
-      const addBelowBtn = wrap.querySelector('[data-act="add-below"]');
-      if (addBelowBtn) {
-        addBelowBtn.onclick = () => {
-          syncDraftFromDom();
-          const lines = state.md.split(/\r?\n/);
-          lines[lineIdx] = workingRaw;
-          const nextPrefix = /^\s*-\s+\[/.test(workingRaw) ? '- [ ] ' : (split.prefix.startsWith('>') ? '> ' : '- ');
-          lines.splice(lineIdx + 1, 0, nextPrefix);
-          commitMdChange(lines.join('\n'));
-          activeEditorSaveFn = null;
-          openBlockEditor(lineIdx + 1, lineIdx + 1, { isNew: true, skipFlush: true });
-        };
-      }
-      const delBtn = wrap.querySelector('[data-act="delete"]');
-      if (delBtn) {
-        delBtn.onclick = () => {
-          const lines = state.md.split(/\r?\n/);
-          lines.splice(lineIdx, 1);
-          state.activeEdit = null;
-          commitMdChange(lines.join('\n'), 'Deleted (tap Undo to restore)');
-          render();
-        };
-      }
-    };
-
-    paint();
-    return wrap;
-  }
-
-  let activeEditorSaveFn = null;
-  function flushActiveInlineEditor() {
-    if (state.activeEdit && typeof activeEditorSaveFn === 'function') {
-      const fn = activeEditorSaveFn;
-      activeEditorSaveFn = null;
-      fn(true);
-    }
-  }
-
-  function mountActiveInlineEditor() {
-    activeEditorSaveFn = null;
-    if (!state.activeEdit) return;
-    const mount = document.querySelector(`[data-editor-mount="${state.activeEdit.lineIdx}"]`);
-    if (mount) {
-      mount.replaceWith(buildInlineEditorDom(state.activeEdit));
-    }
-  }
-
-  function findSec(parsed, prefix) {
-    return parsed.sections.find((s) => s.title === prefix || s.title.startsWith(prefix)) || null;
   }
 
   function closeModal() {
@@ -2055,8 +1356,7 @@
         const grp = sec.groups[d.groupIdx];
         if (grp) {
           const divEl = document.createElement('div');
-          divEl.className = 'leg-divider editable-block';
-          divEl.setAttribute('data-edit-line', String(grp.lineIdx));
+          divEl.className = 'leg-divider';
           divEl.textContent = grp.title;
           main.appendChild(divEl);
         }
@@ -2131,58 +1431,34 @@
       }
 
       const dayKey = dateShort || String(dayOrderIdx);
-      const hasActiveInside = state.activeEdit && state.activeEdit.lineIdx >= d.lineIdx && state.activeEdit.lineIdx <= d.lastContentIdx;
-      const isOpen = state.allExpanded || !!state.query || state.openDays.has(dayKey) || !!hasActiveInside;
+      const isOpen = state.allExpanded || !!state.query || state.openDays.has(dayKey);
       const card = document.createElement('div');
       card.className = 'day-card' + (isOpen ? ' open' : '');
 
-      const isSectionEditing = state.activeEdit && state.activeEdit.lineIdx === d.lineIdx && state.activeEdit.endLineIdx > d.lineIdx;
-      const isHeadingEditing = state.activeEdit && state.activeEdit.lineIdx === d.lineIdx && state.activeEdit.endLineIdx === d.lineIdx;
-
       const routeHtml = routeObj
-        ? (state.activeEdit && state.activeEdit.lineIdx === routeObj.idx && state.activeEdit.endLineIdx === routeObj.idx
-            ? `<div data-editor-mount="${routeObj.idx}"></div>`
-            : `<div class="route-line editable-block" data-edit-line="${routeObj.idx}">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}</div>`)
+        ? `<div class="route-line">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}</div>`
         : '';
 
       const passHtml = passes.length
-        ? `<div class="pass-stack" style="${isFlightOnly ? 'margin:12px 0 0' : ''}">${passes.map((p) => {
-            if (state.activeEdit && state.activeEdit.lineIdx === p.idx && state.activeEdit.endLineIdx === p.idx) {
-              return `<div data-editor-mount="${p.idx}"></div>`;
-            }
-            return `
-              <div class="pass-row editable-block" data-edit-line="${p.idx}">
+        ? `<div class="pass-stack" style="${isFlightOnly ? 'margin:12px 0 0' : ''}">${passes.map((p) => `
+              <div class="pass-row">
                 <span class="pass-kind">${escapeHtml(p.kind)}</span>
                 <div class="pass-text">${renderInline(p.body, true)}</div>
               </div>
-            `;
-          }).join('')}</div>`
+            `).join('')}</div>`
         : '';
 
       const tlHtml = activities.length
         ? `<ul class="tl">${activities.map((act) => {
-            if (state.activeEdit && state.activeEdit.lineIdx === act.idx && state.activeEdit.endLineIdx === act.idx) {
-              return `<li><div data-editor-mount="${act.idx}"></div></li>`;
-            }
             const pa = parseTimelineBullet(act.text);
             return `
               <li class="tl-row${pa.isStar ? ' is-star' : ''}">
                 <span class="tl-t">${escapeHtml(pa.timeLabel)}</span>
                 <span class="tl-rail"><span class="tl-node"></span></span>
-                <div class="tl-body editable-block" data-edit-line="${act.idx}">${renderInline(pa.rest, true)}</div>
+                <div class="tl-body">${renderInline(pa.rest, true)}</div>
               </li>
             `;
           }).join('')}</ul>`
-        : '';
-
-      const editBarHtml = state.editMode && !isSectionEditing
-        ? `<div class="card-edit-bar">
-             <button type="button" class="ghost-btn" data-add-at="${d.lastContentIdx}" data-add-prefix="- ">+ Add item</button>
-             <div style="display:flex;gap:6px">
-               <button type="button" class="ghost-btn" data-edit-line="${d.lineIdx}">Edit title</button>
-               <button type="button" class="ghost-btn" data-edit-range="${d.lineIdx}:${d.lastContentIdx}">Section MD</button>
-             </div>
-           </div>`
         : '';
 
       card.innerHTML = `
@@ -2201,13 +1477,9 @@
           </div>
         </div>
         <div class="day-body">
-          ${isSectionEditing ? `<div data-editor-mount="${d.lineIdx}"></div>` : `
-            ${isHeadingEditing ? `<div data-editor-mount="${d.lineIdx}"></div>` : ''}
-            ${routeHtml}
-            ${passHtml}
-            ${tlHtml}
-            ${editBarHtml}
-          `}
+          ${routeHtml}
+          ${passHtml}
+          ${tlHtml}
         </div>
       `;
       card.querySelector('.day-head').onclick = () => {
@@ -2219,20 +1491,7 @@
     });
   }
 
-  function toggleTaskLine(lineIdx, checked) {
-    const lines = state.md.split(/\r?\n/);
-    if (lines[lineIdx] !== undefined) {
-      lines[lineIdx] = lines[lineIdx].replace(/^(\s*-\s+\[)[ xX](\])/, `$1${checked ? 'x' : ' '}$2`);
-      commitMdChange(lines.join('\n'));
-      render();
-    }
-  }
-
-  function removeCheckedTasks() {
-    const lines = state.md.split(/\r?\n/).filter((l) => !/^\s*-\s+\[[xX]\]\s+/.test(l));
-    commitMdChange(lines.join('\n'), 'Removed done items');
-    render();
-  }
+  const CHECK_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.2 6.3 4.8 8.8 9.8 3.4"/></svg>';
 
   function renderTasksTab(main, parsed) {
     const taskSecs = findTaskSections(parsed);
@@ -2240,55 +1499,29 @@
 
     taskSecs.forEach((sec) => sec.h3s.forEach((group) => {
       const visible = group.tasks.filter((t) => matchesQuery(t.text) || matchesQuery(group.title));
-      if (!visible.length && !state.editMode) return;
+      if (!visible.length) return;
 
-      const isSectionEditing = state.activeEdit && state.activeEdit.lineIdx === group.lineIdx && state.activeEdit.endLineIdx > group.lineIdx;
       const card = document.createElement('div');
       card.className = 'section-card';
       card.innerHTML = `<div class="section-head"><h3>${escapeHtml(group.title)}</h3></div>`;
 
-      if (isSectionEditing) {
-        const mountWrap = document.createElement('div');
-        mountWrap.style.padding = '4px 12px';
-        mountWrap.innerHTML = `<div data-editor-mount="${group.lineIdx}"></div>`;
-        card.appendChild(mountWrap);
-        main.appendChild(card);
-        return;
-      }
-
       const list = document.createElement('div');
       visible.forEach((t) => {
-        if (state.activeEdit && state.activeEdit.lineIdx === t.lineIdx && state.activeEdit.endLineIdx === t.lineIdx) {
-          const mountWrap = document.createElement('div');
-          mountWrap.style.padding = '4px 12px';
-          mountWrap.innerHTML = `<div data-editor-mount="${t.lineIdx}"></div>`;
-          list.appendChild(mountWrap);
-          return;
-        }
         const row = document.createElement('div');
         row.className = 'task-row' + (t.checked ? ' done' : '');
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = t.checked;
-        cb.onchange = () => toggleTaskLine(t.lineIdx, cb.checked);
+        const mark = document.createElement('span');
+        mark.className = 'task-check';
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', t.checked ? 'Done' : 'Open');
+        if (t.checked) mark.innerHTML = CHECK_SVG;
         const txt = document.createElement('div');
-        txt.className = 'task-text editable-block';
-        txt.setAttribute('data-edit-line', String(t.lineIdx));
+        txt.className = 'task-text';
         txt.innerHTML = renderInline(t.text, true);
-        row.appendChild(cb);
+        row.appendChild(mark);
         row.appendChild(txt);
         list.appendChild(row);
       });
       card.appendChild(list);
-      if (state.editMode) {
-        const bar = document.createElement('div');
-        bar.className = 'card-edit-bar';
-        bar.innerHTML = `
-          <button type="button" class="ghost-btn" data-add-at="${group.lastContentIdx}" data-add-prefix="- [ ] ">+ Add task</button>
-          <button type="button" class="ghost-btn" data-edit-range="${group.lineIdx}:${group.lastContentIdx}">Section MD</button>
-        `;
-        card.appendChild(bar);
-      }
       main.appendChild(card);
     }));
   }
@@ -2315,22 +1548,13 @@
       const filtered = state.query
         ? sec.rawLines.filter((r) => matchesQuery(r.line) || matchesQuery(sec.title))
         : sec.rawLines;
-      if (!filtered.length && !state.editMode) return;
+      if (!filtered.length) return;
 
-      const isSectionEditing = state.activeEdit && state.activeEdit.lineIdx === sec.lineIdx && state.activeEdit.endLineIdx > sec.lineIdx;
       const card = document.createElement('div');
       card.className = 'section-card';
       card.innerHTML = `
         <div class="section-head"><h3>${escapeHtml(sec.title)}</h3></div>
-        ${isSectionEditing
-          ? `<div style="padding:4px 12px"><div data-editor-mount="${sec.lineIdx}"></div></div>`
-          : renderMarkdownLines(filtered)}
-        ${state.editMode && !isSectionEditing ? `
-          <div class="card-edit-bar">
-            <button type="button" class="ghost-btn" data-add-at="${sec.lastContentIdx}" data-add-prefix="- ">+ Add note</button>
-            <button type="button" class="ghost-btn" data-edit-range="${sec.lineIdx}:${sec.lastContentIdx}">Section MD</button>
-          </div>
-        ` : ''}
+        ${renderMarkdownLines(filtered)}
       `;
       main.appendChild(card);
     });
@@ -2355,135 +1579,136 @@
     return dirs;
   }
 
+  function formatSyncStatusHtml(cfg = getGhCfg()) {
+    const ns = activeTripNamespace();
+    let info = null;
+    try { info = JSON.parse(lsGet(keySynced(ns)) || 'null'); } catch (_) {}
+    let left = 'Not synced yet.';
+    if (info && info.at) {
+      const dt = new Date(info.at);
+      const when = Number.isNaN(dt.getTime())
+        ? ''
+        : dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const parts = [];
+      if (info.branch) parts.push(`<code>${escapeHtml(info.branch)}</code>`);
+      if (info.sha) parts.push(`<code>${escapeHtml(String(info.sha).slice(0, 7))}</code>`);
+      if (when) parts.push(escapeHtml(when));
+      left = `Last synced: ${parts.join(' · ')}`;
+    } else if (state.md) {
+      left = 'Showing cached or local copy.';
+    }
+    const repo = (cfg.repo || '').trim();
+    const safeRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? repo : '';
+    const right = safeRepo
+      ? `<a href="https://github.com/${escapeHtml(safeRepo)}" target="_blank" rel="noopener">Open on GitHub ↗</a>`
+      : '';
+    return `<span>${left}</span>${right}`;
+  }
+
+  function refreshSyncStatusLine() {
+    const el = document.getElementById('syncStatusLine');
+    if (el) el.innerHTML = formatSyncStatusHtml();
+  }
+
   async function switchActiveTrip(newTrip) {
-    flushActiveInlineEditor();
     const cfg = getGhCfg();
     cfg.trip = (newTrip || '').trim();
     saveGhCfg(cfg);
     state.openDays.clear();
     state.activeLeg = 'all';
-    state.undoStack = [];
-    updateUndoButton();
     const ns = activeTripNamespace();
-    const cachedMd = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || '';
-    state.md = cachedMd;
-    state.dirty = lsGet(keyDirty(ns)) === '1';
+    clearLegacyDirty(ns);
+    state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || '';
     state.sha = lsGet(keySha(ns)) || '';
     state.parsed = parsePlan(state.md);
-    updateDirtyIndicator();
     render();
-    if (!state.dirty && cfg.repo && navigator.onLine !== false) {
+    if (cfg.repo && navigator.onLine !== false) {
       await pullFromGitHub(true);
     }
   }
 
   async function pullFromGitHub(silent = false) {
-    const cfg = getGhCfg();
-    if (!cfg.repo) { if (!silent) showToast('Enter owner/repo first'); return; }
-    if (!silent && state.dirty && !confirm('Overwrite local edits with GitHub copy?')) return;
-    try {
-      if (!silent) showToast('Pulling...');
-      if (!cfg.trip) {
-        await discoverRepoTrips(cfg);
-      }
-      let curCfg = getGhCfg();
-      const branch = curCfg.branch || 'main';
-      let pfx = ghTripPrefix(curCfg);
-      let ns = activeTripNamespace();
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (curCfg.token) headers['Authorization'] = `Bearer ${curCfg.token}`;
-      let res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-      if (res.status === 404 && curCfg.trip) {
-        const found = await discoverRepoTrips(curCfg);
-        if (!found.includes(curCfg.trip) && found.length === 1) {
-          curCfg = { ...getGhCfg(), trip: found[0] };
-          saveGhCfg(curCfg);
-          pfx = ghTripPrefix(curCfg);
-          ns = activeTripNamespace();
-          state.sha = lsGet(keySha(ns)) || '';
-          res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-        }
-      }
-      if (res.status === 401 || res.status === 403) throw new Error(`Auth failed (HTTP ${res.status}) — check PAT`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!silent || !state.md || (data.sha && data.sha !== state.sha)) {
-        const bytes = Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
-        const md = new TextDecoder('utf-8').decode(bytes);
-        state.md = md;
-        state.sha = data.sha || '';
-        state.dirty = false;
-        lsSet(keyMd(ns), md);
-        lsSet(keySha(ns), state.sha);
-        lsSet(keyDirty(ns), '0');
-        await idbPut(idbMdKey(ns), md);
-        state.parsed = parsePlan(md);
-        updateDirtyIndicator();
-        render();
-      }
-
-      const pdfList = getReferencedPdfs(state.md);
-      const rawHeaders = { 'Accept': 'application/vnd.github.raw+json' };
-      if (curCfg.token) rawHeaders['Authorization'] = `Bearer ${curCfg.token}`;
-      const queue = [...pdfList];
-      await Promise.all(Array.from({ length: 4 }, async () => {
-        while (queue.length) {
-          const fname = queue.shift();
-          if (silent && (await idbGet(idbPdfKey(fname, ns)))) continue;
-          try {
-            const pRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders });
-            if (pRes.ok) { const pb = new Blob([await pRes.blob()], { type: 'application/pdf' }); await idbPut(idbPdfKey(fname, ns), pb); registerPdfBlobUrl(fname, pb, ns, !silent); }
-          } catch (_) {}
-        }
-      }));
-
-      if (!silent) showToast('Synced');
-    } catch (err) {
-      if (!silent) showToast('Pull failed: ' + err.message);
+    if (pullInFlight) {
+      if (silent) return pullInFlight;
+      try { await pullInFlight; } catch (_) {}
     }
-  }
-
-  async function pushToGitHub() {
-    const cfg = getGhCfg();
-    if (!cfg.repo || !cfg.token) { showToast('Enter owner/repo & PAT first'); return; }
-    try {
-      showToast('Pushing...');
-      const branch = cfg.branch || 'main';
-      const pfx = ghTripPrefix(cfg);
-      const headers = {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': `Bearer ${cfg.token}`,
-        'Content-Type': 'application/json'
-      };
-      const headRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-      if (headRes.ok) {
-        const headData = await headRes.json();
-        if (state.sha && headData.sha && state.sha !== headData.sha) {
-          if (!confirm('Remote plan.md changed. Overwrite remote?')) return;
+    const run = (async () => {
+      const cfg = getGhCfg();
+      if (!cfg.repo) { if (!silent) showToast('Enter owner/repo first'); return; }
+      try {
+        if (!silent) showToast('Pulling...');
+        if (!cfg.trip) {
+          await discoverRepoTrips(cfg);
         }
-        state.sha = headData.sha;
+        let curCfg = getGhCfg();
+        const branch = curCfg.branch || 'main';
+        let pfx = ghTripPrefix(curCfg);
+        let ns = activeTripNamespace();
+        if (clearLegacyDirty(ns)) state.sha = '';
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (curCfg.token) headers['Authorization'] = `Bearer ${curCfg.token}`;
+        let res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+        if (res.status === 404 && curCfg.trip) {
+          const found = await discoverRepoTrips(curCfg);
+          if (!found.includes(curCfg.trip) && found.length === 1) {
+            curCfg = { ...getGhCfg(), trip: found[0] };
+            saveGhCfg(curCfg);
+            pfx = ghTripPrefix(curCfg);
+            ns = activeTripNamespace();
+            clearLegacyDirty(ns);
+            state.sha = lsGet(keySha(ns)) || '';
+            res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+          }
+        }
+        if (res.status === 401 || res.status === 403) throw new Error(`Auth failed (HTTP ${res.status}) — check PAT`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const changed = !silent || !state.md || (data.sha && data.sha !== state.sha);
+        if (changed) {
+          const bytes = Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+          const md = new TextDecoder('utf-8').decode(bytes);
+          state.md = md;
+          state.sha = data.sha || '';
+          lsSet(keyMd(ns), md);
+          lsSet(keySha(ns), state.sha);
+          await idbPut(idbMdKey(ns), md);
+          state.parsed = parsePlan(md);
+        }
+        lsSet(keySynced(ns), JSON.stringify({ at: new Date().toISOString(), branch, sha: state.sha }));
+        lastPullAt = Date.now();
+        if (changed && (state.tab !== 'sync' || !silent)) {
+          render();
+        } else {
+          if (changed) updateHeaderTitle(state.parsed);
+          refreshSyncStatusLine();
+        }
+
+        const pdfList = getReferencedPdfs(state.md);
+        const rawHeaders = { 'Accept': 'application/vnd.github.raw+json' };
+        if (curCfg.token) rawHeaders['Authorization'] = `Bearer ${curCfg.token}`;
+        const queue = [...pdfList];
+        await Promise.all(Array.from({ length: 4 }, async () => {
+          while (queue.length) {
+            const fname = queue.shift();
+            if (silent && (await idbGet(idbPdfKey(fname, ns)))) continue;
+            try {
+              const pRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders });
+              if (pRes.ok) {
+                const pb = new Blob([await pRes.blob()], { type: 'application/pdf' });
+                await idbPut(idbPdfKey(fname, ns), pb);
+                registerPdfBlobUrl(fname, pb, ns, !silent);
+              }
+            } catch (_) {}
+          }
+        }));
+
+        if (!silent) showToast('Synced');
+      } catch (err) {
+        if (!silent) showToast('Pull failed: ' + err.message);
       }
-      const bytes = new TextEncoder().encode(state.md);
-      let bin = '';
-      bytes.forEach((b) => { bin += String.fromCharCode(b); });
-      const msg = (document.getElementById('commitMsgInput')?.value || '').trim() || `Update ${pfx}plan.md`;
-      const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${pfx}plan.md`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ message: msg, content: btoa(bin), sha: state.sha || undefined, branch })
-      });
-      if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
-      const putData = await putRes.json();
-      state.sha = putData.content?.sha || state.sha;
-      state.dirty = false;
-      lsSet(keySha(), state.sha);
-      lsSet(keyDirty(), '0');
-      state.parsed = parsePlan(state.md);
-      updateDirtyIndicator();
-      showToast('Pushed');
-    } catch (err) {
-      showToast('Push failed: ' + err.message);
-    }
+    })();
+    pullInFlight = run;
+    try { await run; } finally { if (pullInFlight === run) pullInFlight = null; }
   }
 
   async function blobToBase64(blob) {
@@ -2505,7 +1730,6 @@
       } else {
         const clone = document.documentElement.cloneNode(true);
         clone.removeAttribute('data-theme');
-        clone.querySelector('body')?.classList.remove('edit-mode');
         const mainEl = clone.querySelector('#appMain');
         if (mainEl) mainEl.innerHTML = '';
         const oldEmbed = clone.querySelector('#EMBEDDED_BUNDLE');
@@ -2545,6 +1769,7 @@
     const trips = Array.from(new Set([...(cfg.knownTrips || []), ...(cfg.trip ? [cfg.trip] : [])]));
     syncPanel.innerHTML = `
       <h3>Trips &amp; GitHub Sync</h3>
+      <p class="sync-note">Read-only viewer. Syncs automatically when opened; change the branch to preview a PR. Make edits in GitHub.</p>
       <div class="grid-2">
         <input id="ghRepoInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner/trips (private repo)" value="${escapeHtml(cfg.repo || '')}">
         <div style="display:flex;gap:6px">
@@ -2558,19 +1783,16 @@
         </div>
       </div>
       <div class="grid-2">
-        <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Fine-Grained PAT" value="${escapeHtml(cfg.token || '')}">
-        <div style="display:flex;gap:6px">
-          <input id="ghBranchInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:96px;flex-shrink:0" placeholder="main" value="${escapeHtml(cfg.branch || 'main')}">
-          <input id="commitMsgInput" class="field" style="flex:1" placeholder="Commit message">
-        </div>
+        <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Fine-grained PAT (Contents: Read-only)" value="${escapeHtml(cfg.token || '')}">
+        <input id="ghBranchInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Branch (default: main)" value="${escapeHtml(cfg.branch || 'main')}">
       </div>
       <div class="btn-group">
+        <button class="btn solid" id="pullGhBtn">Pull</button>
         <button class="btn" id="saveCfgBtn">Save &amp; List Trips</button>
-        <button class="btn" id="pullGhBtn">Pull</button>
-        <button class="btn solid" id="pushGhBtn">Push</button>
       </div>
+      <div class="sync-status" id="syncStatusLine">${formatSyncStatusHtml(cfg)}</div>
       <div class="btn-group" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-        <button class="btn" id="openFileBtn">Import .md</button>
+        <button class="btn" id="openFileBtn">Open local .md</button>
         <button class="btn" id="downloadMdBtn">Download .md</button>
         <button class="btn" id="exportBundleBtn">Export Offline .html</button>
       </div>
@@ -2594,6 +1816,7 @@
         token: document.getElementById('ghTokenInput').value.trim()
       };
       saveGhCfg(nextCfg);
+      refreshSyncStatusLine();
       return nextCfg;
     };
     ['#ghRepoInput', '#ghTripInput', '#ghBranchInput', '#ghTokenInput'].forEach((sel) => {
@@ -2613,7 +1836,6 @@
       showToast(found.length ? `Saved (${found.length} trip${found.length > 1 ? 's' : ''} found)` : 'Saved');
     };
     syncPanel.querySelector('#pullGhBtn').onclick = () => { persistSyncForm(); pullFromGitHub(false); };
-    syncPanel.querySelector('#pushGhBtn').onclick = () => { persistSyncForm(); pushToGitHub(); };
     syncPanel.querySelector('#exportBundleBtn').onclick = exportStandaloneOfflineHtml;
 
     syncPanel.querySelector('#openFileBtn').onclick = () => document.getElementById('localFileInput').click();
@@ -2626,12 +1848,9 @@
   }
 
   function switchTab(tab) {
-    flushActiveInlineEditor();
     state.tab = tab;
-    state.activeEdit = null;
     document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.getElementById('expandToggleBtn').style.display = tab === 'itinerary' ? '' : 'none';
-    document.getElementById('editModeBtn').style.display = tab === 'sync' ? 'none' : '';
     render();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -2641,22 +1860,33 @@
     main.innerHTML = '';
     if (!state.parsed) state.parsed = parsePlan(state.md || '');
     updateHeaderTitle(state.parsed);
-    const taskSecs = findTaskSections(state.parsed);
-    const doneCnt = taskSecs.reduce((acc, s) => acc + s.h3s.reduce((a, g) => a + g.tasks.filter((t) => t.checked).length, 0), 0);
-    const rmBtn = document.getElementById('removeDoneBtn');
-    if (rmBtn) {
-      rmBtn.style.display = (state.tab === 'tasks' && doneCnt > 0) ? '' : 'none';
-      rmBtn.textContent = `Remove done (${doneCnt})`;
+
+    const cfg = getGhCfg();
+    const activeBranch = (cfg.branch || 'main').trim() || 'main';
+    if (state.tab !== 'sync' && cfg.repo && activeBranch !== 'main') {
+      const banner = document.createElement('div');
+      banner.className = 'branch-banner';
+      banner.innerHTML = `<span>Previewing branch <code>${escapeHtml(activeBranch)}</code></span><button type="button" class="ghost-btn">Switch to main</button>`;
+      banner.querySelector('button').onclick = () => {
+        saveGhCfg({ ...getGhCfg(), branch: 'main' });
+        render();
+        pullFromGitHub(false);
+      };
+      main.appendChild(banner);
     }
 
     if (state.query && state.tab !== 'sync') {
+      const beforeCount = main.children.length;
       renderItineraryTab(main, state.parsed);
       renderTasksTab(main, state.parsed);
       renderNotesTab(main, state.parsed);
-      if (!main.children.length) {
-        main.innerHTML = `<div class="panel">No matches for "${escapeHtml(state.query)}".</div>`;
+      if (main.children.length === beforeCount) {
+        const empty = document.createElement('div');
+        empty.className = 'panel';
+        empty.textContent = `No matches for "${state.query}".`;
+        main.appendChild(empty);
       }
-      mountActiveInlineEditor();
+      hydrateAllPdfLinks(state.md);
       return;
     }
 
@@ -2664,20 +1894,19 @@
     else if (state.tab === 'tasks') renderTasksTab(main, state.parsed);
     else if (state.tab === 'notes') renderNotesTab(main, state.parsed);
     else if (state.tab === 'sync') renderSyncTab(main);
-    mountActiveInlineEditor();
     hydrateAllPdfLinks(state.md);
   }
 
   const eventElement = (e) => (e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement || null);
 
   document.addEventListener('mousedown', (e) => {
-    if (!state.editMode && eventElement(e)?.closest('code.copyable')) {
+    if (eventElement(e)?.closest('code.copyable')) {
       e.preventDefault();
     }
   });
 
   document.addEventListener('selectstart', (e) => {
-    if (!state.editMode && eventElement(e)?.closest('code.copyable')) {
+    if (eventElement(e)?.closest('code.copyable')) {
       e.preventDefault();
     }
   });
@@ -2685,26 +1914,6 @@
   document.addEventListener('click', (e) => {
     const tEl = eventElement(e);
     if (!tEl) return;
-    const addBtn = tEl.closest('[data-add-at]');
-    if (addBtn) {
-      e.preventDefault();
-      insertNewItemAt(Number(addBtn.dataset.addAt), addBtn.dataset.addPrefix || '- ');
-      return;
-    }
-    const rangeBtn = tEl.closest('[data-edit-range]');
-    if (rangeBtn) {
-      e.preventDefault();
-      const [s, end] = rangeBtn.dataset.editRange.split(':').map(Number);
-      openBlockEditor(s, end, { raw: true });
-      return;
-    }
-    const editBtnOrBlock = tEl.closest('[data-edit-line]');
-    if (editBtnOrBlock && (state.editMode || editBtnOrBlock.tagName === 'BUTTON')) {
-      e.preventDefault();
-      const idx = Number(editBtnOrBlock.dataset.editLine);
-      openBlockEditor(idx, idx);
-      return;
-    }
     const codeEl = tEl.closest('code.copyable');
     if (codeEl) {
       e.preventDefault();
@@ -2724,12 +1933,12 @@
 
   document.addEventListener('keydown', (e) => {
     const activeCode = document.activeElement?.closest?.('code.copyable');
-    if (activeCode && !state.editMode && (e.key === 'Enter' || e.key === ' ')) {
+    if (activeCode && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       copyCodeToken(activeCode);
       return;
     }
-    if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       document.getElementById('searchInput').focus();
     } else if (e.key === 'Escape') {
@@ -2755,19 +1964,6 @@
     render();
   };
 
-  document.getElementById('editModeBtn').onclick = (e) => {
-    if (state.editMode) flushActiveInlineEditor();
-    state.editMode = !state.editMode;
-    if (!state.editMode) state.activeEdit = null;
-    document.body.classList.toggle('edit-mode', state.editMode);
-    e.currentTarget.classList.toggle('active', state.editMode);
-    e.currentTarget.textContent = state.editMode ? 'Done' : 'Edit';
-    render();
-    if (state.editMode) showToast('Tap any item to edit');
-  };
-
-  document.getElementById('undoBtn').onclick = undoLastEdit;
-
   document.getElementById('expandToggleBtn').onclick = (e) => {
     state.allExpanded = !state.allExpanded;
     if (!state.allExpanded) state.openDays.clear();
@@ -2777,40 +1973,59 @@
     render();
   };
 
-  document.getElementById('removeDoneBtn').onclick = removeCheckedTasks;
-
   document.getElementById('localFileInput').onchange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const text = await file.text();
     state.md = text;
-    state.dirty = true;
+    state.sha = '';
     lsSet(keyMd(), text);
-    lsSet(keyDirty(), '1');
+    lsRemove(keySha());
+    lsRemove(keySynced());
     idbPut(idbMdKey(), text);
     state.parsed = parsePlan(text);
-    updateDirtyIndicator();
+    e.target.value = '';
     render();
-    showToast(`Loaded ${file.name}`);
+    showToast(`Opened ${file.name} (local preview)`);
   };
 
-  async function loadSameOriginPlan(force = false) {
+  async function restoreCachedMdAndAutoPull() {
+    if (!state.md) {
+      const cachedMd = await idbGet(idbMdKey());
+      if (cachedMd) {
+        state.md = cachedMd;
+        state.parsed = parsePlan(cachedMd);
+        render();
+      }
+    }
+    const cfg = getGhCfg();
+    if (cfg.repo && cfg.token && navigator.onLine !== false) {
+      await pullFromGitHub(true);
+      if (state.md) return;
+    }
+    if (!state.md && state.tab !== 'sync') {
+      document.getElementById('appMain').innerHTML = `<div class="panel">Open <strong>Sync</strong> to pull <code>plan.md</code> from GitHub or open a local file.</div>`;
+    }
+  }
+
+  async function loadInitialPlan() {
     if (!location.protocol.startsWith('http')) return;
+    const cfg = getGhCfg();
+    const isLocalhost = ['127.0.0.1', 'localhost'].includes(location.hostname);
+    if (cfg.repo && cfg.token && !isLocalhost) {
+      await restoreCachedMdAndAutoPull();
+      return;
+    }
     try {
       const res = await fetch('./plan.md', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      let md = await res.text();
-
-      if (force || !state.dirty) {
-        state.md = md;
-        state.dirty = false;
-        lsSet(keyMd(), md);
-        lsSet(keyDirty(), '0');
-        await idbPut(idbMdKey(), md);
-        state.parsed = parsePlan(md);
-        updateDirtyIndicator();
-        render();
-      }
+      const md = await res.text();
+      state.md = md;
+      lsSet(keyMd(), md);
+      await idbPut(idbMdKey(), md);
+      state.parsed = parsePlan(md);
+      if (state.tab !== 'sync') render();
+      else { updateHeaderTitle(state.parsed); refreshSyncStatusLine(); }
       (async () => {
         const ns = activeTripNamespace();
         for (const fname of getReferencedPdfs(md)) {
@@ -2825,25 +2040,17 @@
         }
       })();
     } catch (_) {
-      if (!state.md) {
-        const cachedMd = await idbGet(idbMdKey());
-        if (cachedMd) {
-          state.md = cachedMd;
-          state.parsed = parsePlan(cachedMd);
-          render();
-        }
-      }
-      // On split public-shell deployment (no same-origin ./plan.md), auto-sync active trip from private GitHub repo when clean
-      const cfg = getGhCfg();
-      if (cfg.repo && cfg.token && !state.dirty && navigator.onLine !== false) {
-        await pullFromGitHub(true);
-        if (state.md) return;
-      }
-      if (!state.md) {
-        document.getElementById('appMain').innerHTML = `<div class="panel">Open <strong>Sync</strong> to pull <code>plan.md</code> from GitHub or load a local file.</div>`;
-      }
+      await restoreCachedMdAndAutoPull();
     }
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
+    if (Date.now() - lastPullAt < 60000) return;
+    const cfg = getGhCfg();
+    if (cfg.repo && cfg.token) pullFromGitHub(true);
+  });
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
@@ -2881,12 +2088,11 @@
   applyTheme(themePref);
 
   requestPersistentVault();
-  updateDirtyIndicator();
   if (state.md) {
     state.parsed = parsePlan(state.md);
     render();
   }
-  restoreVaultConfigIfMissing().then(() => loadSameOriginPlan(false));
+  restoreVaultConfigIfMissing().then(() => loadInitialPlan());
 })();
 </script>
 </body>
