@@ -30,6 +30,10 @@
     --accent-text: #0b5255;
     --star: #b86b0b;
     --warn: #c46d08;
+    --hl: rgba(234, 179, 8, 0.26);
+    --hl-hover: rgba(234, 179, 8, 0.40);
+    --hl-active: rgba(217, 119, 6, 0.38);
+    --hl-border: rgba(184, 107, 11, 0.55);
     --shadow-dock: 0 8px 24px -6px rgba(43, 37, 32, 0.14);
   }
   :root[data-theme="dark"] {
@@ -48,6 +52,10 @@
     --accent-text: #5eead4;
     --star: #fbbf24;
     --warn: #fbbf24;
+    --hl: rgba(251, 191, 36, 0.20);
+    --hl-hover: rgba(251, 191, 36, 0.32);
+    --hl-active: rgba(251, 191, 36, 0.38);
+    --hl-border: rgba(251, 191, 36, 0.60);
     --shadow-dock: 0 10px 28px -6px rgba(0, 0, 0, 0.65);
   }
   @media (prefers-color-scheme: dark) {
@@ -67,6 +75,10 @@
       --accent-text: #5eead4;
       --star: #fbbf24;
       --warn: #fbbf24;
+      --hl: rgba(251, 191, 36, 0.20);
+      --hl-hover: rgba(251, 191, 36, 0.32);
+      --hl-active: rgba(251, 191, 36, 0.38);
+      --hl-border: rgba(251, 191, 36, 0.60);
       --shadow-dock: 0 10px 28px -6px rgba(0, 0, 0, 0.65);
     }
   }
@@ -197,17 +209,34 @@
   }
   .theme-opt svg { width: 13px; height: 13px; display: block; }
 
+  .ghost-btn svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
+  .ghost-btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .expand-ico { display: none; }
+  .cmt-top-btn { position: relative; flex-shrink: 0; min-height: 29px; padding: 5px 8.5px; }
+  .cmt-top-cnt { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cmt-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--star); display: inline-block; flex-shrink: 0; }
+  .cmt-top-btn .cmt-dot { position: absolute; top: -2px; right: -2px; width: 7.5px; height: 7.5px; box-shadow: 0 0 0 1.5px var(--surface); }
+  .leg-pill .leg-cmt { display: inline-flex; align-items: center; gap: 2px; opacity: 0.88; }
+  .leg-pill .leg-cmt svg { width: 10.5px; height: 10.5px; display: block; }
   @media (max-width: 500px) {
-    .top-inner { gap: 6px; }
-    .title-mark { font-size: 14px; }
-    .ghost-btn { padding: 5px 8px; font-size: 11.5px; }
+    .top-inner { gap: 5px; }
+    .title-mark { font-size: 13.5px; max-width: 28vw; overflow: hidden; }
+    #docTitleMark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .search-wrap { min-width: 68px; }
+    .search-input { padding: 5.5px 22px 5.5px 8px; font-size: 12.5px; }
+    .search-input:placeholder-shown { padding-right: 7px; }
+    .ghost-btn { padding: 5px 7px; font-size: 11.5px; min-height: 29px; }
     .hide-xs { display: none; }
+    .expand-lbl { display: none; }
+    .expand-ico { display: block; }
   }
   @media (max-width: 380px) {
-    header.top-bar { padding-left: 10px; padding-right: 10px; }
+    header.top-bar { padding-left: 8px; padding-right: 8px; }
     .top-inner { gap: 4px; }
-    .ghost-btn { padding: 5px 6.5px; font-size: 11px; }
-    .theme-opt { padding: 3.5px 4.5px; font-size: 11px; }
+    .title-mark { font-size: 13px; max-width: 25vw; }
+    .ghost-btn { padding: 4.5px 6px; font-size: 11px; min-height: 27px; }
+    .theme-opt { padding: 3px 4px; font-size: 10.5px; min-height: 21px; }
+    .theme-opt svg { width: 12px; height: 12px; }
   }
 
   .branch-banner {
@@ -226,6 +255,8 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .branch-banner > span { flex: 1 1 160px; min-width: 0; }
+  .branch-banner > button { flex-shrink: 0; }
   .branch-banner code {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-weight: 600;
@@ -356,6 +387,11 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+  }
+  .head-badges { display: inline-flex; align-items: center; gap: 6px; }
+  .head-badges:empty { display: none; }
+  @media (max-width: 460px) {
+    .head-badges { flex-direction: column; align-items: flex-end; gap: 3px; }
   }
   .laundry-pill {
     display: inline-flex;
@@ -561,6 +597,10 @@
   .section-head {
     padding: 11px 15px;
     border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .section-head h3 {
     margin: 0;
@@ -605,10 +645,98 @@
   .task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
 
-  .md-prose { padding: 6px 15px 13px; font-size: 13.6px; min-width: 0; overflow-wrap: anywhere; }
-  .md-prose ul { padding-left: 18px; margin: 6px 0; }
-  .md-prose li { margin: 6px 0; }
-  .md-prose p { margin: 6px 0; }
+  code.inline-code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+  .md-prose { padding: 8px 15px 14px; font-size: 13.6px; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 460px) { .md-prose { padding: 7px 12px 12px; } }
+  .md-prose ul, .md-prose ol { padding-left: 19px; margin: 6px 0; }
+  .md-prose ul ul, .md-prose ol ul, .md-prose ul ol, .md-prose ol ol { margin: 3px 0; }
+  .md-prose li { margin: 5px 0; }
+  .md-prose p { margin: 7px 0; }
+  .md-prose h4 { margin: 14px 0 6px; font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .md-prose h5 { margin: 11px 0 4px; font-size: 12.8px; font-weight: 700; color: var(--text-secondary); }
+  .md-prose h4:first-child, .md-prose h5:first-child { margin-top: 4px; }
+  .md-quote {
+    margin: 8px 0;
+    padding: 6px 11px;
+    border-left: 3px solid var(--border-strong);
+    background: var(--surface-subtle);
+    border-radius: 0 7px 7px 0;
+    color: var(--text-secondary);
+    font-size: 12.8px;
+  }
+  .md-quote p { margin: 3px 0; }
+  .md-hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+  .md-code {
+    margin: 8px 0;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.48;
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+  .table-wrap {
+    margin: 9px 0 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    max-width: 100%;
+  }
+  .md-table { width: 100%; border-collapse: collapse; font-size: 12.6px; line-height: 1.48; text-align: left; }
+  .md-table.is-wide { min-width: 680px; }
+  .md-table.is-med { min-width: 400px; }
+  .md-table th, .md-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .md-table th:last-child, .md-table td:last-child { border-right: none; }
+  .md-table tbody tr:last-child td { border-bottom: none; }
+  .md-table thead th { background: var(--surface-subtle); color: var(--text); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  .md-table tbody tr:nth-child(even) td { background: rgba(127, 117, 102, 0.035); }
+  .md-table.is-2col td:first-child, .md-table.is-2col th:first-child { min-width: 78px; width: 22%; }
+  .md-table.is-wide td { min-width: 82px; }
+  .md-table.is-wide td:last-child { min-width: 190px; }
+  @media (max-width: 460px) {
+    .md-table { font-size: 12px; }
+    .md-table th, .md-table td { padding: 6px 8px; }
+    .md-table.is-med { min-width: 320px; }
+  }
+  .md-table a, .md-table code { overflow-wrap: break-word; }
+  .md-prose.is-compact { padding: 0; font-size: 13px; line-height: 1.52; }
+  .md-prose.is-compact p { margin: 4px 0; }
+  .md-prose.is-compact p:first-child { margin-top: 0; }
+  .md-prose.is-compact p:last-child { margin-bottom: 0; }
+  .md-prose.is-compact ul, .md-prose.is-compact ol { margin: 4px 0; padding-left: 17px; }
+  .md-prose.is-compact li { margin: 2px 0; }
+  .doc-intro-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; margin: 2px 2px 8px; line-height: 1.35; }
+  .field-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-height: 33px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px dashed var(--border-strong);
+    line-height: 1.35;
+  }
 
   /* Sync & Source Panels */
   .panel {
@@ -720,40 +848,294 @@
   .dock-btn.active { background: var(--text); color: var(--surface); font-weight: 600; }
   @media (max-width: 380px) { .dock-btn { padding: 6px 11px; font-size: 12px; } }
 
-  /* PDF Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(9, 12, 18, 0.55);
-    z-index: 80;
-    display: none;
+  /* Inline Comments & Drawer */
+  mark.cmt-hl {
+    background: var(--hl);
+    color: inherit;
+    border-bottom: 1.5px solid var(--hl-border);
+    border-radius: 2px;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  mark.cmt-hl:hover { background: var(--hl-hover); }
+  mark.cmt-hl.is-active { background: var(--hl-active); box-shadow: 0 2px 0 0 var(--hl-active), 0 -2px 0 0 var(--hl-active); }
+  @keyframes cmtPulse {
+    0% { box-shadow: 0 0 0 0 var(--hl-border); }
+    50% { box-shadow: 0 0 0 5px var(--hl-active); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  mark.cmt-hl.is-pulse { animation: cmtPulse 0.9s ease; }
+  .cmt-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    vertical-align: middle;
+    margin: 0 2px 0 3px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--hl-border);
+    background: var(--hl);
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cmt-pin:hover, .cmt-pin.is-active { background: var(--hl-active); }
+  .cmt-pin svg { width: 10.5px; height: 10.5px; display: block; }
+  .cmt-pin .cmt-dot { width: 5.5px; height: 5.5px; }
+  .cmt-day-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2.5px 6.5px;
+    border-radius: 6px;
+    border: 1px solid var(--hl-border);
+    background: var(--hl);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cmt-day-pill:hover { background: var(--hl-hover); }
+  .cmt-day-pill svg { width: 11px; height: 11px; display: block; }
+  @media (max-width: 460px) { .cmt-day-pill { padding: 2px 5px; font-size: 10.5px; } }
+  .cmt-outdated-bar { display: flex; flex-direction: column; gap: 4px; margin: 9px 0 4px; }
+  .section-card > .cmt-outdated-bar { margin: 8px 15px 0; }
+  @media (max-width: 460px) { .section-card > .cmt-outdated-bar { margin: 8px 12px 0; } }
+  .cmt-outdated-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+    padding: 5.5px 9px;
+    border-radius: 7px;
+    border: 1px dashed var(--hl-border);
+    background: var(--hl);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.35;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .cmt-outdated-item:hover { background: var(--hl-hover); }
+  .cmt-outdated-item svg { width: 12.5px; height: 12.5px; flex-shrink: 0; }
+  .cmt-outdated-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmt-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .cmt-tag.is-wrap { white-space: normal; overflow-wrap: anywhere; }
+  .cmt-tag.is-warn { background: var(--hl); border-color: var(--hl-border); color: var(--text); flex-shrink: 0; }
+  .cmt-tag.is-done { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); flex-shrink: 0; }
+
+  [data-cmt-item]:not(tr) { position: relative; }
+  td.cmt-td-host { position: relative; }
+  .cmt-row-btn {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+    transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    z-index: 3;
+    padding: 0;
   }
-  .modal-backdrop.open { display: flex; }
-  .modal-sheet {
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    width: 100%;
-    max-width: 780px;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  .pass-row > .cmt-row-btn { top: 5px; right: 5px; }
+  .task-row > .cmt-row-btn { top: 7px; right: 8px; }
+  td.cmt-td-host > .cmt-row-btn { top: 4px; right: 4px; }
+  .cmt-row-btn svg { width: 13px; height: 13px; display: block; }
+  .cmt-row-btn:hover { color: var(--accent); border-color: var(--accent); }
+  body:not(.has-repo) .cmt-row-btn { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    [data-cmt-item]:not(tr):hover > .cmt-row-btn,
+    tr[data-cmt-item]:hover > td.cmt-td-host > .cmt-row-btn,
+    .cmt-row-btn:focus-visible { opacity: 1; pointer-events: auto; }
   }
-  .modal-head {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
+  body.annotate-mode.has-repo .cmt-row-btn { opacity: 1; pointer-events: auto; border-color: var(--accent); color: var(--accent-text); }
+  body.annotate-mode.has-repo .tl-row[data-cmt-item] .tl-body,
+  body.annotate-mode.has-repo .pass-row[data-cmt-item] .pass-text,
+  body.annotate-mode.has-repo .route-line[data-cmt-item],
+  body.annotate-mode.has-repo .task-row[data-cmt-item] .task-text,
+  body.annotate-mode.has-repo .md-prose [data-cmt-item]:not(tr) { padding-right: 28px; }
+  body.annotate-mode.has-repo td.cmt-td-host { padding-right: 30px; }
+
+  .cmt-sel-btn {
+    position: fixed;
+    z-index: 70;
+    display: none;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 5px;
+    padding: 6.5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--text);
+    background: var(--text);
+    color: var(--surface);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-dock);
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
   }
-  .modal-head h3 { margin: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .modal-body { padding: 12px; overflow-y: auto; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .pdf-frame { width: 100%; height: 70vh; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .cmt-sel-btn.show { display: inline-flex; }
+  .cmt-sel-btn svg { width: 13.5px; height: 13.5px; display: block; }
+  .cmt-sel-btn.is-docked {
+    left: 50% !important;
+    top: auto !important;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .cmt-backdrop { position: fixed; inset: 0; background: rgba(9, 12, 18, 0.42); z-index: 75; display: none; }
+  body.cmt-open .cmt-backdrop { display: block; }
+  .cmt-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 380px;
+    max-width: 100vw;
+    background: var(--surface);
+    border-left: 1px solid var(--border-strong);
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+    box-shadow: -10px 0 30px -12px rgba(0, 0, 0, 0.25);
+  }
+  body.cmt-open .cmt-drawer { display: flex; }
+  @media (min-width: 1180px) {
+    body.cmt-open { padding-right: 380px; }
+    body.cmt-open .dock-wrap { right: 380px; }
+    body.cmt-open #toast { left: calc(50% - 190px); }
+    body.cmt-open .cmt-backdrop { display: none; }
+    .cmt-drawer { box-shadow: none; border-left-color: var(--border); }
+  }
+  @media (max-width: 759px) {
+    .cmt-drawer {
+      top: auto;
+      left: 0;
+      width: 100%;
+      max-height: 84vh;
+      max-height: 84dvh;
+      border-left: none;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 16px 16px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -10px 30px -8px rgba(0, 0, 0, 0.32);
+    }
+  }
+  .cmt-d-head { padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .cmt-d-title { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; font-weight: 700; }
+  .cmt-d-title svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .cmt-d-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmt-d-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .cmt-icon-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 7px;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 28px;
+    text-decoration: none;
+  }
+  .cmt-icon-btn:hover { background: var(--surface-subtle); color: var(--text); text-decoration: none; }
+  .cmt-icon-btn svg { width: 14px; height: 14px; display: block; }
+  .cmt-d-bar { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .cmt-tabs { display: inline-flex; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+  .cmt-tab { border: none; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .cmt-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .cmt-d-body { flex: 1; overflow-y: auto; padding: 12px 14px 16px; min-width: 0; -webkit-overflow-scrolling: touch; }
+  .cmt-card { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 10px 11px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.12s ease; min-width: 0; }
+  .cmt-card:hover { border-color: var(--border-strong); }
+  .cmt-card.is-unread { border-color: var(--hl-border); }
+  .cmt-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .cmt-card-meta { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 1; overflow: hidden; }
+  .cmt-quote-box {
+    border-left: 2.5px solid var(--hl-border);
+    background: var(--hl);
+    border-radius: 0 6px 6px 0;
+    padding: 5px 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.42;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+  }
+  .cmt-quote-box.is-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cmt-card-snippet { font-size: 12.8px; color: var(--text); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .cmt-card-foot { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); gap: 6px; }
+  .cmt-msg { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .cmt-msg:last-of-type { border-bottom: none; }
+  .cmt-msg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12px; }
+  .cmt-author { font-weight: 700; color: var(--text); }
+  .cmt-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .cmt-d-foot { padding: 10px 14px 12px; border-top: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+  .cmt-ta {
+    width: 100%;
+    min-height: 76px;
+    max-height: 220px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.45;
+    outline: none;
+  }
+  .cmt-ta:focus { border-color: var(--accent); background: var(--surface); }
+  @media (max-width: 759px) {
+    .cmt-ta, .cmt-drawer .field { font-size: 16px; }
+  }
+  .cmt-err { margin-top: 6px; font-size: 12px; color: var(--warn); line-height: 1.4; }
+  .cmt-notice { border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 9px; padding: 11px 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+  .cmt-empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 12.8px; line-height: 1.55; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.sm { padding: 5px 9px; font-size: 12px; }
 
   #toast {
     position: fixed;
@@ -789,7 +1171,8 @@
       <input id="searchInput" class="search-input" type="search" placeholder="Search...">
       <button id="clearSearchBtn" class="clear-search" aria-label="Clear">&times;</button>
     </div>
-    <button class="ghost-btn" id="expandToggleBtn">Expand<span class="hide-xs"> all</span></button>
+    <button class="ghost-btn" id="expandToggleBtn" title="Expand all days" aria-label="Expand all days"><svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg><span class="expand-lbl">Expand<span class="hide-xs"> all</span></span></button>
+    <button class="ghost-btn cmt-top-btn" id="commentsToggleBtn" title="Comments" aria-label="Comments" style="display:none"></button>
     <div class="theme-seg" role="group" aria-label="Color theme">
       <button type="button" class="theme-opt" data-theme-opt="light" title="Light theme" aria-label="Light theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
@@ -813,15 +1196,9 @@
   </nav>
 </div>
 
-<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-sheet">
-    <div class="modal-head">
-      <h3 id="modalTitle">PDF</h3>
-      <div id="modalActions" style="display:flex;gap:6px;align-items:center"></div>
-    </div>
-    <div id="modalBody" class="modal-body"></div>
-  </div>
-</div>
+<button type="button" id="cmtSelBtn" class="cmt-sel-btn" aria-label="Comment on selected text"></button>
+<div id="cmtBackdrop" class="cmt-backdrop"></div>
+<aside id="cmtDrawer" class="cmt-drawer" role="dialog" aria-label="Comments"></aside>
 
 <input type="file" id="localFileInput" accept=".md,.markdown,text/markdown,text/plain" style="display:none">
 <div id="toast" role="status" aria-live="polite"></div>
@@ -856,6 +1233,17 @@
   }
   function idbPdfKey(fname, ns = activeTripNamespace()) { return `pdf:${ns}:${fname}`; }
   function idbMdKey(ns = activeTripNamespace()) { return `md:${ns}`; }
+  function idbDocsIndexKey(ns = activeTripNamespace()) { return `docs_idx:${ns}`; }
+  function idbDocKey(fname, ns = activeTripNamespace()) { return `doc:${ns}:${fname}`; }
+  function idbCommentsKey(repo) { return `cmts:${repo}`; }
+  function idbRepliesKey(repo, num) { return `cmt_rep:${repo}:${num}`; }
+  function keyCmtSeen(repo) { return `th_cmt_seen_v1:${repo}`; }
+  const IGNORED_SIBLING_DOCS = new Set(['plan.md', 'agents.md', 'readme.md', 'license.md', 'contributing.md']);
+  const CMT_LABEL = 'th-comment';
+  const CMT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const CMT_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>';
+  const EXPAND_SVG = '<svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
+  const COLLAPSE_SVG = '<svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg>';
   function ghTripPrefix(cfg = getGhCfg()) {
     const t = (cfg.trip || '').replace(/^\/+|\/+$/g, '');
     return t ? `${t}/` : '';
@@ -887,11 +1275,33 @@
     query: '',
     allExpanded: false,
     openDays: new Set(),
-    parsed: null
+    parsed: null,
+    activeDoc: '',
+    docs: [],
+    comments: [],
+    commentsRepo: '',
+    commentsAccess: 'unknown',
+    commentsLoading: false,
+    replies: new Map(),
+    cmtDrawerOpen: false,
+    cmtView: 'list',
+    cmtReturnToList: false,
+    cmtFilter: 'open',
+    cmtActiveNum: null,
+    cmtDraft: null,
+    cmtReplyDrafts: new Map(),
+    cmtReplyError: '',
+    cmtReplyBusy: false,
+    cmtDomStatus: new Map(),
+    annotateMode: false
   };
   let pullInFlight = null;
+  let commentsInFlight = null;
   let lastPullAt = 0;
+  let lastCommentsFetchAt = 0;
   let lastBranchesFetchAt = 0;
+  let pendingSelection = null;
+  let selTimer = null;
 
   function openVaultDb() {
     return new Promise((resolve, reject) => {
@@ -1014,6 +1424,7 @@
     if (!merged.token && recovered.token) merged.token = recovered.token;
     if (!merged.trip && recovered.trip) merged.trip = recovered.trip;
     if (!merged.branch && recovered.branch) merged.branch = recovered.branch;
+    if (!merged.author && recovered.author) merged.author = recovered.author;
     saveGhCfg(merged);
     const ns = activeTripNamespace();
     clearLegacyDirty(ns);
@@ -1039,82 +1450,379 @@
       .trim();
   }
 
+  function stripHtmlCommentsOutsideFences(md) {
+    const src = String(md || '');
+    if (!src.includes('<!--')) return src;
+    const parts = src.split(/(^ {0,3}```[\s\S]*?^ {0,3}```[^\r\n]*|^ {0,3}```[\s\S]*$)/m);
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) {
+        parts[i] = parts[i].replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\r\n]/g, ''));
+      }
+    }
+    return parts.join('');
+  }
+
+  function sanitizeHref(rawHref) {
+    const h = String(rawHref || '').trim();
+    if (!h) return '';
+    if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
+    if (/^\.\/(?!\/)/.test(h) || h.startsWith('#')) return h;
+    return '';
+  }
+
+  function matchSiblingDocHref(rawHref) {
+    const clean = String(rawHref || '').trim().split('#')[0].split('?')[0];
+    if (!clean) return null;
+    const rel = clean.match(/^\.\/([^/]+\.md)$/i);
+    if (rel) {
+      let fname = rel[1];
+      try { fname = decodeURIComponent(fname); } catch (_) {}
+      if (fname.toLowerCase() === 'plan.md') return '__plan__';
+      if (state.docs.some((d) => d.name === fname)) return fname;
+      return null;
+    }
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim().toLowerCase();
+    if (!repo) return null;
+    const m = clean.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/i);
+    if (!m || m[1].toLowerCase() !== repo) return null;
+    const rest = m[2];
+    const pfx = ghTripPrefix(cfg);
+    const slashIdx = rest.lastIndexOf('/');
+    if (slashIdx < 0) return null;
+    let fname = rest.slice(slashIdx + 1);
+    try { fname = decodeURIComponent(fname); } catch (_) {}
+    if (!fname.toLowerCase().endsWith('.md')) return null;
+    const dirPart = rest.slice(0, slashIdx + 1);
+    if (pfx) {
+      if (!dirPart.endsWith('/' + pfx)) return null;
+    } else {
+      const curBr = (cfg.branch || 'main').trim() || 'main';
+      if (dirPart !== curBr + '/' && dirPart.split('/').filter(Boolean).length > 1) return null;
+    }
+    if (fname.toLowerCase() === 'plan.md') return '__plan__';
+    if (state.docs.some((d) => d.name === fname)) return fname;
+    return null;
+  }
+
+  function formatLinkLabel(rawLabel) {
+    return escapeHtml(rawLabel)
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(])\*([^*]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>')
+      .replace(/★/g, '<span class="star-mark">★</span>');
+  }
+
   function renderInline(text, softenParens = false) {
-    let out = escapeHtml(String(text).replace(/\\#/g, '#'));
-    out = out.replace(/`([^`]+)`/g, (_, code) => {
-      const display = code.length > 24 && code.includes('@') ? code.replace(/@/g, '<wbr>@') : code;
-      return `<code class="copyable" role="button" tabindex="0" data-copy="${code}" title="Click to copy">${display}</code>`;
-    });
-    out = out.replace(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g, (_, label, href) => {
-      const isPdf = href.toLowerCase().endsWith('.pdf');
-      const isTel = href.startsWith('tel:');
-      const fmtLabel = label
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/★/g, '<span class="star-mark">★</span>');
+    let raw = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\\#/g, '#');
+    let tag = 'THS';
+    while (raw.includes(tag)) tag += 'X';
+    const slots = [];
+    const put = (html) => {
+      const token = `\uE000${tag}${slots.length}\uE001`;
+      slots.push(html);
+      return token;
+    };
+
+    raw = raw.replace(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g, (_, label, href) => {
+      const fmtLabel = formatLinkLabel(label);
+      const safe = sanitizeHref(href);
+      if (!safe) return put(fmtLabel);
+      const isPdf = safe.toLowerCase().endsWith('.pdf');
+      const isTel = /^tel:/i.test(safe);
       if (isPdf) {
-        const fname = href.split('/').pop();
+        const fname = safe.split('/').pop();
         const readyUrl = pdfBlobUrlMap.get(idbPdfKey(fname)) || '';
-        const targetHref = readyUrl || href;
-        return `<a class="doc-pill pdf-trigger" href="${escapeHtml(targetHref)}" target="_blank" data-pdf="${escapeHtml(fname)}" data-href="${escapeHtml(href)}">${fmtLabel}</a>`;
+        const targetHref = readyUrl || safe;
+        return put(`<a class="doc-pill pdf-trigger" href="${escapeHtml(targetHref)}" target="_blank" rel="noopener" data-pdf="${escapeHtml(fname)}" data-href="${escapeHtml(safe)}">${fmtLabel}</a>`);
       }
       if (isTel) {
-        return `<a class="doc-pill" href="${href}">${fmtLabel}</a>`;
+        return put(`<a class="doc-pill" href="${escapeHtml(safe)}">${fmtLabel}</a>`);
       }
-      return `<a href="${href}" target="_blank" rel="noopener">${fmtLabel}</a>`;
+      const docTarget = matchSiblingDocHref(safe);
+      if (docTarget) {
+        return put(`<a class="doc-link" href="${escapeHtml(safe)}" data-open-doc="${escapeHtml(docTarget)}">${fmtLabel}</a>`);
+      }
+      return put(`<a href="${escapeHtml(safe)}" target="_blank" rel="noopener">${fmtLabel}</a>`);
     });
+
+    raw = raw.replace(/`([^`]+)`/g, (_, code) => {
+      const esc = escapeHtml(code);
+      const display = code.length > 24 && code.includes('@') ? esc.replace(/@/g, '<wbr>@') : esc;
+      return put(`<code class="copyable" role="button" tabindex="0" data-copy="${esc}" title="Click to copy">${display}</code>`);
+    });
+
+    raw = raw.replace(/<br\s*\/?>/gi, () => put('<br>'));
+
+    let out = escapeHtml(raw);
     out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     out = out.replace(/(^|[\s(])\*([^*]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
     out = out.replace(/★/g, '<span class="star-mark">★</span>');
+
+    const slotRe = new RegExp(`\uE000${tag}(\\d+)\uE001`, 'g');
     if (softenParens) {
-      out = out.replace(/（([^（）]{24,})）/g, '<span class="paren-note">（$1）</span>');
+      out = out.replace(/（([^（）]+)）/g, (full, inner) => {
+        const expanded = inner.replace(slotRe, (_, i) => slots[Number(i)]);
+        const plainLen = expanded.replace(/<[^>]+>/g, '').length;
+        return plainLen >= 24 ? `<span class="paren-note">（${inner}）</span>` : full;
+      });
+    }
+    out = out.replace(slotRe, (_, i) => slots[Number(i)]);
+    return out;
+  }
+
+  const TABLE_SEP_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;
+  const TABLE_SEP_1_RE = /^\s*\|\s*:?-{3,}:?\s*\|\s*$/;
+  function isTableSep(line) {
+    return TABLE_SEP_RE.test(line) || TABLE_SEP_1_RE.test(line);
+  }
+  function splitTableRow(line) {
+    let s = String(line || '').trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    const cells = [];
+    let cur = '';
+    let inCode = false;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '\\' && s[i + 1] === '|') { cur += '|'; i++; continue; }
+      if (ch === '`') { inCode = !inCode; cur += ch; continue; }
+      if (ch === '|' && !inCode) { cells.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+  function parseTableAligns(sepLine) {
+    return splitTableRow(sepLine).map((c) => {
+      const left = c.startsWith(':');
+      const right = c.endsWith(':');
+      if (left && right) return 'center';
+      if (right) return 'right';
+      return '';
+    });
+  }
+
+  function filterLinesForQuery(lineObjs) {
+    if (!state.query) return lineObjs;
+    const raw = lineObjs.map((it) => (typeof it === 'object' ? it.line : it));
+    const out = [];
+    let i = 0;
+    while (i < raw.length) {
+      if (i + 1 < raw.length && raw[i].includes('|') && isTableSep(raw[i + 1])) {
+        const hdr = raw[i];
+        const sep = raw[i + 1];
+        const body = [];
+        let j = i + 2;
+        while (j < raw.length && raw[j].trim() && raw[j].includes('|')) {
+          body.push(raw[j]);
+          j++;
+        }
+        const matched = matchesQuery(hdr) ? body : body.filter((r) => matchesQuery(r));
+        if (matched.length) out.push(hdr, sep, ...matched, '');
+        i = j;
+        continue;
+      }
+      if (raw[i].trim() && matchesQuery(raw[i])) out.push(raw[i]);
+      i++;
     }
     return out;
   }
 
-  function renderMarkdownLines(lineObjs) {
+  function renderMarkdownLines(lineObjs, opts = {}) {
+    const commentable = !!opts.commentable;
+    const plainQuotes = !!opts.plainQuotes;
+    const compact = !!opts.compact;
+    const rawText = lineObjs.map((it) => (typeof it === 'object' ? it.line : String(it ?? ''))).join('\n');
+    const lines = stripHtmlCommentsOutsideFences(rawText).split(/\r?\n/);
+    const cAttr = commentable ? ' data-cmt-item="1"' : '';
+    const cBtn = commentable ? `<button type="button" class="cmt-row-btn" title="Comment on this" aria-label="Comment on this">${CMT_PLUS_SVG}</button>` : '';
+
     let html = '';
-    let inUl = false;
-    const closeUl = () => { if (inUl) { html += '</ul>'; inUl = false; } };
-    for (let i = 0; i < lineObjs.length; i++) {
-      const item = typeof lineObjs[i] === 'object' ? lineObjs[i] : { idx: -1, line: lineObjs[i] };
-      const trimmed = item.line.trim();
-      if (!trimmed || trimmed === '---') { closeUl(); continue; }
+    const listStack = [];
+    let quoteBuf = [];
+    let codeBuf = null;
+
+    const closeAllLists = () => {
+      while (listStack.length) {
+        const top = listStack.pop();
+        html += `</li></${top.tag}>`;
+      }
+    };
+    const flushQuote = () => {
+      if (!quoteBuf.length) return;
+      if (plainQuotes) {
+        for (const q of quoteBuf) {
+          if (q.trim()) html += `<p${cAttr}>${renderInline(q)}${cBtn}</p>`;
+        }
+      } else {
+        const inner = quoteBuf.filter((q) => q.trim()).map((q) => `<p>${renderInline(q)}</p>`).join('');
+        if (inner) html += `<blockquote class="md-quote"${cAttr}>${inner}${cBtn}</blockquote>`;
+      }
+      quoteBuf = [];
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (codeBuf !== null) {
+        if (trimmed.startsWith('```')) {
+          html += `<pre class="md-code"><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+          codeBuf = null;
+        } else {
+          codeBuf.push(line);
+        }
+        continue;
+      }
+      if (trimmed.startsWith('```')) {
+        closeAllLists();
+        flushQuote();
+        codeBuf = [];
+        continue;
+      }
+      if (!trimmed) {
+        closeAllLists();
+        flushQuote();
+        continue;
+      }
+      if (/^(?:---+|\*\*\*+)$/.test(trimmed)) {
+        closeAllLists();
+        flushQuote();
+        html += '<hr class="md-hr">';
+        continue;
+      }
+      if (i + 1 < lines.length && trimmed.includes('|') && isTableSep(lines[i + 1])) {
+        closeAllLists();
+        flushQuote();
+        const headers = splitTableRow(trimmed);
+        const aligns = parseTableAligns(lines[i + 1]);
+        const cols = Math.max(headers.length, aligns.length);
+        const sizeCls = cols >= 5 ? ' is-wide' : (cols === 4 ? ' is-med' : (cols === 2 ? ' is-2col' : ''));
+        const alignAttr = (ci) => (aligns[ci] ? ` style="text-align:${aligns[ci]}"` : '');
+        html += `<div class="table-wrap"><table class="md-table${sizeCls}"><thead><tr>`;
+        for (let ci = 0; ci < cols; ci++) html += `<th${alignAttr(ci)}>${renderInline(headers[ci] || '')}</th>`;
+        html += '</tr></thead><tbody>';
+        i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+          const cells = splitTableRow(lines[i]);
+          html += `<tr${cAttr}>`;
+          for (let ci = 0; ci < cols; ci++) {
+            const isLast = ci === cols - 1;
+            const hostCls = (commentable && isLast) ? ' class="cmt-td-host"' : '';
+            html += `<td${hostCls}${alignAttr(ci)}>${renderInline(cells[ci] || '')}${commentable && isLast ? cBtn : ''}</td>`;
+          }
+          html += '</tr>';
+          i++;
+        }
+        i--;
+        html += '</tbody></table></div>';
+        continue;
+      }
       if (trimmed.startsWith('>')) {
-        closeUl();
-        html += `<p>${renderInline(trimmed.replace(/^>\s?/, ''))}</p>`;
+        closeAllLists();
+        quoteBuf.push(trimmed.replace(/^>\s?/, ''));
         continue;
       }
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        if (!inUl) { html += '<ul>'; inUl = true; }
-        html += `<li>${renderInline(trimmed.slice(2))}</li>`;
+      flushQuote();
+
+      const hm = trimmed.match(/^(#{2,6})\s+(.*)$/);
+      if (hm) {
+        closeAllLists();
+        const htag = hm[1].length <= 3 ? 'h4' : 'h5';
+        html += `<${htag}>${renderInline(hm[2])}</${htag}>`;
         continue;
       }
-      closeUl();
-      html += `<p>${renderInline(trimmed)}</p>`;
+
+      const lm = line.match(/^(\s*)(?:([-*])\s+|(\d+)\.\s+)(.*)$/);
+      if (lm) {
+        const indent = lm[1].replace(/\t/g, '  ').length;
+        const ltag = lm[3] ? 'ol' : 'ul';
+        const body = lm[4];
+        if (!listStack.length || indent > listStack[listStack.length - 1].indent) {
+          html += `<${ltag}><li${cAttr}>${renderInline(body)}${cBtn}`;
+          listStack.push({ tag: ltag, indent });
+        } else {
+          while (listStack.length > 1 && listStack[listStack.length - 1].indent > indent) {
+            const top = listStack.pop();
+            html += `</li></${top.tag}>`;
+          }
+          const cur = listStack[listStack.length - 1];
+          if (cur.tag !== ltag) {
+            listStack.pop();
+            html += `</li></${cur.tag}><${ltag}><li${cAttr}>${renderInline(body)}${cBtn}`;
+            listStack.push({ tag: ltag, indent });
+          } else {
+            html += `</li><li${cAttr}>${renderInline(body)}${cBtn}`;
+          }
+        }
+        continue;
+      }
+
+      closeAllLists();
+      html += `<p${cAttr}>${renderInline(trimmed)}${cBtn}</p>`;
     }
-    closeUl();
-    return `<div class="md-prose">${html}</div>`;
+    if (codeBuf !== null) html += `<pre class="md-code"><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+    closeAllLists();
+    flushQuote();
+    return `<div class="md-prose${compact ? ' is-compact' : ''}">${html}</div>`;
+  }
+
+  function prettifyDocFilename(name) {
+    const base = String(name || '').replace(/\.md$/i, '').replace(/[-_]+/g, ' ').trim();
+    return base ? base[0].toUpperCase() + base.slice(1) : name;
+  }
+
+  function parseSiblingDoc(name, md, sha = '') {
+    const clean = stripHtmlCommentsOutsideFences(md || '');
+    const lines = clean.split(/\r?\n/);
+    let title = '';
+    const introLines = [];
+    const sections = [];
+    let cur = null;
+    let inFence = false;
+    for (const line of lines) {
+      if (/^ {0,3}```/.test(line)) inFence = !inFence;
+      if (!inFence && !title && !cur && line.startsWith('# ')) {
+        title = line.slice(2).trim();
+        continue;
+      }
+      if (!inFence && line.startsWith('## ')) {
+        cur = { title: line.slice(3).trim(), lines: [] };
+        sections.push(cur);
+        continue;
+      }
+      if (cur) cur.lines.push(line);
+      else introLines.push(line);
+    }
+    if (!title) title = prettifyDocFilename(name);
+    let shortTitle = title.split(/[（(|｜—–]/)[0].trim() || title;
+    if (shortTitle.length > 26) shortTitle = shortTitle.slice(0, 25).trim() + '…';
+    return { name, sha, md: md || '', title, shortTitle, introLines, sections };
   }
 
   function parsePlan(md) {
-    const lines = md.split(/\r?\n/);
+    const lines = stripHtmlCommentsOutsideFences(md || '').split(/\r?\n/);
     let docTitle = '';
     const heroLines = [];
     const sections = [];
     let curSec = null;
     let curH3 = null;
+    let inFence = false;
 
     for (let idx = 0; idx < lines.length; idx++) {
       const line = lines[idx];
-      if (line.startsWith('# ')) {
+      const isFenceLine = /^ {0,3}```/.test(line);
+      if (isFenceLine) inFence = !inFence;
+      if (!inFence && !isFenceLine && line.startsWith('# ')) {
         if (!docTitle) docTitle = line.slice(2).trim();
         continue;
       }
-      if (!curSec && line.trim().startsWith('>')) {
+      if (!inFence && !isFenceLine && !curSec && line.trim().startsWith('>')) {
         heroLines.push({ idx, line });
         continue;
       }
-      if (line.startsWith('## ')) {
+      if (!inFence && !isFenceLine && line.startsWith('## ')) {
         curSec = { title: line.slice(3).trim(), lineIdx: idx, lastContentIdx: idx, hasTasks: false, groups: [], h3s: [], rawLines: [] };
         sections.push(curSec);
         curH3 = null;
@@ -1123,6 +1831,7 @@
       if (!curSec) continue;
       curSec.rawLines.push({ idx, line });
       if (line.trim()) curSec.lastContentIdx = idx;
+      if (inFence || isFenceLine) continue;
 
       if (line.startsWith('#### ')) {
         const gTitle = line.slice(5).trim();
@@ -1186,13 +1895,16 @@
     document.title = raw ? `${label} · Travel Hub` : 'Travel Hub';
   }
 
-  function closeModal() {
-    document.getElementById('modalBackdrop').classList.remove('open');
-    document.getElementById('modalBody').innerHTML = '';
+  function setExpandBtnUi() {
+    const btn = document.getElementById('expandToggleBtn');
+    if (!btn) return;
+    const lbl = state.allExpanded ? 'Collapse all days' : 'Expand all days';
+    btn.title = lbl;
+    btn.setAttribute('aria-label', lbl);
+    btn.innerHTML = state.allExpanded
+      ? `${COLLAPSE_SVG}<span class="expand-lbl">Collapse<span class="hide-xs"> all</span></span>`
+      : `${EXPAND_SVG}<span class="expand-lbl">Expand<span class="hide-xs"> all</span></span>`;
   }
-  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-    if (e.target.id === 'modalBackdrop') closeModal();
-  });
 
   function registerPdfBlobUrl(fname, blob, ns = activeTripNamespace(), force = false) {
     const key = idbPdfKey(fname, ns);
@@ -1353,6 +2065,7 @@
         bar.appendChild(btn);
       });
       main.appendChild(bar);
+      revealActivePill(bar);
     }
 
     let lastRenderedGroup = -2;
@@ -1443,16 +2156,21 @@
       const isOpen = state.allExpanded || !!state.query || state.openDays.has(dayKey);
       const card = document.createElement('div');
       card.className = 'day-card' + (isOpen ? ' open' : '');
+      card.dataset.cmtFile = 'plan.md';
+      card.dataset.cmtSec = dayKey;
+      card.dataset.cmtSecTitle = d.title;
+      const rowBtn = `<button type="button" class="cmt-row-btn" title="Comment on this" aria-label="Comment on this">${CMT_PLUS_SVG}</button>`;
 
       const routeHtml = routeObj
-        ? `<div class="route-line">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}</div>`
+        ? `<div class="route-line" data-cmt-item="1">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}${rowBtn}</div>`
         : '';
 
       const passHtml = passes.length
         ? `<div class="pass-stack" style="${isFlightOnly ? 'margin:12px 0 0' : ''}">${passes.map((p) => `
-              <div class="pass-row">
+              <div class="pass-row" data-cmt-item="1">
                 <span class="pass-kind">${escapeHtml(p.kind)}</span>
                 <div class="pass-text">${renderInline(p.body, true)}</div>
+                ${rowBtn}
               </div>
             `).join('')}</div>`
         : '';
@@ -1461,10 +2179,11 @@
         ? `<ul class="tl">${activities.map((act) => {
             const pa = parseTimelineBullet(act.text);
             return `
-              <li class="tl-row${pa.isStar ? ' is-star' : ''}">
+              <li class="tl-row${pa.isStar ? ' is-star' : ''}" data-cmt-item="1">
                 <span class="tl-t">${escapeHtml(pa.timeLabel)}</span>
                 <span class="tl-rail"><span class="tl-node"></span></span>
                 <div class="tl-body">${renderInline(pa.rest, true)}</div>
+                ${rowBtn}
               </li>
             `;
           }).join('')}</ul>`
@@ -1481,7 +2200,7 @@
             ${metaParts.length ? `<div class="day-meta">${escapeHtml(metaParts.join(' · '))}</div>` : ''}
           </div>
           <div class="head-right">
-            ${laundryBadgeHtml}
+            <span class="head-badges">${laundryBadgeHtml}</span>
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
           </div>
         </div>
@@ -1512,12 +2231,16 @@
 
       const card = document.createElement('div');
       card.className = 'section-card';
+      card.dataset.cmtFile = 'plan.md';
+      card.dataset.cmtSec = `checklist:${group.title}`;
+      card.dataset.cmtSecTitle = group.title;
       card.innerHTML = `<div class="section-head"><h3>${escapeHtml(group.title)}</h3></div>`;
 
       const list = document.createElement('div');
       visible.forEach((t) => {
         const row = document.createElement('div');
         row.className = 'task-row' + (t.checked ? ' done' : '');
+        row.dataset.cmtItem = '1';
         const mark = document.createElement('span');
         mark.className = 'task-check';
         mark.setAttribute('role', 'img');
@@ -1526,8 +2249,15 @@
         const txt = document.createElement('div');
         txt.className = 'task-text';
         txt.innerHTML = renderInline(t.text, true);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmt-row-btn';
+        btn.title = 'Comment on this';
+        btn.setAttribute('aria-label', 'Comment on this');
+        btn.innerHTML = CMT_PLUS_SVG;
         row.appendChild(mark);
         row.appendChild(txt);
+        row.appendChild(btn);
         list.appendChild(row);
       });
       card.appendChild(list);
@@ -1535,18 +2265,22 @@
     }));
   }
 
-  function renderNotesTab(main, parsed) {
+  function renderPlanNotesCards(main, parsed) {
     const itinSec = findItinerarySec(parsed);
     const taskSet = new Set(findTaskSections(parsed));
     if (parsed.heroLines.length) {
       const heroFiltered = state.query ? parsed.heroLines.filter((r) => matchesQuery(r.line)) : parsed.heroLines;
       if (heroFiltered.length) {
         const hasCjk = /[\u4e00-\u9fff]/.test(parsed.docTitle || heroFiltered[0].line);
+        const label = hasCjk ? '路线总览' : 'Overview';
         const card = document.createElement('div');
         card.className = 'section-card';
+        card.dataset.cmtFile = 'plan.md';
+        card.dataset.cmtSec = 'notes:overview';
+        card.dataset.cmtSecTitle = label;
         card.innerHTML = `
-          <div class="section-head"><h3>${hasCjk ? '路线总览' : 'Overview'}</h3></div>
-          ${renderMarkdownLines(heroFiltered)}
+          <div class="section-head"><h3>${label}</h3></div>
+          ${renderMarkdownLines(heroFiltered, { commentable: true, plainQuotes: true })}
         `;
         main.appendChild(card);
       }
@@ -1555,18 +2289,212 @@
     parsed.sections.forEach((sec) => {
       if (sec === itinSec || taskSet.has(sec)) return;
       const filtered = state.query
-        ? sec.rawLines.filter((r) => matchesQuery(r.line) || matchesQuery(sec.title))
+        ? (matchesQuery(sec.title) ? sec.rawLines : filterLinesForQuery(sec.rawLines))
         : sec.rawLines;
-      if (!filtered.length) return;
+      if (!filtered.some((r) => (typeof r === 'object' ? r.line : r).trim())) return;
 
       const card = document.createElement('div');
       card.className = 'section-card';
+      card.dataset.cmtFile = 'plan.md';
+      card.dataset.cmtSec = `notes:${sec.title}`;
+      card.dataset.cmtSecTitle = sec.title;
       card.innerHTML = `
         <div class="section-head"><h3>${escapeHtml(sec.title)}</h3></div>
-        ${renderMarkdownLines(filtered)}
+        ${renderMarkdownLines(filtered, { commentable: true })}
       `;
       main.appendChild(card);
     });
+  }
+
+  function renderSiblingDocCards(main, doc, isSearch = false) {
+    const hasIntro = doc.introLines.some((l) => l.trim());
+    if (hasIntro) {
+      const filtered = isSearch
+        ? (matchesQuery(doc.title) ? doc.introLines : filterLinesForQuery(doc.introLines))
+        : doc.introLines;
+      if (filtered.some((l) => l.trim())) {
+        const card = document.createElement('div');
+        card.className = 'section-card';
+        card.dataset.cmtFile = doc.name;
+        card.dataset.cmtSec = 'intro';
+        card.dataset.cmtSecTitle = doc.title;
+        card.innerHTML = `
+          <div class="section-head"><h3>${escapeHtml(doc.title)}</h3></div>
+          ${renderMarkdownLines(filtered, { commentable: true })}
+        `;
+        main.appendChild(card);
+      }
+    } else if (!isSearch) {
+      const h = document.createElement('h2');
+      h.className = 'doc-intro-title';
+      h.textContent = doc.title;
+      main.appendChild(h);
+    }
+
+    doc.sections.forEach((sec) => {
+      const filtered = isSearch
+        ? ((matchesQuery(sec.title) || matchesQuery(doc.title)) ? sec.lines : filterLinesForQuery(sec.lines))
+        : sec.lines;
+      if (!filtered.some((l) => l.trim())) return;
+      const card = document.createElement('div');
+      card.className = 'section-card';
+      card.dataset.cmtFile = doc.name;
+      card.dataset.cmtSec = sec.title;
+      card.dataset.cmtSecTitle = `${doc.shortTitle} · ${sec.title}`;
+      const heading = isSearch ? `${doc.shortTitle} · ${sec.title}` : sec.title;
+      card.innerHTML = `
+        <div class="section-head"><h3>${escapeHtml(heading)}</h3></div>
+        ${renderMarkdownLines(filtered, { commentable: true })}
+      `;
+      main.appendChild(card);
+    });
+  }
+
+  function renderNotesTab(main, parsed) {
+    if (state.query) {
+      renderPlanNotesCards(main, parsed);
+      state.docs.forEach((doc) => renderSiblingDocCards(main, doc, true));
+      return;
+    }
+    if (state.activeDoc && !state.docs.some((d) => d.name === state.activeDoc)) state.activeDoc = '';
+
+    if (state.docs.length) {
+      const openCmts = getTripComments().filter((c) => c.state === 'open');
+      const bar = document.createElement('div');
+      bar.className = 'leg-bar';
+      bar.setAttribute('role', 'tablist');
+      bar.setAttribute('aria-label', 'Notes and reference docs');
+
+      const makePill = (docName, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'leg-pill' + (state.activeDoc === docName ? ' active' : '');
+        const cnt = docName
+          ? openCmts.filter((c) => c.file === docName).length
+          : openCmts.filter((c) => c.file === 'plan.md' && String(c.section || '').startsWith('notes:')).length;
+        btn.innerHTML = escapeHtml(label) + (cnt ? ` <span class="leg-cnt leg-cmt">${CMT_SVG}${cnt}</span>` : '');
+        btn.onclick = () => {
+          state.activeDoc = docName;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+        return btn;
+      };
+
+      bar.appendChild(makePill('', 'Notes'));
+      state.docs.forEach((d) => bar.appendChild(makePill(d.name, d.shortTitle)));
+      main.appendChild(bar);
+      revealActivePill(bar);
+    }
+
+    if (state.activeDoc) {
+      const doc = state.docs.find((d) => d.name === state.activeDoc);
+      if (doc) { renderSiblingDocCards(main, doc, false); return; }
+    }
+    renderPlanNotesCards(main, parsed);
+  }
+
+  function revealActivePill(bar) {
+    const act = bar?.querySelector('.leg-pill.active');
+    if (!act || bar.scrollWidth <= bar.clientWidth) return;
+    const br = bar.getBoundingClientRect();
+    const ar = act.getBoundingClientRect();
+    if (ar.left < br.left + 4 || ar.right > br.right - 4) {
+      bar.scrollLeft += (ar.left - br.left) - (br.width - ar.width) / 2;
+    }
+  }
+
+  function openSiblingDoc(target) {
+    if (state.query) {
+      state.query = '';
+      const si = document.getElementById('searchInput');
+      const cb = document.getElementById('clearSearchBtn');
+      if (si) si.value = '';
+      if (cb) cb.style.display = 'none';
+    }
+    if (target === '__plan__') { switchTab('itinerary'); return; }
+    if (state.docs.some((d) => d.name === target)) {
+      state.activeDoc = target;
+      switchTab('notes');
+    }
+  }
+
+  async function loadCachedDocs(ns = activeTripNamespace()) {
+    const idx = await idbGet(idbDocsIndexKey(ns));
+    if (Array.isArray(idx)) {
+      const loaded = [];
+      for (const entry of idx) {
+        if (!entry?.name) continue;
+        const md = await idbGet(idbDocKey(entry.name, ns));
+        if (typeof md === 'string') loaded.push(parseSiblingDoc(entry.name, md, entry.sha || ''));
+      }
+      if (activeTripNamespace() === ns) state.docs = loaded;
+      return loaded;
+    }
+    if (Array.isArray(embeddedBundle?.docs) && embeddedBundle.docs.length) {
+      const loaded = embeddedBundle.docs
+        .filter((d) => d && d.name && typeof d.md === 'string')
+        .map((d) => parseSiblingDoc(d.name, d.md, ''))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (activeTripNamespace() === ns) state.docs = loaded;
+      return loaded;
+    }
+    if (activeTripNamespace() === ns) state.docs = [];
+    return [];
+  }
+
+  async function syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, force = false) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+      if (!res.ok) return false;
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return false;
+      const mdEntries = entries
+        .filter((e) => e.type === 'file' && e.name && !e.name.startsWith('.') && e.name.toLowerCase().endsWith('.md') && !IGNORED_SIBLING_DOCS.has(e.name.toLowerCase()))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const prevIdx = (await idbGet(idbDocsIndexKey(ns))) || [];
+      const prevMap = new Map(prevIdx.map((x) => [x.name, x.sha]));
+      const results = new Map();
+      let changed = prevIdx.length !== mdEntries.length || mdEntries.some((e) => prevMap.get(e.name) !== e.sha);
+
+      const queue = [...mdEntries];
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (queue.length) {
+          const e = queue.shift();
+          if (!force && prevMap.get(e.name) === e.sha) {
+            const cached = await idbGet(idbDocKey(e.name, ns));
+            if (typeof cached === 'string') {
+              results.set(e.name, parseSiblingDoc(e.name, cached, e.sha));
+              continue;
+            }
+          }
+          try {
+            const dRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}${encodeURIComponent(e.name)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders, cache: 'no-store' });
+            if (dRes.ok) {
+              const txt = await dRes.text();
+              await idbPut(idbDocKey(e.name, ns), txt);
+              results.set(e.name, parseSiblingDoc(e.name, txt, e.sha));
+              changed = true;
+              continue;
+            }
+          } catch (_) {}
+          const cached = await idbGet(idbDocKey(e.name, ns));
+          if (typeof cached === 'string') results.set(e.name, parseSiblingDoc(e.name, cached, prevMap.get(e.name) || ''));
+        }
+      }));
+
+      const nextDocs = mdEntries.map((e) => results.get(e.name)).filter(Boolean);
+      await idbPut(idbDocsIndexKey(ns), nextDocs.map((d) => ({ name: d.name, sha: d.sha })));
+      if (activeTripNamespace() === ns && getGhCfg().repo === curCfg.repo) {
+        const hadDiff = state.docs.length !== nextDocs.length || nextDocs.some((d, i) => state.docs[i]?.name !== d.name || state.docs[i]?.sha !== d.sha);
+        state.docs = nextDocs;
+        return changed || hadDiff;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 
   async function discoverRepoTrips(cfg = getGhCfg()) {
@@ -1685,12 +2613,15 @@
     saveGhCfg(cfg);
     state.openDays.clear();
     state.activeLeg = 'all';
+    state.activeDoc = '';
     const ns = activeTripNamespace();
     clearLegacyDirty(ns);
     state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || '';
     state.sha = lsGet(keySha(ns)) || '';
     state.parsed = parsePlan(state.md);
+    await loadCachedDocs(ns);
     render();
+    if (state.cmtDrawerOpen) renderCommentsDrawer();
     if (cfg.repo && navigator.onLine !== false) {
       await pullFromGitHub(silent, { forcePdfs: false });
     }
@@ -1754,9 +2685,16 @@
           refreshSyncStatusLine();
         }
 
-        const pdfList = getReferencedPdfs(state.md);
         const rawHeaders = { 'Accept': 'application/vnd.github.raw+json' };
         if (curCfg.token) rawHeaders['Authorization'] = `Bearer ${curCfg.token}`;
+        const docsPromise = syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, forcePdfs).then((docsChanged) => {
+          if (docsChanged && state.tab !== 'sync') render();
+          if ((changed || docsChanged) && state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
+          return docsChanged;
+        });
+        const cmtsPromise = fetchComments({ silent: true, forceReplies: !silent && forcePdfs });
+        await docsPromise;
+        const pdfList = getReferencedPdfs([state.md, ...state.docs.map((d) => d.md)].join('\n'));
         const queue = [...pdfList];
         await Promise.all(Array.from({ length: 4 }, async () => {
           while (queue.length) {
@@ -1773,6 +2711,7 @@
           }
         }));
 
+        await cmtsPromise;
         if (!silent && forcePdfs) {
           discoverRepoBranches(curCfg).then((names) => {
             const s = document.getElementById('ghBranchSelect');
@@ -1807,14 +2746,22 @@
       } else {
         const clone = document.documentElement.cloneNode(true);
         clone.removeAttribute('data-theme');
+        const bodyEl = clone.querySelector('body');
+        if (bodyEl) bodyEl.classList.remove('cmt-open', 'annotate-mode', 'has-repo');
         const mainEl = clone.querySelector('#appMain');
         if (mainEl) mainEl.innerHTML = '';
+        const drEl = clone.querySelector('#cmtDrawer');
+        if (drEl) drEl.innerHTML = '';
+        const selEl = clone.querySelector('#cmtSelBtn');
+        if (selEl) { selEl.classList.remove('show', 'is-docked'); selEl.innerHTML = ''; }
+        const cmtBtnEl = clone.querySelector('#commentsToggleBtn');
+        if (cmtBtnEl) { cmtBtnEl.style.display = 'none'; cmtBtnEl.classList.remove('is-active'); }
         const oldEmbed = clone.querySelector('#EMBEDDED_BUNDLE');
         if (oldEmbed) oldEmbed.remove();
         shellHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
       }
       const pdfs = {};
-      for (const fname of getReferencedPdfs(state.md)) {
+      for (const fname of getReferencedPdfs([state.md, ...state.docs.map((d) => d.md)].join('\n'))) {
         let blob = await idbGet(idbPdfKey(fname)) || getEmbeddedPdfBlob(fname);
         if (!blob && location.protocol.startsWith('http')) {
           try {
@@ -1824,7 +2771,8 @@
         }
         if (blob) pdfs[fname] = await blobToBase64(blob);
       }
-      const payload = JSON.stringify({ md: state.md, pdfs }).replace(/<\/script/gi, '<\\/script');
+      const docs = state.docs.map((d) => ({ name: d.name, md: d.md }));
+      const payload = JSON.stringify({ md: state.md, docs, pdfs }).replace(/<\/script/gi, '<\\/script');
       const scriptTag = `<script id="EMBEDDED_BUNDLE" type="application/json">${payload}<\/script>\n`;
       const finalHtml = shellHtml.replace('<script>', scriptTag + '<script>');
       const a = document.createElement('a');
@@ -1838,6 +2786,1230 @@
     }
   }
 
+  /* -------- GitHub Issues Inline Comments -------- */
+  function getSeenMap(repo = (getGhCfg().repo || '').trim()) {
+    if (!repo) return {};
+    try { return JSON.parse(lsGet(keyCmtSeen(repo)) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function markThreadSeen(thread, repo = (getGhCfg().repo || '').trim()) {
+    if (!repo || !thread?.number) return;
+    const map = getSeenMap(repo);
+    const ts = thread.updatedAt || new Date().toISOString();
+    if (map[thread.number] === ts) return;
+    map[thread.number] = ts;
+    lsSet(keyCmtSeen(repo), JSON.stringify(map));
+  }
+  function isThreadUnread(thread) {
+    if (!thread || thread.state !== 'open') return false;
+    const seen = getSeenMap()[thread.number];
+    return !seen || seen < (thread.updatedAt || '');
+  }
+  function normWs(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+  function formatRelTime(iso) {
+    if (!iso) return '';
+    const dt = new Date(iso);
+    const ms = dt.getTime();
+    if (Number.isNaN(ms)) return '';
+    const diff = Math.floor((Date.now() - ms) / 1000);
+    if (diff < 45) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    if (diff < 7 * 86400) return `${Math.floor(diff / 86400)}d ago`;
+    return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function parseCommentIssue(issue) {
+    if (!issue || issue.pull_request) return null;
+    const rawBody = String(issue.body || '');
+    const labels = Array.isArray(issue.labels)
+      ? issue.labels.map((l) => (typeof l === 'string' ? l : l?.name)).filter(Boolean)
+      : [];
+    let meta = null;
+    const mm = rawBody.match(/<!--\s*th-comment\s+(\{[\s\S]*?\})\s*-->/);
+    if (mm) {
+      try { meta = JSON.parse(mm[1]); } catch (_) { meta = null; }
+    }
+    let text = rawBody;
+    const endQuoteMatch = rawBody.match(/^<!--\s*\/th-quote\s*-->[ \t]*(?:\r?\n|$)/m);
+    if (endQuoteMatch) {
+      text = rawBody.slice(endQuoteMatch.index + endQuoteMatch[0].length).trim();
+    } else if (mm) {
+      text = rawBody.replace(mm[0], '').trim();
+    }
+    const tripLabel = labels.find((l) => l.startsWith('trip:'));
+    const trip = meta && typeof meta.trip === 'string'
+      ? meta.trip.replace(/^\/+|\/+$/g, '')
+      : (tripLabel ? tripLabel.slice(5).replace(/^\/+|\/+$/g, '') : '');
+    const ghUser = issue.user?.login || '';
+    const author = (meta?.author && String(meta.author).trim()) || ghUser || 'Unknown';
+    return {
+      number: issue.number,
+      title: issue.title || '',
+      state: issue.state === 'closed' ? 'closed' : 'open',
+      trip,
+      file: (meta?.file && String(meta.file).trim()) || 'plan.md',
+      section: meta?.section ? String(meta.section).trim() : '',
+      sectionTitle: meta?.sectionTitle ? String(meta.sectionTitle).trim() : (meta?.section ? String(meta.section).trim() : 'General'),
+      quote: meta?.quote ? String(meta.quote).trim() : '',
+      ref: meta?.ref ? String(meta.ref).trim() : '',
+      author,
+      ghUser,
+      text: text || issue.title || '',
+      htmlUrl: issue.html_url || '',
+      createdAt: issue.created_at || '',
+      updatedAt: issue.updated_at || '',
+      replyCount: Number(issue.comments || 0),
+      labels
+    };
+  }
+
+  function parseIssueReply(c) {
+    const rawBody = String(c?.body || '');
+    let meta = null;
+    const mm = rawBody.match(/<!--\s*th-reply\s+(\{[\s\S]*?\})\s*-->/);
+    if (mm) {
+      try { meta = JSON.parse(mm[1]); } catch (_) { meta = null; }
+    }
+    const text = mm ? rawBody.replace(mm[0], '').trim() : rawBody.trim();
+    const ghUser = c?.user?.login || '';
+    return {
+      id: c.id,
+      author: (meta?.author && String(meta.author).trim()) || ghUser || 'Unknown',
+      ghUser,
+      text,
+      createdAt: c.created_at || '',
+      updatedAt: c.updated_at || '',
+      htmlUrl: c.html_url || ''
+    };
+  }
+
+  function buildCommentIssuePayload({ trip, file, section, sectionTitle, quote, author, ref, body }) {
+    const cleanTrip = (trip || '').replace(/^\/+|\/+$/g, '');
+    const cleanQuote = normWs(quote || '').slice(0, 280).trim();
+    const meta = {
+      v: 1,
+      trip: cleanTrip,
+      file: file || 'plan.md',
+      section: section || '',
+      sectionTitle: sectionTitle || section || 'General',
+      quote: cleanQuote,
+      author: (author || '').trim(),
+      ref: ref || 'main'
+    };
+    const metaJson = JSON.stringify(meta).replace(/-->/g, '--\\u003e');
+    const where = [meta.file, meta.sectionTitle].filter(Boolean).map((s) => '`' + s.replace(/`/g, '') + '`').join(' · ');
+    const quoteBlock = cleanQuote
+      ? cleanQuote.split(/\r?\n/).map((l) => `> ${l}`).join('\n') + `\n>\n> — *${where}*`
+      : `> — *${where || 'General'}*`;
+    const fullBody = `<!-- th-comment ${metaJson} -->\n${quoteBlock}\n<!-- /th-quote -->\n\n${body.trim()}`;
+    const shortSec = (section && !section.includes(':'))
+      ? section
+      : (sectionTitle || (file && file !== 'plan.md' ? file : 'General'));
+    const secTag = shortSec.length > 22 ? shortSec.slice(0, 21) + '…' : shortSec;
+    const firstLine = normWs(body.trim().split(/\r?\n/)[0] || 'Comment');
+    const snippet = firstLine.length > 64 ? firstLine.slice(0, 63) + '…' : firstLine;
+    const labels = [CMT_LABEL];
+    if (cleanTrip && (`trip:${cleanTrip}`).length <= 50) labels.push(`trip:${cleanTrip}`);
+    return { title: `[${secTag}] ${snippet}`, body: fullBody, labels };
+  }
+
+  function getTripComments() {
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    if (!repo || (state.commentsRepo && state.commentsRepo !== repo)) return [];
+    const curTrip = (cfg.trip || '').replace(/^\/+|\/+$/g, '');
+    return state.comments.filter((t) => (t.trip || '') === curTrip);
+  }
+
+  function formatCommentsStatusText() {
+    const cfg = getGhCfg();
+    if (!cfg.repo) return 'Enter a repository to enable.';
+    if (state.commentsLoading && state.commentsAccess === 'unknown') return 'Checking GitHub Issues…';
+    if (state.commentsAccess === 'ok') {
+      const openCnt = getTripComments().filter((c) => c.state === 'open').length;
+      return `Ready · ${openCnt} open thread${openCnt === 1 ? '' : 's'}`;
+    }
+    if (state.commentsAccess === 'denied') return 'Add Issues: Read & write to PAT to enable.';
+    if (state.commentsAccess === 'disabled') return 'Issues are disabled on this repo.';
+    if (state.commentsAccess === 'error') return 'Could not reach GitHub Issues (showing cache).';
+    return cfg.token ? 'Optional · uses GitHub Issues.' : 'Add a PAT with Issues: Read & write.';
+  }
+  function refreshCommentsStatusHint() {
+    const el = document.getElementById('cmtStatusHint');
+    if (el) el.textContent = formatCommentsStatusText();
+  }
+
+  function updateCommentsTopBtn() {
+    const btn = document.getElementById('commentsToggleBtn');
+    if (!btn) return;
+    const hasRepo = !!(getGhCfg().repo || '').trim();
+    document.body.classList.toggle('has-repo', hasRepo);
+    btn.style.display = hasRepo ? '' : 'none';
+    if (!hasRepo) return;
+    const open = getTripComments().filter((c) => c.state === 'open');
+    const unread = open.some((c) => isThreadUnread(c));
+    btn.classList.toggle('is-active', state.cmtDrawerOpen);
+    btn.innerHTML = CMT_SVG
+      + (open.length ? `<span class="cmt-top-cnt">${open.length}</span>` : '')
+      + (unread ? '<span class="cmt-dot" aria-label="Unread replies"></span>' : '');
+    const lbl = open.length ? `Comments (${open.length} open)` : 'Comments';
+    btn.title = lbl;
+    btn.setAttribute('aria-label', lbl);
+  }
+
+  async function loadCachedComments(repo = (getGhCfg().repo || '').trim()) {
+    if (!repo) { state.comments = []; state.commentsRepo = ''; return; }
+    const cached = await idbGet(idbCommentsKey(repo));
+    if (Array.isArray(cached) && (getGhCfg().repo || '').trim() === repo) {
+      state.comments = cached;
+      state.commentsRepo = repo;
+      const open = getTripComments().filter((t) => t.state === 'open' && t.replyCount > 0);
+      for (const t of open) {
+        const rep = await idbGet(idbRepliesKey(repo, t.number));
+        if (rep && Array.isArray(rep.items)) state.replies.set(t.number, rep);
+      }
+      updateCommentsTopBtn();
+    }
+  }
+
+  async function fetchThreadReplies(num, opts = {}) {
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    if (!repo || !num) return null;
+    const thread = state.comments.find((t) => t.number === num);
+    let cached = state.replies.get(num);
+    if (!cached) {
+      const fromIdb = await idbGet(idbRepliesKey(repo, num));
+      if (fromIdb && Array.isArray(fromIdb.items)) {
+        cached = fromIdb;
+        state.replies.set(num, cached);
+      }
+    }
+    if (!opts.force && thread && thread.replyCount === 0) {
+      const empty = { updatedAt: thread.updatedAt, count: 0, items: [] };
+      state.replies.set(num, empty);
+      return empty;
+    }
+    if (!opts.force && cached && thread && cached.updatedAt === thread.updatedAt && cached.count === thread.replyCount) {
+      return cached;
+    }
+    if (navigator.onLine === false) return cached || null;
+    try {
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+      const all = [];
+      for (let page = 1; page <= 10; page++) {
+        const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}/comments?per_page=100&page=${page}`, { headers, cache: 'no-store' });
+        if (!res.ok) return cached || null;
+        const arr = await res.json();
+        if (!Array.isArray(arr)) break;
+        for (const c of arr) all.push(parseIssueReply(c));
+        const link = res.headers.get('Link') || '';
+        if (arr.length < 100 || !/rel="next"/.test(link)) break;
+      }
+      const entry = { updatedAt: thread?.updatedAt || new Date().toISOString(), count: all.length, items: all };
+      if ((getGhCfg().repo || '').trim() === repo) {
+        state.replies.set(num, entry);
+        if (thread && thread.replyCount !== all.length) thread.replyCount = all.length;
+        await idbPut(idbRepliesKey(repo, num), entry);
+      }
+      return entry;
+    } catch (_) {
+      return cached || null;
+    }
+  }
+
+  function commentsSignature(list) {
+    return list.map((c) => `${c.number}:${c.state}:${c.updatedAt}:${c.replyCount}:${c.quote}`).join('|');
+  }
+
+  async function fetchComments(opts = {}) {
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    if (!repo || navigator.onLine === false) return;
+    if (commentsInFlight) {
+      if (opts.silent) return commentsInFlight;
+      try { await commentsInFlight; } catch (_) {}
+    }
+    const run = (async () => {
+      const prevSig = commentsSignature(getTripComments());
+      state.commentsLoading = true;
+      refreshCommentsStatusHint();
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+        const all = [];
+        for (let page = 1; page <= 10; page++) {
+          const res = await fetch(`https://api.github.com/repos/${repo}/issues?labels=${encodeURIComponent(CMT_LABEL)}&state=all&per_page=100&page=${page}`, { headers, cache: 'no-store' });
+          if (res.status === 401 || res.status === 403) {
+            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'denied';
+            if (!opts.silent) showToast('Comments need a PAT with Issues: Read & write');
+            return;
+          }
+          if (res.status === 410) {
+            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'disabled';
+            if (!opts.silent) showToast('GitHub Issues are disabled on this repo');
+            return;
+          }
+          if (!res.ok) {
+            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'error';
+            if (!opts.silent) showToast(`Comments refresh failed (HTTP ${res.status})`);
+            return;
+          }
+          const arr = await res.json();
+          if (!Array.isArray(arr)) break;
+          for (const it of arr) {
+            const parsed = parseCommentIssue(it);
+            if (parsed) all.push(parsed);
+          }
+          const link = res.headers.get('Link') || '';
+          if (arr.length < 100 || !/rel="next"/.test(link)) break;
+        }
+        if ((getGhCfg().repo || '').trim() !== repo) return;
+        all.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        state.comments = all;
+        state.commentsRepo = repo;
+        state.commentsAccess = 'ok';
+        lastCommentsFetchAt = Date.now();
+        await idbPut(idbCommentsKey(repo), all);
+
+        const q = getTripComments().filter((t) => t.state === 'open' && t.replyCount > 0);
+        await Promise.all(Array.from({ length: 4 }, async () => {
+          while (q.length) {
+            const th = q.shift();
+            await fetchThreadReplies(th.number, { force: !!opts.forceReplies });
+          }
+        }));
+        if (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) {
+          await fetchThreadReplies(state.cmtActiveNum, { force: !!opts.forceReplies });
+          const active = state.comments.find((t) => t.number === state.cmtActiveNum);
+          if (active) markThreadSeen(active, repo);
+        }
+
+        const nextSig = commentsSignature(getTripComments());
+        updateCommentsTopBtn();
+        if (prevSig !== nextSig && state.tab !== 'sync') render();
+        if (state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
+        if (!opts.silent) showToast('Comments refreshed');
+      } catch (_) {
+        if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'error';
+        if (!opts.silent) showToast('Comments refresh failed');
+      } finally {
+        state.commentsLoading = false;
+        refreshCommentsStatusHint();
+        updateCommentsTopBtn();
+        if (state.cmtDrawerOpen && state.commentsAccess !== 'ok') renderCommentsDrawer({ preserveInput: true });
+      }
+    })();
+    commentsInFlight = run;
+    try { await run; } finally { if (commentsInFlight === run) commentsInFlight = null; }
+  }
+
+  /* -------- Text mapping & drift-proof inline highlighting -------- */
+  const BLOCK_TAGS = new Set(['TD', 'TH', 'TR', 'LI', 'P', 'DIV', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE']);
+  const SKIP_TEXT_SEL = '.cmt-pin, .cmt-row-btn, .cmt-outdated-bar, .cmt-day-pill, .section-head, .day-head, script, style';
+
+  function closestBlock(node, stopRoot) {
+    let el = node.parentElement;
+    while (el && el !== stopRoot) {
+      if (BLOCK_TAGS.has(el.tagName)) return el;
+      el = el.parentElement;
+    }
+    return stopRoot;
+  }
+
+  function buildTextMap(root, extraSkipSel = '') {
+    const skipSel = extraSkipSel ? `${SKIP_TEXT_SEL}, ${extraSkipSel}` : SKIP_TEXT_SEL;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) {
+          if (n.matches && n.matches(skipSel)) return NodeFilter.FILTER_REJECT;
+          if (n.tagName === 'BR') return NodeFilter.FILTER_ACCEPT;
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let norm = '';
+    const map = [];
+    let lastBlock = null;
+    const pushSpace = (ref) => {
+      if (norm.length > 0 && norm[norm.length - 1] !== ' ') {
+        norm += ' ';
+        map.push(ref);
+      }
+    };
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeType === 1 && n.tagName === 'BR') { pushSpace(null); continue; }
+      const val = n.nodeValue || '';
+      if (!val) continue;
+      const blk = closestBlock(n, root);
+      if (lastBlock && blk !== lastBlock) pushSpace(null);
+      lastBlock = blk;
+      for (let i = 0; i < val.length; i++) {
+        const ch = val[i];
+        if (/\s/.test(ch)) pushSpace({ node: n, offset: i });
+        else { norm += ch; map.push({ node: n, offset: i }); }
+      }
+    }
+    return { norm, map };
+  }
+
+  function extractItemQuote(itemEl) {
+    const extra = itemEl.tagName === 'TR' ? '' : '.tl-t, .tl-rail, .pass-kind, .task-check, ul, ol';
+    return buildTextMap(itemEl, extra).norm.trim().slice(0, 280).trim();
+  }
+  function extractRangeQuote(range) {
+    return buildTextMap(range.cloneContents(), '.tl-t, .tl-rail, .pass-kind, .task-check').norm.trim().slice(0, 280).trim();
+  }
+
+  function makePinBtn(thread) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const active = state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum === thread.number;
+    const unread = isThreadUnread(thread);
+    btn.className = 'cmt-pin' + (active ? ' is-active' : '');
+    btn.dataset.thread = String(thread.number);
+    btn.title = `Comment #${thread.number} by ${thread.author}`;
+    btn.setAttribute('aria-label', `Open comment #${thread.number}`);
+    const total = 1 + (thread.replyCount || 0);
+    btn.innerHTML = CMT_SVG + (total > 1 ? `<span>${total}</span>` : '') + (unread ? '<span class="cmt-dot"></span>' : '');
+    return btn;
+  }
+
+  function highlightQuoteInElement(container, thread) {
+    const nq = normWs(thread.quote);
+    if (!nq) return false;
+    const target = container.querySelector(':scope > .day-body') || container;
+    const { norm, map } = buildTextMap(target, '.tl-t, .tl-rail, .pass-kind, .task-check');
+    const idx = norm.indexOf(nq);
+    if (idx === -1) return false;
+
+    const groups = [];
+    for (let k = idx; k < idx + nq.length; k++) {
+      const ref = map[k];
+      if (!ref) continue;
+      const last = groups[groups.length - 1];
+      if (last && last.node === ref.node) last.end = ref.offset + 1;
+      else groups.push({ node: ref.node, start: ref.offset, end: ref.offset + 1 });
+    }
+    if (!groups.length) return false;
+
+    const numStr = String(thread.number);
+    const isActive = state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum === thread.number;
+    let lastMark = null;
+
+    for (let g = groups.length - 1; g >= 0; g--) {
+      const { node, start, end } = groups[g];
+      if (!node.parentNode) continue;
+      const parent = node.parentElement;
+      let mark;
+      if (parent && parent.tagName === 'MARK' && parent.classList.contains('cmt-hl') && start === 0 && end === node.nodeValue.length) {
+        const set = new Set((parent.dataset.threads || '').split(/\s+/).filter(Boolean));
+        set.add(numStr);
+        parent.dataset.threads = Array.from(set).join(' ');
+        if (isActive) parent.classList.add('is-active');
+        mark = parent;
+      } else {
+        let mid = node;
+        if (end < mid.nodeValue.length) mid.splitText(end);
+        if (start > 0) mid = mid.splitText(start);
+        mark = document.createElement('mark');
+        mark.className = 'cmt-hl' + (isActive ? ' is-active' : '');
+        mark.dataset.threads = numStr;
+        mid.parentNode.insertBefore(mark, mid);
+        mark.appendChild(mid);
+      }
+      if (!lastMark) lastMark = mark;
+    }
+
+    if (lastMark) {
+      let anchor = lastMark;
+      while (anchor.parentElement && anchor.parentElement !== target && anchor.parentElement.matches('a, code.copyable, button, mark.cmt-hl')) {
+        anchor = anchor.parentElement;
+      }
+      anchor.parentNode.insertBefore(makePinBtn(thread), anchor.nextSibling);
+    }
+    return true;
+  }
+
+  function applyCommentHighlights(root) {
+    state.cmtDomStatus.clear();
+    updateCommentsTopBtn();
+    const open = getTripComments().filter((t) => t.state === 'open');
+    if (!open.length) return;
+    const containers = Array.from(root.querySelectorAll('[data-cmt-sec]'));
+    if (!containers.length) return;
+
+    const byKey = new Map();
+    const byFile = new Map();
+    for (const el of containers) {
+      const f = el.dataset.cmtFile || 'plan.md';
+      const s = el.dataset.cmtSec || '';
+      byKey.set(`${f}\n${s}`, el);
+      if (!byFile.has(f)) byFile.set(f, []);
+      byFile.get(f).push(el);
+    }
+
+    const sectionThreads = new Map();
+    const sectionUnanchored = new Map();
+    const addSec = (map, el, val) => {
+      if (!map.has(el)) map.set(el, []);
+      map.get(el).push(val);
+    };
+
+    for (const th of open) {
+      const exact = byKey.get(`${th.file}\n${th.section}`);
+      if (th.quote) {
+        if (exact && highlightQuoteInElement(exact, th)) {
+          state.cmtDomStatus.set(th.number, 'anchored');
+          addSec(sectionThreads, exact, th);
+          continue;
+        }
+        let movedEl = null;
+        if (normWs(th.quote).length >= 12) {
+          for (const cand of (byFile.get(th.file) || [])) {
+            if (cand === exact) continue;
+            if (highlightQuoteInElement(cand, th)) { movedEl = cand; break; }
+          }
+        }
+        if (movedEl) {
+          state.cmtDomStatus.set(th.number, 'anchored');
+          addSec(sectionThreads, movedEl, th);
+          continue;
+        }
+        if (exact && !state.query) {
+          state.cmtDomStatus.set(th.number, 'outdated');
+          addSec(sectionThreads, exact, th);
+          addSec(sectionUnanchored, exact, { thread: th, outdated: true });
+        }
+      } else if (exact) {
+        state.cmtDomStatus.set(th.number, 'general');
+        addSec(sectionThreads, exact, th);
+        addSec(sectionUnanchored, exact, { thread: th, outdated: false });
+      }
+    }
+
+    for (const [el, list] of sectionThreads.entries()) {
+      const unread = list.some((t) => isThreadUnread(t));
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'cmt-day-pill';
+      pill.title = `${list.length} open comment${list.length === 1 ? '' : 's'}`;
+      pill.setAttribute('aria-label', pill.title);
+      pill.innerHTML = `${CMT_SVG}<span>${list.length}</span>${unread ? '<span class="cmt-dot"></span>' : ''}`;
+      pill.onclick = (e) => {
+        e.stopPropagation();
+        if (el.classList.contains('day-card') && !el.classList.contains('open')) {
+          el.classList.add('open');
+          state.openDays.add(el.dataset.cmtSec);
+        }
+        if (list.length === 1) openCommentThread(list[0].number, { fromList: false, jump: true });
+        else { state.cmtFilter = 'open'; openCommentsList(); }
+      };
+      const headBadges = el.querySelector(':scope > .day-head .head-badges');
+      const headRight = el.querySelector(':scope > .day-head .head-right');
+      if (headBadges) headBadges.appendChild(pill);
+      else if (headRight) headRight.insertBefore(pill, headRight.querySelector('.chev') || null);
+      else el.querySelector(':scope > .section-head')?.appendChild(pill);
+    }
+
+    for (const [el, items] of sectionUnanchored.entries()) {
+      const bar = document.createElement('div');
+      bar.className = 'cmt-outdated-bar';
+      for (const { thread, outdated } of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmt-outdated-item';
+        btn.dataset.thread = String(thread.number);
+        const preview = outdated ? `“${thread.quote}”` : thread.text.split(/\r?\n/)[0];
+        btn.innerHTML = `${CMT_SVG}<span class="cmt-outdated-txt"><strong>#${thread.number}</strong> ${escapeHtml(preview)}</span>`
+          + (outdated ? '<span class="cmt-tag is-warn">Text changed</span>' : '')
+          + (isThreadUnread(thread) ? '<span class="cmt-dot"></span>' : '');
+        btn.onclick = () => openCommentThread(thread.number, { fromList: false });
+        bar.appendChild(btn);
+      }
+      const dayBody = el.querySelector(':scope > .day-body');
+      if (dayBody) dayBody.insertBefore(bar, dayBody.firstChild);
+      else el.querySelector(':scope > .section-head')?.insertAdjacentElement('afterend', bar);
+    }
+  }
+
+  function isThreadOutdated(thread) {
+    if (!thread?.quote) return false;
+    const dom = state.cmtDomStatus.get(thread.number);
+    if (dom === 'anchored') return false;
+    if (dom === 'outdated') return true;
+    const src = thread.file === 'plan.md'
+      ? state.md
+      : (state.docs.find((d) => d.name === thread.file)?.md || '');
+    if (!src) return false;
+    const plain = normWs(
+      stripHtmlCommentsOutsideFences(src)
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\\\|/g, '|')
+        .replace(/\\#/g, '#')
+        .replace(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g, '$1')
+        .replace(/[*`]/g, '')
+        .replace(/\|/g, ' ')
+    );
+    return !plain.includes(normWs(thread.quote));
+  }
+
+  function syncActiveHighlightClasses() {
+    const active = (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) ? String(state.cmtActiveNum) : '';
+    document.querySelectorAll('mark.cmt-hl').forEach((m) => {
+      m.classList.toggle('is-active', !!active && (m.dataset.threads || '').split(/\s+/).includes(active));
+    });
+    document.querySelectorAll('.cmt-pin').forEach((b) => {
+      b.classList.toggle('is-active', !!active && b.dataset.thread === active);
+    });
+  }
+
+  function jumpToThread(thread, closeOnMobile = false) {
+    if (!thread) return;
+    if (state.query) {
+      state.query = '';
+      const si = document.getElementById('searchInput');
+      const cb = document.getElementById('clearSearchBtn');
+      if (si) si.value = '';
+      if (cb) cb.style.display = 'none';
+    }
+    if (thread.file === 'plan.md') {
+      const sec = thread.section || '';
+      if (sec.startsWith('checklist:')) {
+        if (state.tab !== 'tasks') switchTab('tasks'); else render();
+      } else if (sec.startsWith('notes:')) {
+        state.activeDoc = '';
+        if (state.tab !== 'notes') switchTab('notes'); else render();
+      } else if (sec) {
+        const itin = findItinerarySec(state.parsed);
+        const day = itin?.h3s?.find((d, i) => (extractDateShort(d.title.split(/[·|]/)[0].trim()) || String(i)) === sec);
+        if (day) {
+          if (state.activeLeg !== 'all' && String(day.groupIdx) !== state.activeLeg) state.activeLeg = 'all';
+          state.openDays.add(sec);
+          if (state.tab !== 'itinerary') switchTab('itinerary'); else render();
+        }
+      }
+    } else if (state.docs.some((d) => d.name === thread.file)) {
+      state.activeDoc = thread.file;
+      if (state.tab !== 'notes') switchTab('notes'); else render();
+    }
+    if (closeOnMobile && window.innerWidth < 760) closeCommentsDrawer();
+    requestAnimationFrame(() => {
+      const n = String(thread.number);
+      const target = document.querySelector(`mark.cmt-hl[data-threads~="${n}"]`)
+        || document.querySelector(`.cmt-outdated-item[data-thread="${n}"]`)
+        || (thread.section ? document.querySelector(`[data-cmt-file="${CSS.escape(thread.file)}"][data-cmt-sec="${CSS.escape(thread.section)}"]`) : null);
+      if (target) {
+        const dc = target.closest('.day-card');
+        if (dc && !dc.classList.contains('open')) {
+          dc.classList.add('open');
+          if (dc.dataset.cmtSec) state.openDays.add(dc.dataset.cmtSec);
+        }
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (target.tagName === 'MARK') {
+          document.querySelectorAll(`mark.cmt-hl[data-threads~="${n}"]`).forEach((m) => {
+            m.classList.remove('is-pulse');
+            void m.offsetWidth;
+            m.classList.add('is-pulse');
+          });
+        }
+      }
+    });
+  }
+
+  /* -------- Copy helpers, Drawer UI & Mutations -------- */
+  function formatThreadMarkdown(t) {
+    const loc = [t.file, t.sectionTitle || t.section].filter(Boolean).join(' · ');
+    const lines = [`### #${t.number} · ${loc} (${t.state})`];
+    if (t.quote) lines.push(`> ${t.quote}`);
+    lines.push(`- **${t.author}:** ${t.text}`);
+    const rep = state.replies.get(t.number);
+    if (rep?.items?.length) {
+      for (const r of rep.items) lines.push(`- **${r.author}:** ${r.text}`);
+    }
+    return lines.join('\n');
+  }
+  function copyTextWithToast(text, msg) {
+    const p = navigator.clipboard?.writeText
+      ? navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text))
+      : fallbackCopyText(text);
+    p.then(() => showToast(msg)).catch(() => showToast('Copy failed'));
+  }
+
+  function setDrawerOpen(open) {
+    state.cmtDrawerOpen = !!open;
+    document.body.classList.toggle('cmt-open', state.cmtDrawerOpen);
+    updateCommentsTopBtn();
+    syncActiveHighlightClasses();
+  }
+  function closeCommentsDrawer() { setDrawerOpen(false); }
+  function openCommentsList() {
+    state.cmtView = 'list';
+    state.cmtActiveNum = null;
+    setDrawerOpen(true);
+    renderCommentsDrawer();
+    if (state.commentsAccess === 'unknown' || Date.now() - lastCommentsFetchAt > 15000) {
+      fetchComments({ silent: true });
+    }
+  }
+  function openCommentComposer(anchor, fromList = false) {
+    state.cmtDraft = {
+      file: anchor?.file || 'plan.md',
+      section: anchor?.section || '',
+      sectionTitle: anchor?.sectionTitle || 'General',
+      quote: anchor?.quote || '',
+      body: '',
+      error: '',
+      submitting: false
+    };
+    state.cmtReturnToList = !!fromList;
+    state.cmtView = 'compose';
+    state.cmtActiveNum = null;
+    setDrawerOpen(true);
+    renderCommentsDrawer();
+    requestAnimationFrame(() => {
+      const nameEl = document.getElementById('cmtAuthorInline');
+      const ta = document.getElementById('cmtComposeText');
+      if (nameEl && !nameEl.value.trim()) nameEl.focus();
+      else if (ta) ta.focus();
+    });
+  }
+  async function openCommentThread(num, opts = {}) {
+    const th = state.comments.find((t) => t.number === Number(num));
+    if (!th) return;
+    state.cmtActiveNum = th.number;
+    state.cmtView = 'thread';
+    state.cmtReturnToList = opts.fromList !== undefined ? !!opts.fromList : true;
+    state.cmtReplyError = '';
+    const wasUnread = isThreadUnread(th);
+    markThreadSeen(th);
+    setDrawerOpen(true);
+    if (wasUnread && state.tab !== 'sync') render();
+    if (opts.jump && window.innerWidth >= 760) jumpToThread(th, false);
+    renderCommentsDrawer();
+    if (th.replyCount > 0 || opts.forceReplies) {
+      await fetchThreadReplies(th.number, { force: !!opts.forceReplies });
+      if (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum === th.number) {
+        renderCommentsDrawer({ preserveInput: true });
+      }
+    }
+  }
+  function setAnnotateMode(on) {
+    state.annotateMode = !!on;
+    document.body.classList.toggle('annotate-mode', state.annotateMode);
+    if (state.tab !== 'sync') render();
+  }
+  function maybeSaveInlineAuthor(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return (getGhCfg().author || '').trim();
+    const val = el.value.trim();
+    if (val && val !== (getGhCfg().author || '').trim()) saveGhCfg({ ...getGhCfg(), author: val });
+    return val;
+  }
+  function explainIssueWriteError(status) {
+    if (status === 401 || status === 403) return 'Permission denied — update your PAT in GitHub to include Issues: Read and write.';
+    if (status === 410) return 'GitHub Issues are disabled on this repository.';
+    if (status === 404) return 'Repository not found or PAT lacks access.';
+    return `GitHub returned HTTP ${status}.`;
+  }
+
+  async function submitNewComment() {
+    const draft = state.cmtDraft;
+    if (!draft || draft.submitting) return;
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    if (!repo || !cfg.token) {
+      draft.error = 'Add your repository and a PAT (with Issues: Read and write) in Sync first.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
+    if (navigator.onLine === false) {
+      draft.error = 'You are offline — reconnect to post this comment.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
+    const author = maybeSaveInlineAuthor('cmtAuthorInline');
+    const ta = document.getElementById('cmtComposeText');
+    if (ta) draft.body = ta.value;
+    if (!draft.body.trim()) {
+      draft.error = 'Write a comment first.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
+    draft.submitting = true;
+    draft.error = '';
+    renderCommentsDrawer({ preserveInput: true });
+    try {
+      const payload = buildCommentIssuePayload({
+        trip: cfg.trip || '',
+        file: draft.file,
+        section: draft.section,
+        sectionTitle: draft.sectionTitle,
+        quote: draft.quote,
+        author,
+        ref: cfg.branch || 'main',
+        body: draft.body
+      });
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${cfg.token}`
+      };
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) state.commentsAccess = 'denied';
+        draft.error = explainIssueWriteError(res.status);
+        draft.submitting = false;
+        renderCommentsDrawer({ preserveInput: true });
+        return;
+      }
+      let created = await res.json();
+      const gotLabels = (created.labels || []).map((l) => (typeof l === 'string' ? l : l?.name));
+      if (!gotLabels.includes(CMT_LABEL)) {
+        try {
+          const lr = await fetch(`https://api.github.com/repos/${repo}/issues/${created.number}/labels`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ labels: payload.labels })
+          });
+          if (lr.ok) created.labels = await lr.json();
+        } catch (_) {}
+      }
+      const parsed = parseCommentIssue(created);
+      state.commentsAccess = 'ok';
+      state.commentsRepo = repo;
+      state.comments = [parsed, ...state.comments.filter((c) => c.number !== parsed.number)];
+      state.replies.set(parsed.number, { updatedAt: parsed.updatedAt, count: 0, items: [] });
+      markThreadSeen(parsed, repo);
+      await idbPut(idbCommentsKey(repo), state.comments);
+      state.cmtDraft = null;
+      state.cmtActiveNum = parsed.number;
+      state.cmtView = 'thread';
+      state.cmtReturnToList = true;
+      if (state.tab !== 'sync') render();
+      else { refreshCommentsStatusHint(); updateCommentsTopBtn(); }
+      renderCommentsDrawer();
+      if (!(parsed.labels || []).includes(CMT_LABEL)) {
+        showToast(`Posted #${parsed.number} (note: label dropped — push access needed)`);
+      } else {
+        showToast(`Comment #${parsed.number} posted`);
+      }
+    } catch (err) {
+      draft.error = 'Failed to post: ' + (err?.message || 'network error');
+      draft.submitting = false;
+      renderCommentsDrawer({ preserveInput: true });
+    }
+  }
+
+  async function submitReply(num) {
+    if (state.cmtReplyBusy) return;
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    const ta = document.getElementById('cmtReplyText');
+    if (ta) state.cmtReplyDrafts.set(num, ta.value);
+    const text = (ta ? ta.value : (state.cmtReplyDrafts.get(num) || '')).trim();
+    if (!text) return;
+    if (!repo || !cfg.token) {
+      state.cmtReplyError = 'Add a PAT with Issues: Read and write in Sync first.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
+    if (navigator.onLine === false) {
+      state.cmtReplyError = 'You are offline — reconnect to reply.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
+    const author = maybeSaveInlineAuthor('cmtReplyAuthorInline');
+    state.cmtReplyBusy = true;
+    state.cmtReplyError = '';
+    renderCommentsDrawer({ preserveInput: true });
+    try {
+      const body = author
+        ? `<!-- th-reply ${JSON.stringify({ author }).replace(/-->/g, '--\\u003e')} -->\n${text}`
+        : text;
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}/comments`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${cfg.token}`
+        },
+        body: JSON.stringify({ body })
+      });
+      if (!res.ok) {
+        state.cmtReplyError = explainIssueWriteError(res.status);
+        state.cmtReplyBusy = false;
+        renderCommentsDrawer({ preserveInput: true });
+        return;
+      }
+      const created = parseIssueReply(await res.json());
+      const cur = state.replies.get(num) || { updatedAt: '', count: 0, items: [] };
+      const items = [...cur.items.filter((r) => r.id !== created.id), created];
+      const th = state.comments.find((t) => t.number === num);
+      const nowIso = created.updatedAt || created.createdAt || new Date().toISOString();
+      if (th) {
+        th.replyCount = items.length;
+        if (nowIso > (th.updatedAt || '')) th.updatedAt = nowIso;
+        markThreadSeen(th, repo);
+      }
+      const entry = { updatedAt: th?.updatedAt || nowIso, count: items.length, items };
+      state.replies.set(num, entry);
+      state.cmtReplyDrafts.delete(num);
+      state.cmtReplyBusy = false;
+      await idbPut(idbRepliesKey(repo, num), entry);
+      await idbPut(idbCommentsKey(repo), state.comments);
+      if (state.tab !== 'sync') render();
+      renderCommentsDrawer();
+      const bodyEl = document.querySelector('#cmtDrawer .cmt-d-body');
+      if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+      showToast('Reply posted');
+    } catch (err) {
+      state.cmtReplyError = 'Failed to reply: ' + (err?.message || 'network error');
+      state.cmtReplyBusy = false;
+      renderCommentsDrawer({ preserveInput: true });
+    }
+  }
+
+  async function setThreadState(num, nextState) {
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    if (!repo || !cfg.token) { showToast('Add a PAT with Issues: Read & write in Sync'); return; }
+    if (navigator.onLine === false) { showToast('Offline — reconnect to update'); return; }
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}`, {
+        method: 'PATCH',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${cfg.token}`
+        },
+        body: JSON.stringify({ state: nextState })
+      });
+      if (!res.ok) { showToast(explainIssueWriteError(res.status)); return; }
+      const updated = parseCommentIssue(await res.json());
+      state.comments = state.comments.map((t) => (t.number === num ? updated : t));
+      markThreadSeen(updated, repo);
+      await idbPut(idbCommentsKey(repo), state.comments);
+      if (state.tab !== 'sync') render();
+      else { refreshCommentsStatusHint(); updateCommentsTopBtn(); }
+      renderCommentsDrawer({ preserveInput: true });
+      showToast(nextState === 'closed' ? `Resolved #${num}` : `Reopened #${num}`);
+    } catch (_) {
+      showToast('Could not update comment state');
+    }
+  }
+
+  function renderAccessNoticeHtml() {
+    const cfg = getGhCfg();
+    if (!cfg.token) {
+      return `<div class="cmt-notice">Add a GitHub PAT with <strong>Issues: Read and write</strong> in the <strong>Sync</strong> tab to post or view private comments.</div>`;
+    }
+    if (state.commentsAccess === 'denied') {
+      return `<div class="cmt-notice">Your current PAT cannot access GitHub Issues. In GitHub, grant <strong>Issues: Read and write</strong> on the token (keep <strong>Contents: Read-only</strong>), then tap refresh.</div>`;
+    }
+    if (state.commentsAccess === 'disabled') {
+      return `<div class="cmt-notice">GitHub Issues are disabled on <code>${escapeHtml(cfg.repo)}</code>. Enable Issues in the repo's settings to use comments.</div>`;
+    }
+    return '';
+  }
+
+  function renderCommentsDrawer(opts = {}) {
+    const drawer = document.getElementById('cmtDrawer');
+    if (!drawer) return;
+    const activeId = opts.preserveInput ? document.activeElement?.id : '';
+    const savedSel = (activeId === 'cmtComposeText' || activeId === 'cmtReplyText')
+      ? [document.activeElement.selectionStart, document.activeElement.selectionEnd]
+      : null;
+    const curComposeTa = opts.preserveInput ? document.getElementById('cmtComposeText') : null;
+    if (curComposeTa && state.cmtDraft) state.cmtDraft.body = curComposeTa.value;
+    const curReplyTa = opts.preserveInput ? document.getElementById('cmtReplyText') : null;
+    if (curReplyTa && state.cmtActiveNum) state.cmtReplyDrafts.set(state.cmtActiveNum, curReplyTa.value);
+    const savedInlineAuthor = opts.preserveInput
+      ? (document.getElementById('cmtAuthorInline')?.value ?? document.getElementById('cmtReplyAuthorInline')?.value ?? '')
+      : '';
+
+    const cfg = getGhCfg();
+    const refreshSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+    const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    const backSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+
+    if (state.cmtView === 'compose' && state.cmtDraft) {
+      const d = state.cmtDraft;
+      const loc = [d.file !== 'plan.md' ? d.file : '', d.sectionTitle || d.section || 'General'].filter(Boolean).join(' · ');
+      const needName = !(cfg.author || '').trim();
+      drawer.innerHTML = `
+        <div class="cmt-d-head">
+          <div class="cmt-d-title">
+            <button type="button" class="cmt-icon-btn" id="cmtBackBtn" aria-label="Back">${backSvg}</button>
+            <span>New comment</span>
+          </div>
+          <div class="cmt-d-actions">
+            <button type="button" class="cmt-icon-btn" id="cmtCloseBtn" aria-label="Close">${closeSvg}</button>
+          </div>
+        </div>
+        <div class="cmt-d-body">
+          ${renderAccessNoticeHtml()}
+          <div style="margin-bottom:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0">
+            <span class="cmt-tag is-wrap">${escapeHtml(loc)}</span>
+          </div>
+          ${d.quote ? `<div class="cmt-quote-box">${escapeHtml(d.quote)}</div>` : ''}
+          ${needName ? `
+            <div style="margin-bottom:8px">
+              <label class="field-label" for="cmtAuthorInline">Your name (saved for future comments)</label>
+              <input id="cmtAuthorInline" class="field" placeholder="e.g. Alex" autocomplete="name" value="${escapeHtml(cfg.author || '')}">
+            </div>
+          ` : `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Posting as <strong>${escapeHtml(cfg.author)}</strong></div>`}
+          <textarea id="cmtComposeText" class="cmt-ta" style="min-height:110px" placeholder="Ask a question or request a change… (Markdown supported)">${escapeHtml(d.body)}</textarea>
+          ${d.error ? `<div class="cmt-err">${escapeHtml(d.error)}</div>` : ''}
+          <div class="btn-group" style="justify-content:flex-end">
+            <button type="button" class="btn sm" id="cmtCancelBtn"${d.submitting ? ' disabled' : ''}>Cancel</button>
+            <button type="button" class="btn solid sm" id="cmtSubmitBtn"${d.submitting ? ' disabled' : ''}>${d.submitting ? 'Posting…' : 'Comment'}</button>
+          </div>
+        </div>
+      `;
+      drawer.querySelector('#cmtCloseBtn').onclick = closeCommentsDrawer;
+      drawer.querySelector('#cmtBackBtn').onclick = () => { state.cmtDraft = null; openCommentsList(); };
+      drawer.querySelector('#cmtCancelBtn').onclick = () => {
+        state.cmtDraft = null;
+        if (state.cmtReturnToList) openCommentsList(); else closeCommentsDrawer();
+      };
+      drawer.querySelector('#cmtSubmitBtn').onclick = submitNewComment;
+      const ta = drawer.querySelector('#cmtComposeText');
+      ta.oninput = () => { if (state.cmtDraft) state.cmtDraft.body = ta.value; };
+      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); submitNewComment(); } };
+    } else if (state.cmtView === 'thread' && state.cmtActiveNum) {
+      const th = state.comments.find((t) => t.number === state.cmtActiveNum);
+      if (!th) { state.cmtView = 'list'; renderCommentsDrawer(); return; }
+      const rep = state.replies.get(th.number);
+      const outdated = isThreadOutdated(th);
+      const loc = [th.file !== 'plan.md' ? th.file : '', th.sectionTitle || th.section || 'General'].filter(Boolean).join(' · ');
+      const replyDraft = state.cmtReplyDrafts.get(th.number) || '';
+      const needName = !(cfg.author || '').trim();
+      const canJump = !!(th.section || th.file !== 'plan.md');
+      drawer.innerHTML = `
+        <div class="cmt-d-head">
+          <div class="cmt-d-title">
+            <button type="button" class="cmt-icon-btn" id="cmtBackBtn" aria-label="All comments">${backSvg} All</button>
+            <span>#${th.number}</span>
+            ${th.state === 'closed' ? '<span class="cmt-tag is-done">Resolved</span>' : ''}
+          </div>
+          <div class="cmt-d-actions">
+            <button type="button" class="cmt-icon-btn" id="cmtCopyOneBtn" title="Copy thread as Markdown">Copy</button>
+            <button type="button" class="cmt-icon-btn" id="cmtRefreshBtn" title="Refresh" aria-label="Refresh">${refreshSvg}</button>
+            ${sanitizeHref(th.htmlUrl) ? `<a class="cmt-icon-btn" href="${escapeHtml(sanitizeHref(th.htmlUrl))}" target="_blank" rel="noopener" title="Open on GitHub" aria-label="Open on GitHub">↗</a>` : ''}
+            <button type="button" class="cmt-icon-btn" id="cmtCloseBtn" aria-label="Close">${closeSvg}</button>
+          </div>
+        </div>
+        <div class="cmt-d-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px;min-width:0">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0;flex:1">
+              <span class="cmt-tag is-wrap">${escapeHtml(loc)}</span>
+              ${outdated ? '<span class="cmt-tag is-warn">Outdated quote</span>' : ''}
+            </div>
+            ${canJump ? '<button type="button" class="cmt-icon-btn" id="cmtJumpBtn" style="font-size:11.5px;color:var(--accent);flex-shrink:0">Jump to text</button>' : ''}
+          </div>
+          ${th.quote ? `<div class="cmt-quote-box">${escapeHtml(th.quote)}</div>` : ''}
+          <div class="cmt-msg">
+            <div class="cmt-msg-head">
+              <span class="cmt-author">${escapeHtml(th.author)}</span>
+              <span class="cmt-time" title="${escapeHtml(th.createdAt)}">${escapeHtml(formatRelTime(th.createdAt))}</span>
+            </div>
+            ${renderMarkdownLines(th.text.split(/\r?\n/), { compact: true })}
+          </div>
+          ${rep ? rep.items.map((r) => `
+            <div class="cmt-msg">
+              <div class="cmt-msg-head">
+                <span class="cmt-author">${escapeHtml(r.author)}</span>
+                <span class="cmt-time" title="${escapeHtml(r.createdAt)}">${escapeHtml(formatRelTime(r.createdAt))}</span>
+              </div>
+              ${renderMarkdownLines(r.text.split(/\r?\n/), { compact: true })}
+            </div>
+          `).join('') : (th.replyCount > 0 ? '<div class="cmt-empty" style="padding:14px">Loading replies…</div>' : '')}
+        </div>
+        <div class="cmt-d-foot">
+          ${needName ? `<input id="cmtReplyAuthorInline" class="field" style="margin-bottom:6px" placeholder="Your name (e.g. Alex)" autocomplete="name">` : ''}
+          <textarea id="cmtReplyText" class="cmt-ta" style="min-height:62px" placeholder="Reply… (⌘/Ctrl+Enter to send)">${escapeHtml(replyDraft)}</textarea>
+          ${state.cmtReplyError ? `<div class="cmt-err">${escapeHtml(state.cmtReplyError)}</div>` : ''}
+          <div class="btn-group" style="justify-content:space-between;align-items:center">
+            <button type="button" class="btn sm" id="cmtResolveBtn">${th.state === 'closed' ? 'Reopen' : 'Resolve'}</button>
+            <button type="button" class="btn solid sm" id="cmtReplyBtn"${state.cmtReplyBusy ? ' disabled' : ''}>${state.cmtReplyBusy ? 'Sending…' : 'Reply'}</button>
+          </div>
+        </div>
+      `;
+      drawer.querySelector('#cmtBackBtn').onclick = openCommentsList;
+      drawer.querySelector('#cmtCloseBtn').onclick = closeCommentsDrawer;
+      drawer.querySelector('#cmtCopyOneBtn').onclick = () => copyTextWithToast(formatThreadMarkdown(th), `Copied thread #${th.number}`);
+      drawer.querySelector('#cmtRefreshBtn').onclick = () => fetchComments({ silent: false, forceReplies: true });
+      const jumpBtn = drawer.querySelector('#cmtJumpBtn');
+      if (jumpBtn) jumpBtn.onclick = () => jumpToThread(th, true);
+      drawer.querySelector('#cmtResolveBtn').onclick = () => setThreadState(th.number, th.state === 'closed' ? 'open' : 'closed');
+      drawer.querySelector('#cmtReplyBtn').onclick = () => submitReply(th.number);
+      const ta = drawer.querySelector('#cmtReplyText');
+      ta.oninput = () => state.cmtReplyDrafts.set(th.number, ta.value);
+      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); submitReply(th.number); } };
+    } else {
+      const all = getTripComments();
+      const openList = all.filter((t) => t.state === 'open');
+      const closedList = all.filter((t) => t.state === 'closed');
+      const shown = state.cmtFilter === 'closed' ? closedList : openList;
+      drawer.innerHTML = `
+        <div class="cmt-d-head">
+          <div class="cmt-d-title">${CMT_SVG}<span>Comments</span></div>
+          <div class="cmt-d-actions">
+            ${openList.length ? '<button type="button" class="cmt-icon-btn" id="cmtCopyAllBtn" title="Copy all open threads as Markdown">Copy open</button>' : ''}
+            <button type="button" class="cmt-icon-btn" id="cmtRefreshBtn" title="Refresh comments" aria-label="Refresh comments">${refreshSvg}</button>
+            <button type="button" class="cmt-icon-btn" id="cmtCloseBtn" aria-label="Close">${closeSvg}</button>
+          </div>
+        </div>
+        <div class="cmt-d-bar">
+          <div class="cmt-tabs">
+            <button type="button" class="cmt-tab${state.cmtFilter === 'open' ? ' active' : ''}" data-f="open">Open (${openList.length})</button>
+            <button type="button" class="cmt-tab${state.cmtFilter === 'closed' ? ' active' : ''}" data-f="closed">Resolved (${closedList.length})</button>
+          </div>
+          <div style="display:inline-flex;gap:5px">
+            <button type="button" class="btn sm" id="cmtPickBtn">${state.annotateMode ? 'Done picking' : 'Pick a line'}</button>
+            <button type="button" class="btn solid sm" id="cmtNewGenBtn">+ New</button>
+          </div>
+        </div>
+        <div class="cmt-d-body">
+          ${renderAccessNoticeHtml()}
+          ${shown.length ? shown.map((t) => {
+            const unread = isThreadUnread(t);
+            const outdated = t.state === 'open' && isThreadOutdated(t);
+            const shortLoc = t.file !== 'plan.md'
+              ? (t.section && t.section !== 'intro' ? `${t.file.replace(/\.md$/i, '')} · ${t.section}` : t.file)
+              : (t.section && !t.section.includes(':') ? t.section : (t.sectionTitle || 'General'));
+            const repTxt = t.replyCount ? `${t.replyCount} repl${t.replyCount === 1 ? 'y' : 'ies'}` : 'No replies';
+            return `
+              <div class="cmt-card${unread ? ' is-unread' : ''}" data-open-thread="${t.number}">
+                <div class="cmt-card-top">
+                  <div class="cmt-card-meta">
+                    ${unread ? '<span class="cmt-dot" title="New activity"></span>' : ''}
+                    <strong style="flex-shrink:0">#${t.number}</strong>
+                    <span class="cmt-tag">${escapeHtml(shortLoc)}</span>
+                    ${outdated ? '<span class="cmt-tag is-warn">Outdated</span>' : ''}
+                  </div>
+                  <span style="flex-shrink:0">${escapeHtml(formatRelTime(t.updatedAt || t.createdAt))}</span>
+                </div>
+                ${t.quote ? `<div class="cmt-quote-box is-clamp">${escapeHtml(t.quote)}</div>` : ''}
+                <div class="cmt-card-snippet">${escapeHtml(t.text)}</div>
+                <div class="cmt-card-foot">
+                  <span>${escapeHtml(t.author)}</span>
+                  <span>${repTxt}</span>
+                </div>
+              </div>
+            `;
+          }).join('') : `
+            <div class="cmt-empty">
+              ${state.cmtFilter === 'closed'
+                ? 'No resolved comments yet.'
+                : 'No open comments.<br>Highlight any sentence to comment, hover a line, or tap <strong>Pick a line</strong>.'}
+            </div>
+          `}
+        </div>
+      `;
+      drawer.querySelector('#cmtCloseBtn').onclick = closeCommentsDrawer;
+      drawer.querySelector('#cmtRefreshBtn').onclick = () => fetchComments({ silent: false, forceReplies: true });
+      const copyAll = drawer.querySelector('#cmtCopyAllBtn');
+      if (copyAll) {
+        copyAll.onclick = () => copyTextWithToast(openList.map(formatThreadMarkdown).join('\n\n'), `Copied ${openList.length} open comment${openList.length === 1 ? '' : 's'}`);
+      }
+      drawer.querySelectorAll('.cmt-tab').forEach((b) => {
+        b.onclick = () => { state.cmtFilter = b.dataset.f; renderCommentsDrawer(); };
+      });
+      drawer.querySelector('#cmtPickBtn').onclick = () => {
+        const next = !state.annotateMode;
+        if (next && state.tab === 'sync') switchTab('itinerary');
+        setAnnotateMode(next);
+        if (next && window.innerWidth < 1180) closeCommentsDrawer();
+        else renderCommentsDrawer();
+      };
+      drawer.querySelector('#cmtNewGenBtn').onclick = () => {
+        const curFile = (state.tab === 'notes' && state.activeDoc) ? state.activeDoc : 'plan.md';
+        const curDoc = curFile !== 'plan.md' ? state.docs.find((d) => d.name === curFile) : null;
+        openCommentComposer({
+          file: curFile,
+          section: curDoc ? 'intro' : '',
+          sectionTitle: curDoc ? curDoc.shortTitle : 'General',
+          quote: ''
+        }, true);
+      };
+      drawer.querySelectorAll('[data-open-thread]').forEach((card) => {
+        card.onclick = () => openCommentThread(Number(card.dataset.openThread), { fromList: true, jump: true });
+      });
+    }
+
+    if (savedInlineAuthor) {
+      const ai = document.getElementById('cmtAuthorInline') || document.getElementById('cmtReplyAuthorInline');
+      if (ai && !ai.value) ai.value = savedInlineAuthor;
+    }
+    if (activeId) {
+      const el = document.getElementById(activeId);
+      if (el) {
+        el.focus();
+        if (savedSel && typeof el.setSelectionRange === 'function') {
+          try { el.setSelectionRange(savedSel[0], savedSel[1]); } catch (_) {}
+        }
+      }
+    }
+  }
+
+  /* -------- Text-selection floating Comment button -------- */
+  function hideSelectionBtn() {
+    const btn = document.getElementById('cmtSelBtn');
+    if (btn) btn.classList.remove('show', 'is-docked');
+    pendingSelection = null;
+  }
+  function updateSelectionBtn() {
+    const btn = document.getElementById('cmtSelBtn');
+    if (!btn) return;
+    if (!(getGhCfg().repo || '').trim() || state.tab === 'sync') { hideSelectionBtn(); return; }
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { hideSelectionBtn(); return; }
+    const range = sel.getRangeAt(0);
+    const startEl = eventElement({ target: range.startContainer });
+    const endEl = eventElement({ target: range.endContainer });
+    const main = document.getElementById('appMain');
+    if (!startEl || !endEl || !main.contains(startEl) || !main.contains(endEl)) { hideSelectionBtn(); return; }
+    if (startEl.closest('input, textarea, select, button, .day-head, .section-head, .cmt-outdated-bar')) { hideSelectionBtn(); return; }
+    const secStart = startEl.closest('[data-cmt-sec]');
+    const secEnd = endEl.closest('[data-cmt-sec]');
+    if (!secStart || secStart !== secEnd) { hideSelectionBtn(); return; }
+    const quote = extractRangeQuote(range);
+    if (quote.length < 2) { hideSelectionBtn(); return; }
+
+    pendingSelection = {
+      file: secStart.dataset.cmtFile || 'plan.md',
+      section: secStart.dataset.cmtSec || '',
+      sectionTitle: secStart.dataset.cmtSecTitle || secStart.dataset.cmtSec || 'General',
+      quote
+    };
+    btn.innerHTML = `${CMT_PLUS_SVG}<span>Comment</span>`;
+    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (isCoarse) { btn.style.left = ''; btn.style.top = ''; btn.classList.add('is-docked', 'show'); return; }
+    btn.classList.remove('is-docked');
+    const rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelectionBtn(); return; }
+    btn.classList.add('show');
+    const bw = btn.offsetWidth || 106;
+    const bh = btn.offsetHeight || 32;
+    const vw = window.innerWidth - (state.cmtDrawerOpen && window.innerWidth >= 1180 ? 380 : 0);
+    const left = Math.max(12, Math.min(vw - bw - 12, rect.left + rect.width / 2 - bw / 2));
+    const placeAbove = rect.bottom + bh + 16 > window.innerHeight - 70;
+    const top = placeAbove ? Math.max(56, rect.top - bh - 8) : rect.bottom + 8;
+    btn.style.left = `${Math.round(left)}px`;
+    btn.style.top = `${Math.round(top)}px`;
+  }
+
   function renderSyncTab(main) {
     const cfg = getGhCfg();
 
@@ -1849,7 +4021,7 @@
     const activeBranch = (cfg.branch || 'main').trim() || 'main';
     syncPanel.innerHTML = `
       <h3>Trips &amp; GitHub Sync</h3>
-      <p class="sync-note">Read-only viewer. Syncs automatically when opened; pick a branch to preview a PR. Make edits in GitHub.</p>
+      <p class="sync-note">Trip files are read-only here; edits happen in Git. Optional inline comments sync via GitHub Issues.</p>
       <div class="grid-2">
         <div>
           <label class="field-label" for="ghRepoInput">Repository</label>
@@ -1872,13 +4044,23 @@
       </div>
       <div class="grid-2">
         <div>
-          <label class="field-label" for="ghTokenInput">Token (read-only)</label>
-          <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Fine-grained PAT (Contents: Read-only)" value="${escapeHtml(cfg.token || '')}">
+          <label class="field-label" for="ghTokenInput">Token (PAT)</label>
+          <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contents: Read-only (+ Issues: R/W for comments)" value="${escapeHtml(cfg.token || '')}">
         </div>
         <div>
           <label class="field-label" for="ghBranchSelect">Branch</label>
           <select id="ghBranchSelect" class="field"></select>
           <input id="ghBranchInput" class="field" style="display:none;margin-top:6px" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Branch, tag, or commit SHA" value="${escapeHtml(activeBranch)}">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="ghAuthorInput">Your name (for comments)</label>
+          <input id="ghAuthorInput" class="field" autocomplete="name" placeholder="Optional, e.g. Alex" value="${escapeHtml(cfg.author || '')}">
+        </div>
+        <div>
+          <span class="field-label">Comments (GitHub Issues)</span>
+          <div class="field-hint" id="cmtStatusHint">${escapeHtml(formatCommentsStatusText())}</div>
         </div>
       </div>
       <div class="btn-group">
@@ -1909,18 +4091,36 @@
       const chosenBranch = branchSel.value === '__custom__'
         ? (branchInp.value.trim() || prevCfg.branch || 'main')
         : (branchSel.value || 'main');
+      const nextToken = document.getElementById('ghTokenInput').value.trim();
+      const nextAuthor = document.getElementById('ghAuthorInput').value.trim();
       const repoChanged = nextRepo !== (prevCfg.repo || '');
+      const tokenChanged = nextToken !== (prevCfg.token || '');
       const nextCfg = {
         ...prevCfg,
         ...(repoChanged ? { knownTrips: [], knownBranches: [] } : {}),
         repo: nextRepo,
         trip: chosenTrip,
         branch: chosenBranch,
-        token: document.getElementById('ghTokenInput').value.trim()
+        token: nextToken,
+        author: nextAuthor
       };
-      if (repoChanged) lastBranchesFetchAt = 0;
+      if (repoChanged) {
+        lastBranchesFetchAt = 0;
+        lastCommentsFetchAt = 0;
+        state.comments = [];
+        state.commentsRepo = '';
+        state.replies.clear();
+        state.commentsAccess = 'unknown';
+        state.docs = [];
+        state.activeDoc = '';
+      } else if (tokenChanged) {
+        state.commentsAccess = 'unknown';
+        lastCommentsFetchAt = 0;
+      }
       saveGhCfg(nextCfg);
       refreshSyncStatusLine();
+      refreshCommentsStatusHint();
+      updateCommentsTopBtn();
       return nextCfg;
     };
     if (tripSel) {
@@ -1963,7 +4163,7 @@
         if (nextCfg.repo) pullFromGitHub(false, { forcePdfs: false });
       }
     });
-    ['#ghRepoInput', '#ghTripInput', '#ghBranchInput', '#ghTokenInput'].forEach((sel) => {
+    ['#ghRepoInput', '#ghTripInput', '#ghBranchInput', '#ghTokenInput', '#ghAuthorInput'].forEach((sel) => {
       const el = syncPanel.querySelector(sel);
       if (el) el.addEventListener('change', persistSyncForm);
     });
@@ -1973,7 +4173,8 @@
       const nextTrip = nextCfg.trip;
       const [foundTrips, foundBranches] = await Promise.all([
         discoverRepoTrips(nextCfg),
-        discoverRepoBranches(nextCfg)
+        discoverRepoBranches(nextCfg),
+        fetchComments({ silent: true })
       ]);
       if (nextTrip !== prevTrip || (!nextTrip && getGhCfg().trip)) {
         await switchActiveTrip(getGhCfg().trip || '');
@@ -1992,6 +4193,9 @@
         const s = document.getElementById('ghBranchSelect');
         if (s && getGhCfg().repo === cfg.repo) populateBranchSelect(s, names, getGhCfg().branch || 'main');
       });
+    }
+    if (cfg.repo && cfg.token && state.commentsAccess === 'unknown' && navigator.onLine !== false) {
+      fetchComments({ silent: true });
     }
     syncPanel.querySelector('#exportBundleBtn').onclick = exportStandaloneOfflineHtml;
 
@@ -2013,6 +4217,8 @@
   }
 
   function render() {
+    hideSelectionBtn();
+    updateCommentsTopBtn();
     const main = document.getElementById('appMain');
     main.innerHTML = '';
     if (!state.parsed) state.parsed = parsePlan(state.md || '');
@@ -2032,6 +4238,19 @@
       main.appendChild(banner);
     }
 
+    if (state.tab !== 'sync' && cfg.repo && state.annotateMode) {
+      const ab = document.createElement('div');
+      ab.className = 'branch-banner';
+      ab.innerHTML = `<span>Comment mode — tap any line's bubble to comment (or highlight text).</span><button type="button" class="ghost-btn">Done</button>`;
+      ab.querySelector('button').onclick = () => {
+        setAnnotateMode(false);
+        if (state.cmtDrawerOpen) renderCommentsDrawer();
+      };
+      main.appendChild(ab);
+    }
+
+    const allMd = state.docs.length ? [state.md, ...state.docs.map((d) => d.md)].join('\n') : state.md;
+
     if (state.query && state.tab !== 'sync') {
       const beforeCount = main.children.length;
       renderItineraryTab(main, state.parsed);
@@ -2043,7 +4262,8 @@
         empty.textContent = `No matches for "${state.query}".`;
         main.appendChild(empty);
       }
-      hydrateAllPdfLinks(state.md);
+      applyCommentHighlights(main);
+      hydrateAllPdfLinks(allMd);
       return;
     }
 
@@ -2051,7 +4271,8 @@
     else if (state.tab === 'tasks') renderTasksTab(main, state.parsed);
     else if (state.tab === 'notes') renderNotesTab(main, state.parsed);
     else if (state.tab === 'sync') renderSyncTab(main);
-    hydrateAllPdfLinks(state.md);
+    if (state.tab !== 'sync') applyCommentHighlights(main);
+    hydrateAllPdfLinks(allMd);
   }
 
   const eventElement = (e) => (e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement || null);
@@ -2071,6 +4292,29 @@
   document.addEventListener('click', (e) => {
     const tEl = eventElement(e);
     if (!tEl) return;
+    const rowBtn = tEl.closest('.cmt-row-btn');
+    if (rowBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const item = rowBtn.closest('[data-cmt-item]');
+      const sec = rowBtn.closest('[data-cmt-sec]');
+      if (item && sec) {
+        openCommentComposer({
+          file: sec.dataset.cmtFile || 'plan.md',
+          section: sec.dataset.cmtSec || '',
+          sectionTitle: sec.dataset.cmtSecTitle || sec.dataset.cmtSec || 'General',
+          quote: extractItemQuote(item)
+        }, false);
+      }
+      return;
+    }
+    const pinEl = tEl.closest('.cmt-pin');
+    if (pinEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      openCommentThread(Number(pinEl.dataset.thread), { fromList: false });
+      return;
+    }
     const codeEl = tEl.closest('code.copyable');
     if (codeEl) {
       e.preventDefault();
@@ -2085,8 +4329,53 @@
       }
       e.preventDefault();
       openPdfInNewTab(pdfEl.dataset.pdf, pdfEl.dataset.href);
+      return;
+    }
+    const linkEl = tEl.closest('a[href]');
+    if (linkEl && !linkEl.closest('#cmtDrawer')) {
+      const docTarget = linkEl.dataset.openDoc || matchSiblingDocHref(linkEl.getAttribute('href'));
+      if (docTarget) {
+        e.preventDefault();
+        openSiblingDoc(docTarget);
+        return;
+      }
+    }
+    const hlEl = tEl.closest('mark.cmt-hl');
+    if (hlEl && !tEl.closest('a, code.copyable, button')) {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (!sel || sel.isCollapsed) {
+        const first = (hlEl.dataset.threads || '').split(/\s+/).filter(Boolean)[0];
+        if (first) openCommentThread(Number(first), { fromList: false });
+      }
     }
   });
+
+  document.getElementById('commentsToggleBtn').onclick = () => {
+    if (state.cmtDrawerOpen) closeCommentsDrawer();
+    else openCommentsList();
+  };
+  document.getElementById('cmtBackdrop').onclick = closeCommentsDrawer;
+  const cmtSelBtn = document.getElementById('cmtSelBtn');
+  ['mousedown', 'pointerdown'].forEach((ev) => {
+    cmtSelBtn.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); });
+  });
+  cmtSelBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const anchor = pendingSelection;
+    hideSelectionBtn();
+    try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+    if (anchor) openCommentComposer(anchor, false);
+  });
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(selTimer);
+    selTimer = setTimeout(updateSelectionBtn, 120);
+  });
+  window.addEventListener('scroll', () => {
+    if (cmtSelBtn.classList.contains('show') && !cmtSelBtn.classList.contains('is-docked')) {
+      updateSelectionBtn();
+    }
+  }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     const activeCode = document.activeElement?.closest?.('code.copyable');
@@ -2099,7 +4388,9 @@
       e.preventDefault();
       document.getElementById('searchInput').focus();
     } else if (e.key === 'Escape') {
-      closeModal();
+      if (cmtSelBtn.classList.contains('show')) hideSelectionBtn();
+      else if (state.cmtDrawerOpen) closeCommentsDrawer();
+      else if (state.annotateMode) setAnnotateMode(false);
     }
   });
 
@@ -2121,12 +4412,10 @@
     render();
   };
 
-  document.getElementById('expandToggleBtn').onclick = (e) => {
+  document.getElementById('expandToggleBtn').onclick = () => {
     state.allExpanded = !state.allExpanded;
     if (!state.allExpanded) state.openDays.clear();
-    e.currentTarget.innerHTML = state.allExpanded
-      ? 'Collapse<span class="hide-xs"> all</span>'
-      : 'Expand<span class="hide-xs"> all</span>';
+    setExpandBtnUi();
     render();
   };
 
@@ -2147,14 +4436,21 @@
   };
 
   async function restoreCachedMdAndAutoPull() {
+    let needRender = false;
     if (!state.md) {
       const cachedMd = await idbGet(idbMdKey());
       if (cachedMd) {
         state.md = cachedMd;
         state.parsed = parsePlan(cachedMd);
-        render();
+        needRender = true;
       }
     }
+    const prevDocs = state.docs.length;
+    const prevCmts = state.comments.length;
+    await Promise.all([loadCachedDocs(), loadCachedComments()]);
+    if (state.docs.length !== prevDocs || state.comments.length !== prevCmts) needRender = true;
+    if (needRender && state.md && state.tab !== 'sync') render();
+    else updateCommentsTopBtn();
     const cfg = getGhCfg();
     if (cfg.repo && cfg.token && navigator.onLine !== false) {
       await pullFromGitHub(true);
@@ -2204,9 +4500,10 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
-    if (Date.now() - lastPullAt < 60000) return;
     const cfg = getGhCfg();
-    if (cfg.repo && cfg.token) pullFromGitHub(true);
+    if (!cfg.repo || !cfg.token) return;
+    if (Date.now() - lastPullAt >= 60000) pullFromGitHub(true);
+    else if (Date.now() - lastCommentsFetchAt >= 15000) fetchComments({ silent: true });
   });
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -2245,11 +4542,33 @@
   applyTheme(themePref);
 
   requestPersistentVault();
+  if (Array.isArray(embeddedBundle?.docs) && embeddedBundle.docs.length) {
+    state.docs = embeddedBundle.docs
+      .filter((d) => d && d.name && typeof d.md === 'string')
+      .map((d) => parseSiblingDoc(d.name, d.md, ''))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  setExpandBtnUi();
   if (state.md) {
     state.parsed = parsePlan(state.md);
     render();
+  } else {
+    updateCommentsTopBtn();
   }
-  restoreVaultConfigIfMissing().then(() => loadInitialPlan());
+  restoreVaultConfigIfMissing().then(async () => {
+    if (!location.protocol.startsWith('http')) {
+      const prevDocs = state.docs.length;
+      const prevCmts = state.comments.length;
+      await Promise.all([loadCachedDocs(), loadCachedComments()]);
+      if ((state.docs.length !== prevDocs || state.comments.length !== prevCmts) && state.md && state.tab !== 'sync') {
+        render();
+      } else {
+        updateCommentsTopBtn();
+      }
+      return;
+    }
+    await loadInitialPlan();
+  });
 })();
 </script>
 </body>
