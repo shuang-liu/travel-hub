@@ -546,9 +546,6 @@
     white-space: normal;
     overflow-wrap: anywhere;
     max-width: 100%;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
     touch-action: manipulation;
     transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
   }
@@ -4277,19 +4274,40 @@
 
   const eventElement = (e) => (e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement || null);
 
-  document.addEventListener('mousedown', (e) => {
-    if (eventElement(e)?.closest('code.copyable')) {
-      e.preventDefault();
+  let codePointerDown = null;
+  let codeTabStripped = null;
+  const restoreCodeTabindex = () => {
+    if (codeTabStripped) {
+      codeTabStripped.setAttribute('tabindex', '0');
+      codeTabStripped = null;
     }
-  });
-
-  document.addEventListener('selectstart', (e) => {
-    if (eventElement(e)?.closest('code.copyable')) {
-      e.preventDefault();
+  };
+  document.addEventListener('pointerdown', (e) => {
+    restoreCodeTabindex();
+    const codeEl = eventElement(e)?.closest('code.copyable');
+    if (!codeEl) { codePointerDown = null; return; }
+    // Chromium won't start a mouse drag-selection at offset 0 of a tabindex element;
+    // drop tabindex only for the duration of a mouse/pen press (keeps Tab & touch intact).
+    if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && codeEl.hasAttribute('tabindex')) {
+      codeEl.removeAttribute('tabindex');
+      codeTabStripped = codeEl;
     }
-  });
+    codePointerDown = { el: codeEl, id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY, t: Date.now(), moved: false };
+  }, { passive: true });
+  document.addEventListener('pointermove', (e) => {
+    if (!codePointerDown || e.pointerId !== codePointerDown.id || codePointerDown.moved) return;
+    const slop = codePointerDown.type === 'touch' ? 10 : 5;
+    if (Math.hypot(e.clientX - codePointerDown.x, e.clientY - codePointerDown.y) >= slop) {
+      codePointerDown.moved = true;
+    }
+  }, { passive: true });
+  window.addEventListener('pointerup', restoreCodeTabindex, { passive: true });
+  window.addEventListener('pointercancel', () => { restoreCodeTabindex(); codePointerDown = null; }, { passive: true });
+  window.addEventListener('blur', restoreCodeTabindex);
 
   document.addEventListener('click', (e) => {
+    const down = codePointerDown;
+    codePointerDown = null;
     const tEl = eventElement(e);
     if (!tEl) return;
     const rowBtn = tEl.closest('.cmt-row-btn');
@@ -4317,6 +4335,14 @@
     }
     const codeEl = tEl.closest('code.copyable');
     if (codeEl) {
+      const sel = window.getSelection ? window.getSelection() : null;
+      const hasSel = !!(sel && !sel.isCollapsed && sel.toString().length > 0);
+      const slop = down?.type === 'touch' ? 10 : 5;
+      const dragged = !!(down && down.el === codeEl && (
+        down.moved || (e.detail > 0 && Math.hypot(e.clientX - down.x, e.clientY - down.y) >= slop)
+      ));
+      const isJitterTap = !!(down && down.el === codeEl && !dragged && !e.shiftKey && e.detail === 1 && (Date.now() - down.t < 450));
+      if (hasSel && !isJitterTap) return;
       e.preventDefault();
       copyCodeToken(codeEl);
       return;
@@ -4378,6 +4404,7 @@
   }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') restoreCodeTabindex();
     const activeCode = document.activeElement?.closest?.('code.copyable');
     if (activeCode && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
