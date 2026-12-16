@@ -1679,7 +1679,7 @@
     if (el) el.innerHTML = formatSyncStatusHtml();
   }
 
-  async function switchActiveTrip(newTrip) {
+  async function switchActiveTrip(newTrip, silent = true) {
     const cfg = getGhCfg();
     cfg.trip = (newTrip || '').trim();
     saveGhCfg(cfg);
@@ -1692,7 +1692,7 @@
     state.parsed = parsePlan(state.md);
     render();
     if (cfg.repo && navigator.onLine !== false) {
-      await pullFromGitHub(true);
+      await pullFromGitHub(silent, { forcePdfs: false });
     }
   }
 
@@ -1843,7 +1843,9 @@
 
     const syncPanel = document.createElement('div');
     syncPanel.className = 'panel';
-    const trips = Array.from(new Set([...(cfg.knownTrips || []), ...(cfg.trip ? [cfg.trip] : [])]));
+    const knownTrips = cfg.knownTrips || [];
+    const activeTrip = (cfg.trip || '').trim();
+    const trips = Array.from(new Set([...knownTrips, ...(activeTrip ? [activeTrip] : [])]));
     const activeBranch = (cfg.branch || 'main').trim() || 'main';
     syncPanel.innerHTML = `
       <h3>Trips &amp; GitHub Sync</h3>
@@ -1855,15 +1857,17 @@
         </div>
         <div>
           <label class="field-label" for="${trips.length ? 'ghTripSelect' : 'ghTripInput'}">Trip folder</label>
-          <div style="display:flex;gap:6px">
-            ${trips.length ? `
-              <select id="ghTripSelect" class="field" style="flex:1">
-                <option value=""${!cfg.trip ? ' selected' : ''}>(repo root)</option>
-                ${trips.map((t) => `<option value="${escapeHtml(t)}"${cfg.trip === t ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}
-              </select>
-            ` : ''}
-            <input id="ghTripInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" placeholder="e.g. trip-2027" value="${escapeHtml(cfg.trip || '')}">
-          </div>
+          ${trips.length ? `
+            <select id="ghTripSelect" class="field">
+              <option value=""${!activeTrip ? ' selected' : ''}>(repo root)</option>
+              ${trips.map((t) => {
+                const lbl = (knownTrips.length && !knownTrips.includes(t)) ? `${t} (not on remote)` : t;
+                return `<option value="${escapeHtml(t)}"${activeTrip === t ? ' selected' : ''}>${escapeHtml(lbl)}</option>`;
+              }).join('')}
+              <option value="__custom__">Other folder…</option>
+            </select>
+          ` : ''}
+          <input id="ghTripInput" class="field"${trips.length ? ' style="display:none;margin-top:6px"' : ''} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${trips.length ? 'Folder name (e.g. trip-2027)' : 'e.g. trip-2027 (blank for root)'}" value="${escapeHtml(activeTrip)}">
         </div>
       </div>
       <div class="grid-2">
@@ -1892,12 +1896,6 @@
 
     const tripSel = syncPanel.querySelector('#ghTripSelect');
     const tripInp = syncPanel.querySelector('#ghTripInput');
-    if (tripSel) {
-      tripSel.onchange = async () => {
-        tripInp.value = tripSel.value;
-        await switchActiveTrip(tripSel.value);
-      };
-    }
     const branchSel = syncPanel.querySelector('#ghBranchSelect');
     const branchInp = syncPanel.querySelector('#ghBranchInput');
     populateBranchSelect(branchSel, cfg.knownBranches, activeBranch);
@@ -1905,6 +1903,9 @@
     const persistSyncForm = () => {
       const prevCfg = getGhCfg();
       const nextRepo = document.getElementById('ghRepoInput').value.trim();
+      const chosenTrip = tripSel
+        ? (tripSel.value === '__custom__' ? (tripInp.value.trim() || prevCfg.trip || '') : tripSel.value)
+        : tripInp.value.trim();
       const chosenBranch = branchSel.value === '__custom__'
         ? (branchInp.value.trim() || prevCfg.branch || 'main')
         : (branchSel.value || 'main');
@@ -1913,7 +1914,7 @@
         ...prevCfg,
         ...(repoChanged ? { knownTrips: [], knownBranches: [] } : {}),
         repo: nextRepo,
-        trip: tripInp.value.trim(),
+        trip: chosenTrip,
         branch: chosenBranch,
         token: document.getElementById('ghTokenInput').value.trim()
       };
@@ -1922,6 +1923,27 @@
       refreshSyncStatusLine();
       return nextCfg;
     };
+    if (tripSel) {
+      tripSel.onchange = async () => {
+        if (tripSel.value === '__custom__') {
+          tripInp.style.display = '';
+          tripInp.value = '';
+          tripInp.focus();
+          return;
+        }
+        tripInp.style.display = 'none';
+        tripInp.value = tripSel.value;
+        persistSyncForm();
+        await switchActiveTrip(tripSel.value, false);
+      };
+    }
+    tripInp.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nextCfg = persistSyncForm();
+        if (nextCfg.repo) await switchActiveTrip(nextCfg.trip, false);
+      }
+    });
     branchSel.onchange = () => {
       if (branchSel.value === '__custom__') {
         branchInp.style.display = '';
