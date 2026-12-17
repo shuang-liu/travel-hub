@@ -84,6 +84,10 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
@@ -91,9 +95,8 @@
     color: var(--text);
     line-height: 1.58;
     -webkit-font-smoothing: antialiased;
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     overflow-wrap: anywhere;
-    overflow-x: clip;
   }
   a { color: var(--accent); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
   code { overflow-wrap: anywhere; }
@@ -108,7 +111,7 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
   }
   .top-inner {
     max-width: 780px;
@@ -231,7 +234,7 @@
     .expand-ico { display: block; }
   }
   @media (max-width: 380px) {
-    header.top-bar { padding-left: 8px; padding-right: 8px; }
+    header.top-bar { padding-left: calc(8px + env(safe-area-inset-left, 0px)); padding-right: calc(8px + env(safe-area-inset-right, 0px)); }
     .top-inner { gap: 4px; }
     .title-mark { font-size: 13px; max-width: 25vw; }
     .ghost-btn { padding: 4.5px 6px; font-size: 11px; min-height: 27px; }
@@ -263,7 +266,12 @@
     font-size: 11.5px;
   }
 
-  main { max-width: 780px; margin: 0 auto; padding: 12px 14px 24px; }
+  main {
+    max-width: calc(780px + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+    margin: 0 auto;
+    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) 24px calc(14px + env(safe-area-inset-left, 0px));
+    overflow-x: clip;
+  }
 
   /* Day Cards */
   .day-card {
@@ -808,13 +816,15 @@
   /* Bottom Dock */
   .dock-wrap {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: env(safe-area-inset-left, 0px);
+    right: env(safe-area-inset-right, 0px);
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: fit-content;
+    max-width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    margin: 0 auto;
     z-index: 50;
     display: flex;
     justify-content: center;
-    padding: 0 12px;
     pointer-events: none;
   }
   nav.dock {
@@ -1012,7 +1022,7 @@
   .cmt-sel-btn.is-docked {
     left: 50% !important;
     top: auto !important;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     padding: 8px 16px;
     font-size: 13px;
@@ -1032,6 +1042,9 @@
     z-index: 80;
     display: none;
     flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: -10px 0 30px -12px rgba(0, 0, 0, 0.25);
   }
   body.cmt-open .cmt-drawer { display: flex; }
@@ -1052,7 +1065,10 @@
       border-left: none;
       border-top: 1px solid var(--border-strong);
       border-radius: 16px 16px 0 0;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-top: 0;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       box-shadow: 0 -10px 30px -8px rgba(0, 0, 0, 0.32);
     }
   }
@@ -1136,7 +1152,7 @@
 
   #toast {
     position: fixed;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     background: var(--text);
@@ -1155,6 +1171,14 @@
     z-index: 95;
   }
   #toast.show { opacity: 1; }
+  @supports (-webkit-touch-callout: none) {
+    .field, .cmt-ta, .search-input { font-size: 16px; }
+    .search-input { padding-top: 3.5px; padding-bottom: 3.5px; line-height: 1.25; }
+    @media (display-mode: standalone) {
+      .dock-wrap { bottom: max(18px, calc(10px + env(safe-area-inset-bottom, 0px))); }
+      .cmt-sel-btn.is-docked, #toast { bottom: max(72px, calc(64px + env(safe-area-inset-bottom, 0px))); }
+    }
+  }
 </style>
 </head>
 <body>
@@ -1275,6 +1299,7 @@
     parsed: null,
     activeDoc: '',
     docs: [],
+    docsError: '',
     comments: [],
     commentsRepo: '',
     commentsAccess: 'unknown',
@@ -2441,11 +2466,23 @@
   }
 
   async function syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, force = false) {
+    const isCurrent = () => activeTripNamespace() === ns && getGhCfg().repo === curCfg.repo;
     try {
-      const res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-      if (!res.ok) return false;
+      // Strip trailing slash: GitHub returns HTTP 302 (dropping ?ref=) on /contents/<dir>/.
+      const dirPath = pfx.replace(/\/+$/, '');
+      const dirUrl = dirPath
+        ? `https://api.github.com/repos/${curCfg.repo}/contents/${dirPath}?ref=${encodeURIComponent(branch)}`
+        : `https://api.github.com/repos/${curCfg.repo}/contents?ref=${encodeURIComponent(branch)}`;
+      const res = await fetch(dirUrl, { headers, cache: 'no-store' });
+      if (!res.ok) {
+        if (isCurrent()) state.docsError = `HTTP ${res.status}`;
+        return false;
+      }
       const entries = await res.json();
-      if (!Array.isArray(entries)) return false;
+      if (!Array.isArray(entries)) {
+        if (isCurrent()) state.docsError = 'invalid response';
+        return false;
+      }
       const mdEntries = entries
         .filter((e) => e.type === 'file' && e.name && !e.name.startsWith('.') && e.name.toLowerCase().endsWith('.md') && !IGNORED_SIBLING_DOCS.has(e.name.toLowerCase()))
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -2455,6 +2492,7 @@
       const results = new Map();
       let changed = prevIdx.length !== mdEntries.length || mdEntries.some((e) => prevMap.get(e.name) !== e.sha);
 
+      let fileErr = '';
       const queue = [...mdEntries];
       await Promise.all(Array.from({ length: 4 }, async () => {
         while (queue.length) {
@@ -2475,7 +2513,10 @@
               changed = true;
               continue;
             }
-          } catch (_) {}
+            fileErr = `HTTP ${dRes.status}`;
+          } catch (e2) {
+            fileErr = e2?.name === 'TypeError' ? 'network/CORS' : 'error';
+          }
           const cached = await idbGet(idbDocKey(e.name, ns));
           if (typeof cached === 'string') results.set(e.name, parseSiblingDoc(e.name, cached, prevMap.get(e.name) || ''));
         }
@@ -2483,13 +2524,15 @@
 
       const nextDocs = mdEntries.map((e) => results.get(e.name)).filter(Boolean);
       await idbPut(idbDocsIndexKey(ns), nextDocs.map((d) => ({ name: d.name, sha: d.sha })));
-      if (activeTripNamespace() === ns && getGhCfg().repo === curCfg.repo) {
+      if (isCurrent()) {
         const hadDiff = state.docs.length !== nextDocs.length || nextDocs.some((d, i) => state.docs[i]?.name !== d.name || state.docs[i]?.sha !== d.sha);
         state.docs = nextDocs;
+        state.docsError = nextDocs.length < mdEntries.length ? (fileErr || 'partial') : '';
         return changed || hadDiff;
       }
       return false;
-    } catch (_) {
+    } catch (err) {
+      if (isCurrent()) state.docsError = err?.name === 'TypeError' ? 'network/CORS' : (err?.message || 'error');
       return false;
     }
   }
@@ -2586,6 +2629,8 @@
       const parts = [];
       if (info.branch) parts.push(`<code>${escapeHtml(info.branch)}</code>`);
       if (info.sha) parts.push(`<code>${escapeHtml(String(info.sha).slice(0, 7))}</code>`);
+      if (state.docs.length) parts.push(`${state.docs.length} doc${state.docs.length === 1 ? '' : 's'}`);
+      if (state.docsError) parts.push(`docs failed (${escapeHtml(state.docsError)})`);
       if (when) parts.push(escapeHtml(when));
       left = `Last synced: ${parts.join(' · ')}`;
     } else if (state.md) {
@@ -2611,6 +2656,7 @@
     state.openDays.clear();
     state.activeLeg = 'all';
     state.activeDoc = '';
+    state.docsError = '';
     const ns = activeTripNamespace();
     clearLegacyDirty(ns);
     state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || '';
@@ -2686,6 +2732,7 @@
         if (curCfg.token) rawHeaders['Authorization'] = `Bearer ${curCfg.token}`;
         const docsPromise = syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, forcePdfs).then((docsChanged) => {
           if (docsChanged && state.tab !== 'sync') render();
+          else refreshSyncStatusLine();
           if ((changed || docsChanged) && state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
           return docsChanged;
         });
@@ -4109,6 +4156,7 @@
         state.replies.clear();
         state.commentsAccess = 'unknown';
         state.docs = [];
+        state.docsError = '';
         state.activeDoc = '';
       } else if (tokenChanged) {
         state.commentsAccess = 'unknown';

@@ -42,7 +42,7 @@ Travel Hub supports three ways to load trip files (repository contents are alway
    - `GET /repos/{owner}/{repo}/contents/?ref={ref}` (`Accept: application/vnd.github+json`) — trip discovery.
    - `GET /repos/{owner}/{repo}/branches?per_page=100` (`Accept: application/vnd.github+json`) — branch list (first 100 branches, unpaginated).
    - `GET /repos/{owner}/{repo}/contents/{prefix}plan.md?ref={ref}` (`Accept: application/vnd.github+json`) — reads `sha` and inline base64 `content` (so `plan.md` must be small enough for the Contents API to return `content` inline).
-   - `GET /repos/{owner}/{repo}/contents/{prefix}?ref={ref}` (`Accept: application/vnd.github+json`) — lists sibling `*.md` files directly inside `{prefix}` and their `sha`s.
+   - `GET /repos/{owner}/{repo}/contents/{trip-id}?ref={ref}` (or `/contents?ref={ref}` for repo-root layout; no trailing slash, avoiding GitHub's `302` redirect that drops `ref`; `Accept: application/vnd.github+json`) — lists sibling `*.md` files directly inside `{prefix}` and their `sha`s.
    - `GET /repos/{owner}/{repo}/contents/{prefix}{filename}?ref={ref}` (`Accept: application/vnd.github.raw+json`) — raw UTF-8 text of changed sibling `*.md` files (SHA-diffed, up to 4 concurrent downloads, `{filename}` passed through `encodeURIComponent`).
    - `GET /repos/{owner}/{repo}/contents/{prefix}attachments/{filename}?ref={ref}` (`Accept: application/vnd.github.raw+json`) — raw PDF bytes, up to 4 concurrent downloads, with `{filename}` passed through `encodeURIComponent`.
    - `{ref}` defaults to `main`. Any branch, tag, or commit SHA accepted by GitHub's `ref` parameter works (use **Other branch / ref…** for refs outside the first 100 branches).
