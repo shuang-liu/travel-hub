@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "travel-hub",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Preserve any variables configured in the Cloudflare dashboard across deploys.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Keep "none" (not "single-page-application") so a missing ./plan.md returns 404.
+    "not_found_handling": "none",
+    "run_worker_first": ["/auth/*"]
+  }
+}

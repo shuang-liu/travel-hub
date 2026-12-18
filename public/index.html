@@ -801,17 +801,152 @@
   .field:focus { border-color: var(--accent); background: var(--surface); }
   .btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
     padding: 6.5px 11px;
     border-radius: 7px;
+    font-family: inherit;
     font-size: 12.5px;
     font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
     cursor: pointer;
   }
-  .btn:hover { background: var(--surface-subtle); }
+  .btn:hover { background: var(--surface-subtle); text-decoration: none; }
   .btn.solid { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .btn.solid:hover { background: var(--text); color: var(--surface); opacity: 0.9; }
+  .btn.danger { background: #b42318; color: #fff; border-color: #b42318; }
+  .btn.danger:hover { background: #912018; color: #fff; border-color: #912018; }
+  :root[data-theme="dark"] .btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .btn-gh { padding: 8px 14px; font-size: 13px; font-weight: 600; }
+
+  .auth-box {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+    min-width: 0;
+  }
+  .auth-banner {
+    border: 1px solid var(--hl-border);
+    background: var(--hl);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .auth-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .auth-privacy {
+    margin: 7px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .auth-msg {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .auth-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .auth-user-id {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+  .auth-avatar {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .auth-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .auth-user-meta { min-width: 0; line-height: 1.3; }
+  .auth-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .auth-user-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .auth-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .auth-confirm {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border-strong);
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+  .auth-confirm .btn-group { margin-top: 7px; }
+  .auth-empty {
+    border: 1px dashed var(--border-strong);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+  .auth-empty > span { flex: 1 1 200px; min-width: 0; }
 
   /* Bottom Dock */
   .dock-wrap {
@@ -1228,6 +1363,11 @@
 (() => {
   const LS_GH = 'th_gh_cfg_v1';
   const LS_THEME = 'th_theme_v1';
+  const LS_USER = 'th_auth_user_v1';
+  const IDB_GH_CFG = 'cfg:gh';
+  const GH_API_ORIGIN = 'https://api.github.com';
+  const CORE_SHELL_PATHS = new Set(['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']);
+  let legacyPatRemovedFlag = false;
 
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
@@ -1265,6 +1405,7 @@
   const CMT_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>';
   const EXPAND_SVG = '<svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
   const COLLAPSE_SVG = '<svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg>';
+  const GH_MARK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
   function ghTripPrefix(cfg = getGhCfg()) {
     const t = (cfg.trip || '').replace(/^\/+|\/+$/g, '');
     return t ? `${t}/` : '';
@@ -1359,6 +1500,17 @@
       });
     } catch (_) { return null; }
   }
+  async function idbClear() {
+    try {
+      const db = await openVaultDb();
+      return new Promise((res) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').clear();
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => res(false);
+      });
+    } catch (_) { return false; }
+  }
 
 
   function getReferencedPdfs(mdText) {
@@ -1406,47 +1558,65 @@
     p.then(() => showToast(`Copied ${val}`)).catch(() => showToast('Copy failed'));
   }
 
-  const IDB_GH_CFG = 'cfg:gh';
   function requestPersistentVault() {
     try { navigator.storage?.persist?.().catch(() => {}); } catch (_) {}
   }
+  function sanitizeGhCfg(raw) {
+    const srcObj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const hadToken = Boolean(srcObj.token);
+    const hadLegacyKeys = ('token' in srcObj) || ('author' in srcObj);
+    const clean = { ...srcObj };
+    delete clean.token;
+    delete clean.author;
+    if (hadToken) legacyPatRemovedFlag = true;
+    return { clean, hadLegacyKeys };
+  }
   function getGhCfg() {
-    try { return JSON.parse(lsGet(LS_GH) || '{}'); } catch (_) { return {}; }
+    let parsed = {};
+    try { parsed = JSON.parse(lsGet(LS_GH) || '{}') || {}; } catch (_) { parsed = {}; }
+    const { clean, hadLegacyKeys } = sanitizeGhCfg(parsed);
+    if (hadLegacyKeys) {
+      lsSet(LS_GH, JSON.stringify(clean));
+      idbPut(IDB_GH_CFG, clean);
+    }
+    return clean;
   }
   function saveGhCfg(cfg) {
-    const clean = { ...(cfg || {}) };
+    const { clean } = sanitizeGhCfg(cfg);
     lsSet(LS_GH, JSON.stringify(clean));
     idbPut(IDB_GH_CFG, clean);
     requestPersistentVault();
   }
   async function restoreVaultConfigIfMissing() {
-    let cur = getGhCfg();
-    if (cur.repo && cur.token) {
-      idbPut(IDB_GH_CFG, cur);
-      return false;
-    }
-    let recovered = null;
+    const cur = getGhCfg();
+    let fromIdb = null;
     try {
-      const fromIdb = await idbGet(IDB_GH_CFG);
-      if (fromIdb && typeof fromIdb === 'object' && (fromIdb.repo || fromIdb.token)) {
-        recovered = fromIdb;
+      const rawIdb = await idbGet(IDB_GH_CFG);
+      if (rawIdb && typeof rawIdb === 'object') {
+        const s = sanitizeGhCfg(rawIdb);
+        fromIdb = s.clean;
+        if (s.hadLegacyKeys) await idbPut(IDB_GH_CFG, cur.repo ? cur : s.clean);
       }
     } catch (_) {}
-    if (!recovered) {
+    let legacy = null;
+    const rawLegacy = lsGet('nz2027_gh_cfg_v1');
+    if (rawLegacy !== null) {
       try {
-        const legacy = JSON.parse(lsGet('nz2027_gh_cfg_v1') || 'null');
-        if (legacy && typeof legacy === 'object' && (legacy.repo || legacy.token)) {
-          recovered = legacy;
-        }
+        const parsed = JSON.parse(rawLegacy);
+        if (parsed && typeof parsed === 'object') legacy = sanitizeGhCfg(parsed).clean;
       } catch (_) {}
+      lsRemove('nz2027_gh_cfg_v1');
     }
+    if (cur.repo) {
+      if (!fromIdb || fromIdb.repo !== cur.repo) await idbPut(IDB_GH_CFG, cur);
+      return false;
+    }
+    const recovered = (fromIdb && fromIdb.repo) ? fromIdb : ((legacy && legacy.repo) ? legacy : null);
     if (!recovered) return false;
     const merged = { ...recovered, ...cur };
     if (!merged.repo && recovered.repo) merged.repo = recovered.repo;
-    if (!merged.token && recovered.token) merged.token = recovered.token;
     if (!merged.trip && recovered.trip) merged.trip = recovered.trip;
     if (!merged.branch && recovered.branch) merged.branch = recovered.branch;
-    if (!merged.author && recovered.author) merged.author = recovered.author;
     saveGhCfg(merged);
     const ns = activeTripNamespace();
     clearLegacyDirty(ns);
@@ -1459,6 +1629,456 @@
       }
     }
     return true;
+  }
+
+  /* -------- GitHub App OAuth (in-memory ghu_, HttpOnly cookie ghr_) -------- */
+  function sanitizeHttpsUrl(raw) {
+    if (typeof raw !== 'string' || !raw) return '';
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== 'https:' || u.username || u.password) return '';
+      return u.toString();
+    } catch (_) { return ''; }
+  }
+  function loadCachedUser() {
+    try {
+      const u = JSON.parse(lsGet(LS_USER) || 'null');
+      if (!u || typeof u.login !== 'string' || !u.login) return null;
+      return {
+        login: u.login,
+        name: typeof u.name === 'string' ? u.name : '',
+        avatar_url: sanitizeHttpsUrl(u.avatar_url)
+      };
+    } catch (_) { return null; }
+  }
+  function saveCachedUser(user) {
+    if (!user || !user.login) { lsRemove(LS_USER); return null; }
+    const clean = {
+      login: String(user.login),
+      name: typeof user.name === 'string' ? user.name : '',
+      avatar_url: sanitizeHttpsUrl(user.avatar_url)
+    };
+    lsSet(LS_USER, JSON.stringify(clean));
+    return clean;
+  }
+
+  const AUTH_ERROR_MESSAGES = {
+    access_denied: 'GitHub sign-in was cancelled.',
+    state_mismatch: 'Sign-in expired or could not be verified. Please try again.',
+    code_expired: 'GitHub sign-in code expired. Please try again.',
+    token_exchange_failed: 'Could not complete sign-in with GitHub. Please try again.',
+    user_fetch_failed: 'Could not load your GitHub profile. Please try again.',
+    not_configured: 'GitHub sign-in is not configured on this deployment yet.',
+    redirect_uri_mismatch: 'GitHub App callback URL does not match this site.',
+    application_suspended: 'This GitHub App is currently suspended.',
+    temporarily_unavailable: 'GitHub is temporarily unavailable. Please try again.',
+    server_error: 'GitHub returned a server error. Please try again.',
+    unauthorized_client: 'This GitHub App is not authorized for web sign-in.'
+  };
+
+  // Access token lives strictly in memory; never write it to storage or IndexedDB.
+  const authState = {
+    status: 'unknown', // unknown | signed_in | signed_out | offline | unavailable | misconfigured
+    token: null,
+    expiresAt: null,
+    user: null,
+    lastUser: loadCachedUser(),
+    expired: false,
+    appSlug: null,
+    installUrl: null,
+    error: '',
+    reposLoaded: false,
+    reposLoading: false,
+    reposError: '',
+    confirmSignOut: false,
+    signingOut: false
+  };
+  let tokenRefreshInFlight = null;
+  let authInitInFlight = null;
+  let reposInFlight = null;
+
+  function canUseAuthBackend() {
+    return location.protocol === 'https:' || location.protocol === 'http:';
+  }
+  function isSignedIn() {
+    return authState.status === 'signed_in' && !!authState.token;
+  }
+  function activeAuthLogin() {
+    return authState.user?.login || '';
+  }
+  function isTokenFresh(skewMs = 5 * 60 * 1000) {
+    return Boolean(authState.token && (!authState.expiresAt || authState.expiresAt - Date.now() > skewMs));
+  }
+  function consumeAuthQueryParams() {
+    if (!canUseAuthBackend()) return { auth: '', authError: '' };
+    try {
+      const u = new URL(location.href);
+      const auth = u.searchParams.get('auth') || '';
+      const authError = u.searchParams.get('auth_error') || '';
+      if (auth || authError) {
+        u.searchParams.delete('auth');
+        u.searchParams.delete('auth_error');
+        const next = u.pathname + (u.search || '') + (u.hash || '');
+        history.replaceState(null, '', next);
+      }
+      return { auth, authError };
+    } catch (_) {
+      return { auth: '', authError: '' };
+    }
+  }
+  function withAuthLock(fn) {
+    try {
+      if (navigator.locks && typeof navigator.locks.request === 'function') {
+        return navigator.locks.request('travel-hub-auth-refresh', fn);
+      }
+    } catch (_) {}
+    return fn();
+  }
+  function maybeRefreshSyncUi() {
+    if (state.tab !== 'sync') return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      const mount = document.getElementById('authCardMount');
+      if (mount) mountAuthCard(mount);
+      refreshCommentsStatusHint();
+      return;
+    }
+    render();
+  }
+
+  async function ensureAccessToken(opts = {}) {
+    const force = opts.force === true;
+    const failedToken = typeof opts.failedToken === 'string' ? opts.failedToken : '';
+    if (!canUseAuthBackend() || authState.status === 'unavailable' || authState.status === 'misconfigured') {
+      return null;
+    }
+    if (!force && authState.status === 'signed_in' && isTokenFresh()) return authState.token;
+    if (!force && authState.status === 'signed_out') return null;
+    if (force && failedToken && authState.token && authState.token !== failedToken && isTokenFresh(60 * 1000)) {
+      return authState.token;
+    }
+    if (tokenRefreshInFlight) {
+      await tokenRefreshInFlight;
+      if (!force) return isSignedIn() ? authState.token : null;
+      if (failedToken && authState.token && authState.token !== failedToken && isTokenFresh(60 * 1000)) {
+        return authState.token;
+      }
+      if (authState.status !== 'signed_in') return null;
+    }
+
+    const prevStatus = authState.status;
+    const run = withAuthLock(async () => {
+      if (!force && authState.status === 'signed_in' && isTokenFresh()) return authState.token;
+      if (force && failedToken && authState.token && authState.token !== failedToken && isTokenFresh(60 * 1000)) {
+        return authState.token;
+      }
+      try {
+        const body = force ? { force: true, ...(failedToken ? { failedToken } : {}) } : {};
+        const res = await fetch('/auth/token', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const ct = (res.headers.get('Content-Type') || '').toLowerCase();
+        const data = ct.includes('application/json') ? await res.json().catch(() => null) : null;
+        if (res.ok && data?.authenticated && typeof data.access_token === 'string' && data.access_token) {
+          authState.status = 'signed_in';
+          authState.token = data.access_token;
+          authState.expiresAt = typeof data.expires_at === 'number' ? data.expires_at : null;
+          authState.user = data.user || null;
+          authState.lastUser = saveCachedUser(data.user);
+          authState.expired = false;
+          authState.error = '';
+          legacyPatRemovedFlag = false;
+          return authState.token;
+        }
+        if (res.status === 401) {
+          const hadUser = Boolean(authState.user || authState.lastUser);
+          authState.status = 'signed_out';
+          authState.token = null;
+          authState.expiresAt = null;
+          authState.user = null;
+          authState.expired = hadUser || data?.reason === 'expired' || data?.reason === 'refresh_failed';
+          return null;
+        }
+        if (res.status === 404 || res.status === 405) {
+          authState.status = 'unavailable';
+          authState.token = null;
+          authState.expiresAt = null;
+          return null;
+        }
+        if (res.status === 503 && data?.error === 'auth_not_configured') {
+          authState.status = 'misconfigured';
+          authState.token = null;
+          authState.expiresAt = null;
+          return null;
+        }
+        if (!force && isTokenFresh(15 * 1000)) return authState.token;
+        authState.status = 'offline';
+        return null;
+      } catch (_) {
+        if (!force && isTokenFresh(15 * 1000)) return authState.token;
+        authState.status = 'offline';
+        return null;
+      }
+    });
+
+    tokenRefreshInFlight = run;
+    try {
+      const tok = await run;
+      if (authState.status !== prevStatus && !opts.silentUi) {
+        maybeRefreshSyncUi();
+        if (state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
+      }
+      return tok;
+    } finally {
+      if (tokenRefreshInFlight === run) tokenRefreshInFlight = null;
+    }
+  }
+
+  async function initAuth(opts = {}) {
+    if (!canUseAuthBackend()) {
+      authState.status = 'unavailable';
+      return authState.status;
+    }
+    if (authInitInFlight) return authInitInFlight;
+    const run = (async () => {
+      if (navigator.onLine === false) {
+        if (!isSignedIn()) authState.status = 'offline';
+        return authState.status;
+      }
+      try {
+        const res = await fetch('/auth/config', { credentials: 'same-origin', cache: 'no-store' });
+        const ct = (res.headers.get('Content-Type') || '').toLowerCase();
+        if (res.status === 404 || res.status === 405 || (res.ok && !ct.includes('application/json'))) {
+          authState.status = 'unavailable';
+          return authState.status;
+        }
+        if (!res.ok) {
+          authState.status = 'offline';
+          return authState.status;
+        }
+        const data = await res.json().catch(() => null);
+        if (!data || typeof data !== 'object') {
+          authState.status = 'unavailable';
+          return authState.status;
+        }
+        if (!data.enabled || data.configured === false) {
+          authState.status = 'misconfigured';
+          authState.appSlug = null;
+          authState.installUrl = null;
+          return authState.status;
+        }
+        authState.appSlug = typeof data.appSlug === 'string' ? data.appSlug : null;
+        authState.installUrl = sanitizeHttpsUrl(data.installUrl) || null;
+      } catch (_) {
+        authState.status = 'offline';
+        return authState.status;
+      }
+      if (authState.status === 'offline' || authState.status === 'misconfigured' || authState.status === 'unavailable') {
+        authState.status = 'unknown';
+      }
+      await ensureAccessToken({ silentUi: !!opts.silentUi });
+      return authState.status;
+    })();
+    authInitInFlight = run;
+    try { return await run; } finally { if (authInitInFlight === run) authInitInFlight = null; }
+  }
+
+  async function ghFetch(pathOrUrl, opts = {}) {
+    const url = /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : `${GH_API_ORIGIN}${pathOrUrl}`;
+    const isGhApi = url.startsWith(`${GH_API_ORIGIN}/`);
+    const { headers: rawHeaders = {}, ...rest } = opts;
+    let usedToken = null;
+    if (isGhApi && (authState.status === 'signed_in' || authState.status === 'unknown' || (authState.status === 'offline' && navigator.onLine !== false))) {
+      usedToken = await ensureAccessToken();
+    }
+    const buildHeaders = (tok) => {
+      const h = { 'Accept': 'application/vnd.github+json', ...rawHeaders };
+      if (tok && isGhApi) h['Authorization'] = `Bearer ${tok}`;
+      else delete h['Authorization'];
+      return h;
+    };
+    let res = await fetch(url, { ...rest, headers: buildHeaders(usedToken) });
+    if (res.status === 401 && usedToken && isGhApi) {
+      const fresh = await ensureAccessToken({ force: true, failedToken: usedToken });
+      if (fresh && fresh !== usedToken) {
+        res = await fetch(url, { ...rest, headers: buildHeaders(fresh) });
+      }
+    }
+    return res;
+  }
+
+  async function discoverInstalledRepos(opts = {}) {
+    const autoSelect = opts.autoSelect !== false;
+    if (!isSignedIn() || navigator.onLine === false) return getGhCfg().knownRepos || [];
+    if (reposInFlight) return reposInFlight;
+    const run = (async () => {
+      authState.reposLoading = true;
+      authState.reposError = '';
+      try {
+        const installations = [];
+        for (let page = 1; page <= 10; page++) {
+          const res = await ghFetch(`/user/installations?per_page=100&page=${page}`, { cache: 'no-store' });
+          if (!res.ok) {
+            authState.reposError = `HTTP ${res.status}`;
+            return getGhCfg().knownRepos || [];
+          }
+          const data = await res.json();
+          const list = Array.isArray(data?.installations) ? data.installations : [];
+          installations.push(...list);
+          const link = res.headers.get('Link') || '';
+          if (list.length < 100 || !/rel="next"/.test(link)) break;
+        }
+        const repoMap = new Map();
+        const queue = installations.filter((i) => i && i.id);
+        await Promise.all(Array.from({ length: Math.min(4, Math.max(1, queue.length)) }, async () => {
+          while (queue.length) {
+            const inst = queue.shift();
+            for (let page = 1; page <= 10; page++) {
+              const rRes = await ghFetch(`/user/installations/${encodeURIComponent(inst.id)}/repositories?per_page=100&page=${page}`, { cache: 'no-store' });
+              if (!rRes.ok) {
+                authState.reposError = `HTTP ${rRes.status}`;
+                break;
+              }
+              const rData = await rRes.json();
+              const repos = Array.isArray(rData?.repositories) ? rData.repositories : [];
+              for (const r of repos) {
+                if (r && typeof r.full_name === 'string' && r.full_name) {
+                  repoMap.set(r.full_name, {
+                    full_name: r.full_name,
+                    default_branch: typeof r.default_branch === 'string' && r.default_branch ? r.default_branch : 'main'
+                  });
+                }
+              }
+              const link = rRes.headers.get('Link') || '';
+              if (repos.length < 100 || !/rel="next"/.test(link)) break;
+            }
+          }
+        }));
+        const sorted = Array.from(repoMap.values()).sort((a, b) => a.full_name.localeCompare(b.full_name, undefined, { sensitivity: 'base' }));
+        const names = sorted.map((r) => r.full_name);
+        if (!isSignedIn()) return [];
+        if (!authState.reposError || names.length) {
+          const latest = getGhCfg();
+          const next = { ...latest, knownRepos: names };
+          if (autoSelect && !next.repo && sorted.length === 1) {
+            next.repo = sorted[0].full_name;
+            if (!next.branch) next.branch = sorted[0].default_branch;
+          }
+          saveGhCfg(next);
+          authState.reposLoaded = true;
+        }
+        return names;
+      } catch (_) {
+        authState.reposError = 'network error';
+        return getGhCfg().knownRepos || [];
+      } finally {
+        authState.reposLoading = false;
+      }
+    })();
+    reposInFlight = run;
+    try { return await run; } finally { if (reposInFlight === run) reposInFlight = null; }
+  }
+
+  async function clearOfflineVault() {
+    await idbClear();
+    for (const u of pdfBlobUrlMap.values()) {
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+    pdfBlobUrlMap.clear();
+    try {
+      const keys = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k && ((k.startsWith('th_') && k !== LS_THEME) || k === 'nz2027_gh_cfg_v1')) keys.push(k);
+      }
+      for (const k of keys) lsRemove(k);
+    } catch (_) {}
+    if ('caches' in window) {
+      try {
+        const names = await caches.keys();
+        for (const name of names) {
+          const cache = await caches.open(name);
+          const reqs = await cache.keys();
+          for (const req of reqs) {
+            const u = new URL(req.url);
+            if (u.origin !== location.origin || !CORE_SHELL_PATHS.has(u.pathname) || u.search) {
+              await cache.delete(req);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    state.md = '';
+    state.sha = '';
+    state.parsed = null;
+    state.activeLeg = 'all';
+    state.openDays.clear();
+    state.activeDoc = '';
+    state.docs = [];
+    state.docsError = '';
+    state.comments = [];
+    state.commentsRepo = '';
+    state.commentsAccess = 'unknown';
+    state.replies.clear();
+    state.cmtDraft = null;
+    state.cmtReplyDrafts.clear();
+    state.cmtReplyError = '';
+    state.cmtActiveNum = null;
+    state.cmtView = 'list';
+    state.cmtDomStatus.clear();
+    state.annotateMode = false;
+    document.body.classList.remove('annotate-mode');
+    if (state.cmtDrawerOpen) closeCommentsDrawer();
+    lastPullAt = 0;
+    lastCommentsFetchAt = 0;
+    lastBranchesFetchAt = 0;
+  }
+
+  async function signOut(opts = {}) {
+    const wipeData = opts.wipeData !== false;
+    if (authState.signingOut) return;
+    authState.signingOut = true;
+    authState.error = '';
+    render();
+    try {
+      const res = await fetch('/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (_) {
+      authState.signingOut = false;
+      authState.error = 'Could not reach the server to clear your sign-in cookie. Reconnect and try signing out again.';
+      render();
+      return;
+    }
+    authState.token = null;
+    authState.expiresAt = null;
+    authState.user = null;
+    authState.lastUser = null;
+    authState.status = 'signed_out';
+    authState.expired = false;
+    authState.reposLoaded = false;
+    authState.reposError = '';
+    authState.confirmSignOut = false;
+    authState.signingOut = false;
+    authState.error = '';
+    lsRemove(LS_USER);
+    if (wipeData) {
+      await clearOfflineVault();
+    } else {
+      const cur = getGhCfg();
+      if (cur.knownRepos?.length) saveGhCfg({ ...cur, knownRepos: [] });
+      state.commentsAccess = 'unknown';
+      lastCommentsFetchAt = 0;
+    }
+    render();
+    showToast(wipeData ? 'Signed out & cleared offline data' : 'Signed out (cached data kept)');
   }
 
   function escapeHtml(s) {
@@ -1980,12 +2600,12 @@
     }
     if (!blob && location.protocol.startsWith('http')) {
       const cfg = getGhCfg();
-      if (cfg.repo && cfg.token) {
+      if (cfg.repo) {
         try {
           const branch = cfg.branch || 'main';
           const pfx = ghTripPrefix(cfg);
-          const pRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, {
-            headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': `Bearer ${cfg.token}` }
+          const pRes = await ghFetch(`/repos/${cfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, {
+            headers: { 'Accept': 'application/vnd.github.raw+json' }
           });
           if (pRes.ok) {
             blob = new Blob([await pRes.blob()], { type: 'application/pdf' });
@@ -2465,15 +3085,15 @@
     return [];
   }
 
-  async function syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, force = false) {
+  async function syncSiblingDocs(curCfg, pfx, branch, ns, force = false) {
     const isCurrent = () => activeTripNamespace() === ns && getGhCfg().repo === curCfg.repo;
     try {
       // Strip trailing slash: GitHub returns HTTP 302 (dropping ?ref=) on /contents/<dir>/.
       const dirPath = pfx.replace(/\/+$/, '');
       const dirUrl = dirPath
-        ? `https://api.github.com/repos/${curCfg.repo}/contents/${dirPath}?ref=${encodeURIComponent(branch)}`
-        : `https://api.github.com/repos/${curCfg.repo}/contents?ref=${encodeURIComponent(branch)}`;
-      const res = await fetch(dirUrl, { headers, cache: 'no-store' });
+        ? `/repos/${curCfg.repo}/contents/${dirPath}?ref=${encodeURIComponent(branch)}`
+        : `/repos/${curCfg.repo}/contents?ref=${encodeURIComponent(branch)}`;
+      const res = await ghFetch(dirUrl, { cache: 'no-store' });
       if (!res.ok) {
         if (isCurrent()) state.docsError = `HTTP ${res.status}`;
         return false;
@@ -2505,7 +3125,7 @@
             }
           }
           try {
-            const dRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}${encodeURIComponent(e.name)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders, cache: 'no-store' });
+            const dRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}${encodeURIComponent(e.name)}?ref=${encodeURIComponent(branch)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-store' });
             if (dRes.ok) {
               const txt = await dRes.text();
               await idbPut(idbDocKey(e.name, ns), txt);
@@ -2541,9 +3161,7 @@
     if (!cfg.repo) return [];
     try {
       const branch = cfg.branch || 'main';
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
-      const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+      const res = await ghFetch(`/repos/${cfg.repo}/contents?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
       if (!res.ok) return getGhCfg().knownTrips || [];
       const entries = await res.json();
       if (!Array.isArray(entries)) return getGhCfg().knownTrips || [];
@@ -2574,9 +3192,7 @@
   async function discoverRepoBranches(cfg = getGhCfg()) {
     if (!cfg.repo) return [];
     try {
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
-      const res = await fetch(`https://api.github.com/repos/${cfg.repo}/branches?per_page=100`, { headers, cache: 'no-store' });
+      const res = await ghFetch(`/repos/${cfg.repo}/branches?per_page=100`, { cache: 'no-store' });
       if (!res.ok) return getGhCfg().knownBranches || [];
       const entries = await res.json();
       if (!Array.isArray(entries)) return getGhCfg().knownBranches || [];
@@ -2689,9 +3305,7 @@
         let pfx = ghTripPrefix(curCfg);
         let ns = activeTripNamespace();
         if (clearLegacyDirty(ns)) state.sha = '';
-        const headers = { 'Accept': 'application/vnd.github+json' };
-        if (curCfg.token) headers['Authorization'] = `Bearer ${curCfg.token}`;
-        let res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+        let res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
         if (res.status === 404 && curCfg.trip) {
           const found = await discoverRepoTrips(curCfg);
           if (!found.includes(curCfg.trip) && found.length === 1) {
@@ -2701,11 +3315,16 @@
             ns = activeTripNamespace();
             clearLegacyDirty(ns);
             state.sha = lsGet(keySha(ns)) || '';
-            res = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+            res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
           }
         }
-        if (res.status === 401 || res.status === 403) throw new Error(`Auth failed (HTTP ${res.status}) — check PAT`);
-        if (res.status === 404) throw new Error(`HTTP 404 — check branch (${branch}) or trip folder`);
+        if (res.status === 401) throw new Error('Sign in with GitHub to access this repo');
+        if (res.status === 403) throw new Error('Access denied (HTTP 403) — check GitHub App access or rate limit');
+        if (res.status === 404) {
+          throw new Error(isSignedIn()
+            ? `HTTP 404 — check repo access, branch (${branch}), or trip folder`
+            : `HTTP 404 — sign in for private repos, or check branch (${branch}) / folder`);
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const changed = !silent || !state.md || (data.sha && data.sha !== state.sha);
@@ -2728,9 +3347,7 @@
           refreshSyncStatusLine();
         }
 
-        const rawHeaders = { 'Accept': 'application/vnd.github.raw+json' };
-        if (curCfg.token) rawHeaders['Authorization'] = `Bearer ${curCfg.token}`;
-        const docsPromise = syncSiblingDocs(curCfg, pfx, branch, ns, headers, rawHeaders, forcePdfs).then((docsChanged) => {
+        const docsPromise = syncSiblingDocs(curCfg, pfx, branch, ns, forcePdfs).then((docsChanged) => {
           if (docsChanged && state.tab !== 'sync') render();
           else refreshSyncStatusLine();
           if ((changed || docsChanged) && state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
@@ -2745,7 +3362,7 @@
             const fname = queue.shift();
             if (!forcePdfs && (await idbGet(idbPdfKey(fname, ns)))) continue;
             try {
-              const pRes = await fetch(`https://api.github.com/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: rawHeaders });
+              const pRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' } });
               if (pRes.ok) {
                 const pb = new Blob([await pRes.blob()], { type: 'application/pdf' });
                 await idbPut(idbPdfKey(fname, ns), pb);
@@ -2785,7 +3402,7 @@
       showToast('Packing offline HTML...');
       let shellHtml = '';
       if (location.protocol.startsWith('http')) {
-        const res = await fetch('./index.html', { cache: 'no-cache' });
+        const res = await fetch('./', { cache: 'no-cache' });
         shellHtml = await res.text();
       } else {
         const clone = document.documentElement.cloneNode(true);
@@ -2969,16 +3586,19 @@
 
   function formatCommentsStatusText() {
     const cfg = getGhCfg();
-    if (!cfg.repo) return 'Enter a repository to enable.';
+    if (!cfg.repo) return 'Select a repository to enable.';
     if (state.commentsLoading && state.commentsAccess === 'unknown') return 'Checking GitHub Issues…';
     if (state.commentsAccess === 'ok') {
       const openCnt = getTripComments().filter((c) => c.state === 'open').length;
-      return `Ready · ${openCnt} open thread${openCnt === 1 ? '' : 's'}`;
+      const mode = isSignedIn() ? 'Ready' : 'Read-only';
+      return `${mode} · ${openCnt} open thread${openCnt === 1 ? '' : 's'}`;
     }
-    if (state.commentsAccess === 'denied') return 'Add Issues: Read & write to PAT to enable.';
+    if (state.commentsAccess === 'denied') {
+      return isSignedIn() ? 'GitHub App lacks Issues access on this repo.' : 'Sign in with GitHub to view or post.';
+    }
     if (state.commentsAccess === 'disabled') return 'Issues are disabled on this repo.';
     if (state.commentsAccess === 'error') return 'Could not reach GitHub Issues (showing cache).';
-    return cfg.token ? 'Optional · uses GitHub Issues.' : 'Add a PAT with Issues: Read & write.';
+    return isSignedIn() ? 'Optional · uses GitHub Issues.' : 'Sign in with GitHub to post comments.';
   }
   function refreshCommentsStatusHint() {
     const el = document.getElementById('cmtStatusHint');
@@ -3041,11 +3661,9 @@
     }
     if (navigator.onLine === false) return cached || null;
     try {
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
       const all = [];
       for (let page = 1; page <= 10; page++) {
-        const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}/comments?per_page=100&page=${page}`, { headers, cache: 'no-store' });
+        const res = await ghFetch(`/repos/${repo}/issues/${num}/comments?per_page=100&page=${page}`, { cache: 'no-store' });
         if (!res.ok) return cached || null;
         const arr = await res.json();
         if (!Array.isArray(arr)) break;
@@ -3082,14 +3700,12 @@
       state.commentsLoading = true;
       refreshCommentsStatusHint();
       try {
-        const headers = { 'Accept': 'application/vnd.github+json' };
-        if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
         const all = [];
         for (let page = 1; page <= 10; page++) {
-          const res = await fetch(`https://api.github.com/repos/${repo}/issues?labels=${encodeURIComponent(CMT_LABEL)}&state=all&per_page=100&page=${page}`, { headers, cache: 'no-store' });
+          const res = await ghFetch(`/repos/${repo}/issues?labels=${encodeURIComponent(CMT_LABEL)}&state=all&per_page=100&page=${page}`, { cache: 'no-store' });
           if (res.status === 401 || res.status === 403) {
             if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'denied';
-            if (!opts.silent) showToast('Comments need a PAT with Issues: Read & write');
+            if (!opts.silent) showToast(isSignedIn() ? 'Comments need Issues permission on this repo' : 'Sign in with GitHub in Sync to view comments');
             return;
           }
           if (res.status === 410) {
@@ -3517,10 +4133,8 @@
     setDrawerOpen(true);
     renderCommentsDrawer();
     requestAnimationFrame(() => {
-      const nameEl = document.getElementById('cmtAuthorInline');
       const ta = document.getElementById('cmtComposeText');
-      if (nameEl && !nameEl.value.trim()) nameEl.focus();
-      else if (ta) ta.focus();
+      if (ta) ta.focus();
     });
   }
   async function openCommentThread(num, opts = {}) {
@@ -3548,17 +4162,11 @@
     document.body.classList.toggle('annotate-mode', state.annotateMode);
     if (state.tab !== 'sync') render();
   }
-  function maybeSaveInlineAuthor(inputId) {
-    const el = document.getElementById(inputId);
-    if (!el) return (getGhCfg().author || '').trim();
-    const val = el.value.trim();
-    if (val && val !== (getGhCfg().author || '').trim()) saveGhCfg({ ...getGhCfg(), author: val });
-    return val;
-  }
   function explainIssueWriteError(status) {
-    if (status === 401 || status === 403) return 'Permission denied — update your PAT in GitHub to include Issues: Read and write.';
+    if (status === 401) return 'Please sign in with GitHub in the Sync tab first.';
+    if (status === 403) return 'Permission denied — make sure the GitHub App has Issues: Read and write on this repo.';
     if (status === 410) return 'GitHub Issues are disabled on this repository.';
-    if (status === 404) return 'Repository not found or PAT lacks access.';
+    if (status === 404) return 'Repository not found or the GitHub App does not have access.';
     return `GitHub returned HTTP ${status}.`;
   }
 
@@ -3567,17 +4175,19 @@
     if (!draft || draft.submitting) return;
     const cfg = getGhCfg();
     const repo = (cfg.repo || '').trim();
-    if (!repo || !cfg.token) {
-      draft.error = 'Add your repository and a PAT (with Issues: Read and write) in Sync first.';
-      renderCommentsDrawer({ preserveInput: true });
-      return;
-    }
     if (navigator.onLine === false) {
       draft.error = 'You are offline — reconnect to post this comment.';
       renderCommentsDrawer({ preserveInput: true });
       return;
     }
-    const author = maybeSaveInlineAuthor('cmtAuthorInline');
+    if (!isSignedIn() && authState.status === 'offline') await initAuth();
+    if (!repo || !isSignedIn()) {
+      draft.error = authState.status === 'offline'
+        ? 'Cannot reach the sign-in server — reconnect to post this comment.'
+        : 'Sign in with GitHub and select a repository in Sync first.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
     const ta = document.getElementById('cmtComposeText');
     if (ta) draft.body = ta.value;
     if (!draft.body.trim()) {
@@ -3595,18 +4205,13 @@
         section: draft.section,
         sectionTitle: draft.sectionTitle,
         quote: draft.quote,
-        author,
+        author: '',
         ref: cfg.branch || 'main',
         body: draft.body
       });
-      const headers = {
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cfg.token}`
-      };
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+      const res = await ghFetch(`/repos/${repo}/issues`, {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
@@ -3620,9 +4225,9 @@
       const gotLabels = (created.labels || []).map((l) => (typeof l === 'string' ? l : l?.name));
       if (!gotLabels.includes(CMT_LABEL)) {
         try {
-          const lr = await fetch(`https://api.github.com/repos/${repo}/issues/${created.number}/labels`, {
+          const lr = await ghFetch(`/repos/${repo}/issues/${created.number}/labels`, {
             method: 'POST',
-            headers,
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ labels: payload.labels })
           });
           if (lr.ok) created.labels = await lr.json();
@@ -3662,32 +4267,27 @@
     if (ta) state.cmtReplyDrafts.set(num, ta.value);
     const text = (ta ? ta.value : (state.cmtReplyDrafts.get(num) || '')).trim();
     if (!text) return;
-    if (!repo || !cfg.token) {
-      state.cmtReplyError = 'Add a PAT with Issues: Read and write in Sync first.';
-      renderCommentsDrawer({ preserveInput: true });
-      return;
-    }
     if (navigator.onLine === false) {
       state.cmtReplyError = 'You are offline — reconnect to reply.';
       renderCommentsDrawer({ preserveInput: true });
       return;
     }
-    const author = maybeSaveInlineAuthor('cmtReplyAuthorInline');
+    if (!isSignedIn() && authState.status === 'offline') await initAuth();
+    if (!repo || !isSignedIn()) {
+      state.cmtReplyError = authState.status === 'offline'
+        ? 'Cannot reach the sign-in server — reconnect to reply.'
+        : 'Sign in with GitHub in Sync first.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
     state.cmtReplyBusy = true;
     state.cmtReplyError = '';
     renderCommentsDrawer({ preserveInput: true });
     try {
-      const body = author
-        ? `<!-- th-reply ${JSON.stringify({ author }).replace(/-->/g, '--\\u003e')} -->\n${text}`
-        : text;
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}/comments`, {
+      const res = await ghFetch(`/repos/${repo}/issues/${num}/comments`, {
         method: 'POST',
-        headers: {
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${cfg.token}`
-        },
-        body: JSON.stringify({ body })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: text })
       });
       if (!res.ok) {
         state.cmtReplyError = explainIssueWriteError(res.status);
@@ -3726,16 +4326,13 @@
   async function setThreadState(num, nextState) {
     const cfg = getGhCfg();
     const repo = (cfg.repo || '').trim();
-    if (!repo || !cfg.token) { showToast('Add a PAT with Issues: Read & write in Sync'); return; }
     if (navigator.onLine === false) { showToast('Offline — reconnect to update'); return; }
+    if (!isSignedIn() && authState.status === 'offline') await initAuth();
+    if (!repo || !isSignedIn()) { showToast('Sign in with GitHub in Sync first'); return; }
     try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${num}`, {
+      const res = await ghFetch(`/repos/${repo}/issues/${num}`, {
         method: 'PATCH',
-        headers: {
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${cfg.token}`
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ state: nextState })
       });
       if (!res.ok) { showToast(explainIssueWriteError(res.status)); return; }
@@ -3754,11 +4351,14 @@
 
   function renderAccessNoticeHtml() {
     const cfg = getGhCfg();
-    if (!cfg.token) {
-      return `<div class="cmt-notice">Add a GitHub PAT with <strong>Issues: Read and write</strong> in the <strong>Sync</strong> tab to post or view private comments.</div>`;
+    if (authState.status === 'offline') {
+      return `<div class="cmt-notice">Offline — showing cached comments. Reconnect to refresh or post.</div>`;
+    }
+    if (!isSignedIn()) {
+      return `<div class="cmt-notice">Sign in with GitHub in the <strong>Sync</strong> tab to post or view private comments.</div>`;
     }
     if (state.commentsAccess === 'denied') {
-      return `<div class="cmt-notice">Your current PAT cannot access GitHub Issues. In GitHub, grant <strong>Issues: Read and write</strong> on the token (keep <strong>Contents: Read-only</strong>), then tap refresh.</div>`;
+      return `<div class="cmt-notice">Cannot access GitHub Issues on <code>${escapeHtml(cfg.repo)}</code>. Make sure the GitHub App is installed on this repo with <strong>Issues: Read and write</strong>, then tap refresh.</div>`;
     }
     if (state.commentsAccess === 'disabled') {
       return `<div class="cmt-notice">GitHub Issues are disabled on <code>${escapeHtml(cfg.repo)}</code>. Enable Issues in the repo's settings to use comments.</div>`;
@@ -3777,11 +4377,8 @@
     if (curComposeTa && state.cmtDraft) state.cmtDraft.body = curComposeTa.value;
     const curReplyTa = opts.preserveInput ? document.getElementById('cmtReplyText') : null;
     if (curReplyTa && state.cmtActiveNum) state.cmtReplyDrafts.set(state.cmtActiveNum, curReplyTa.value);
-    const savedInlineAuthor = opts.preserveInput
-      ? (document.getElementById('cmtAuthorInline')?.value ?? document.getElementById('cmtReplyAuthorInline')?.value ?? '')
-      : '';
-
     const cfg = getGhCfg();
+    const login = activeAuthLogin();
     const refreshSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
     const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
     const backSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
@@ -3789,7 +4386,6 @@
     if (state.cmtView === 'compose' && state.cmtDraft) {
       const d = state.cmtDraft;
       const loc = [d.file !== 'plan.md' ? d.file : '', d.sectionTitle || d.section || 'General'].filter(Boolean).join(' · ');
-      const needName = !(cfg.author || '').trim();
       drawer.innerHTML = `
         <div class="cmt-d-head">
           <div class="cmt-d-title">
@@ -3806,12 +4402,7 @@
             <span class="cmt-tag is-wrap">${escapeHtml(loc)}</span>
           </div>
           ${d.quote ? `<div class="cmt-quote-box">${escapeHtml(d.quote)}</div>` : ''}
-          ${needName ? `
-            <div style="margin-bottom:8px">
-              <label class="field-label" for="cmtAuthorInline">Your name (saved for future comments)</label>
-              <input id="cmtAuthorInline" class="field" placeholder="e.g. Alex" autocomplete="name" value="${escapeHtml(cfg.author || '')}">
-            </div>
-          ` : `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Posting as <strong>${escapeHtml(cfg.author)}</strong></div>`}
+          ${login ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Posting as <strong>@${escapeHtml(login)}</strong></div>` : ''}
           <textarea id="cmtComposeText" class="cmt-ta" style="min-height:110px" placeholder="Ask a question or request a change… (Markdown supported)">${escapeHtml(d.body)}</textarea>
           ${d.error ? `<div class="cmt-err">${escapeHtml(d.error)}</div>` : ''}
           <div class="btn-group" style="justify-content:flex-end">
@@ -3837,7 +4428,6 @@
       const outdated = isThreadOutdated(th);
       const loc = [th.file !== 'plan.md' ? th.file : '', th.sectionTitle || th.section || 'General'].filter(Boolean).join(' · ');
       const replyDraft = state.cmtReplyDrafts.get(th.number) || '';
-      const needName = !(cfg.author || '').trim();
       const canJump = !!(th.section || th.file !== 'plan.md');
       drawer.innerHTML = `
         <div class="cmt-d-head">
@@ -3880,8 +4470,7 @@
           `).join('') : (th.replyCount > 0 ? '<div class="cmt-empty" style="padding:14px">Loading replies…</div>' : '')}
         </div>
         <div class="cmt-d-foot">
-          ${needName ? `<input id="cmtReplyAuthorInline" class="field" style="margin-bottom:6px" placeholder="Your name (e.g. Alex)" autocomplete="name">` : ''}
-          <textarea id="cmtReplyText" class="cmt-ta" style="min-height:62px" placeholder="Reply… (⌘/Ctrl+Enter to send)">${escapeHtml(replyDraft)}</textarea>
+          <textarea id="cmtReplyText" class="cmt-ta" style="min-height:62px" placeholder="${login ? `Reply as @${escapeHtml(login)}… (⌘/Ctrl+Enter)` : 'Reply… (⌘/Ctrl+Enter to send)'}">${escapeHtml(replyDraft)}</textarea>
           ${state.cmtReplyError ? `<div class="cmt-err">${escapeHtml(state.cmtReplyError)}</div>` : ''}
           <div class="btn-group" style="justify-content:space-between;align-items:center">
             <button type="button" class="btn sm" id="cmtResolveBtn">${th.state === 'closed' ? 'Reopen' : 'Resolve'}</button>
@@ -3992,10 +4581,6 @@
       });
     }
 
-    if (savedInlineAuthor) {
-      const ai = document.getElementById('cmtAuthorInline') || document.getElementById('cmtReplyAuthorInline');
-      if (ai && !ai.value) ai.value = savedInlineAuthor;
-    }
     if (activeId) {
       const el = document.getElementById(activeId);
       if (el) {
@@ -4054,22 +4639,179 @@
     btn.style.top = `${Math.round(top)}px`;
   }
 
+  function renderAvatarHtml(user) {
+    const login = user?.login || '?';
+    const initial = (user?.name || login).trim().charAt(0).toUpperCase() || '?';
+    const avatar = sanitizeHttpsUrl(user?.avatar_url);
+    return `<span class="auth-avatar" aria-hidden="true"><span>${escapeHtml(initial)}</span>${avatar ? `<img src="${escapeHtml(avatar)}" alt="" referrerpolicy="no-referrer">` : ''}</span>`;
+  }
+
+  function mountAuthCard(mount) {
+    const banners = [];
+    if (authState.error) {
+      banners.push(`<div class="auth-banner" role="alert">${escapeHtml(authState.error)}</div>`);
+    }
+    if (legacyPatRemovedFlag && !isSignedIn()) {
+      banners.push(`<div class="auth-banner">Personal access tokens have been deprecated and your saved token was cleared from this browser. Sign in with GitHub to keep syncing — your cached offline trip data is untouched.</div>`);
+    }
+    if (authState.status === 'signed_out' && authState.expired && !authState.error) {
+      const who = authState.lastUser?.login ? ` for <strong>@${escapeHtml(authState.lastUser.login)}</strong>` : '';
+      banners.push(`<div class="auth-banner">Session expired${who}. Sign in with GitHub to keep syncing — cached offline data is still readable.</div>`);
+    }
+
+    let body = '';
+    if (authState.status === 'unknown') {
+      body = `<div class="auth-msg">Checking GitHub session…</div>`;
+    } else if (authState.status === 'signed_in') {
+      const u = authState.user || authState.lastUser || { login: 'github' };
+      const primary = u.name ? escapeHtml(u.name) : `@${escapeHtml(u.login)}`;
+      const sub = u.name ? `@${escapeHtml(u.login)} · Signed in` : 'Signed in with GitHub';
+      body = `
+        <div class="auth-user">
+          <div class="auth-user-id">
+            ${renderAvatarHtml(u)}
+            <div class="auth-user-meta">
+              <div class="auth-user-name">${primary}</div>
+              <div class="auth-user-sub">${sub}</div>
+            </div>
+          </div>
+          <div class="auth-actions">
+            ${authState.installUrl ? `<a class="btn sm" id="ghManageReposBtn" href="${escapeHtml(authState.installUrl)}" target="_blank" rel="noopener">Manage repos ↗</a>` : ''}
+            <button type="button" class="btn sm" id="ghSignOutBtn"${authState.signingOut ? ' disabled' : ''}>Sign out</button>
+          </div>
+        </div>
+        ${authState.confirmSignOut ? `
+          <div class="auth-confirm" id="ghSignOutConfirm">
+            <div>Sign out of <strong>@${escapeHtml(u.login)}</strong> on this device? Other devices stay signed in.</div>
+            <div class="btn-group">
+              <button type="button" class="btn sm danger" id="ghSignOutWipeBtn"${authState.signingOut ? ' disabled' : ''}>${authState.signingOut ? 'Signing out…' : 'Sign out &amp; clear offline data'}</button>
+              <button type="button" class="btn sm" id="ghSignOutKeepBtn"${authState.signingOut ? ' disabled' : ''}>Sign out, keep cache</button>
+              <button type="button" class="btn sm" id="ghSignOutCancelBtn"${authState.signingOut ? ' disabled' : ''}>Cancel</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    } else if (authState.status === 'offline') {
+      if (authState.lastUser?.login) {
+        const u = authState.lastUser;
+        body = `
+          <div class="auth-user">
+            <div class="auth-user-id">
+              ${renderAvatarHtml(u)}
+              <div class="auth-user-meta">
+                <div class="auth-user-name">@${escapeHtml(u.login)}</div>
+                <div class="auth-user-sub">Offline · cached trip data kept</div>
+              </div>
+            </div>
+            <div class="auth-actions">
+              <button type="button" class="btn sm" id="ghAuthRetryBtn">Retry</button>
+            </div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="auth-cta-row">
+            <div class="auth-msg">Cannot reach the sign-in server right now. Cached and local files still work.</div>
+            <button type="button" class="btn sm" id="ghAuthRetryBtn">Retry</button>
+          </div>
+        `;
+      }
+    } else if (authState.status === 'misconfigured') {
+      body = `<div class="auth-msg">GitHub sign-in is not configured on this deployment yet (add the GitHub App and session secrets to the Worker). Public repos, local <code>.md</code> files, and offline exports still work.</div>`;
+    } else if (authState.status === 'unavailable') {
+      const msg = canUseAuthBackend()
+        ? 'GitHub sign-in is unavailable on this static-only host. Public repos, local <code>.md</code> files, and offline exports still work.'
+        : 'Standalone offline file — GitHub sign-in is disabled. Your bundled itinerary, docs, and PDFs work offline.';
+      body = `<div class="auth-msg">${msg}</div>`;
+    } else {
+      body = `
+        <div class="auth-cta-row">
+          <a class="btn solid btn-gh" id="ghSignInBtn" href="/auth/login">${GH_MARK_SVG}<span>Sign in with GitHub</span></a>
+          <span class="auth-msg">Access private trip repos and post inline comments.</span>
+        </div>
+        <p class="auth-privacy">Your session stays in an encrypted HttpOnly cookie; trip files and PDFs go straight from GitHub to this browser.</p>
+      `;
+    }
+
+    mount.innerHTML = `${banners.join('')}<div class="auth-box">${body}</div>`;
+    mount.querySelectorAll('.auth-avatar img').forEach((img) => {
+      img.addEventListener('error', () => { img.style.display = 'none'; });
+    });
+    const signOutBtn = mount.querySelector('#ghSignOutBtn');
+    if (signOutBtn) {
+      signOutBtn.onclick = () => {
+        authState.confirmSignOut = !authState.confirmSignOut;
+        mountAuthCard(mount);
+      };
+    }
+    const cancelBtn = mount.querySelector('#ghSignOutCancelBtn');
+    if (cancelBtn) {
+      cancelBtn.onclick = () => {
+        authState.confirmSignOut = false;
+        mountAuthCard(mount);
+      };
+    }
+    const wipeBtn = mount.querySelector('#ghSignOutWipeBtn');
+    if (wipeBtn) wipeBtn.onclick = () => signOut({ wipeData: true });
+    const keepBtn = mount.querySelector('#ghSignOutKeepBtn');
+    if (keepBtn) keepBtn.onclick = () => signOut({ wipeData: false });
+    const retryBtn = mount.querySelector('#ghAuthRetryBtn');
+    if (retryBtn) {
+      retryBtn.onclick = async () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Checking…';
+        await initAuth({ silentUi: true });
+        if (isSignedIn() && !authState.reposLoaded) {
+          await discoverInstalledRepos({ autoSelect: true });
+        }
+        render();
+        if (isSignedIn() && getGhCfg().repo) pullFromGitHub(true);
+      };
+    }
+  }
+
   function renderSyncTab(main) {
     const cfg = getGhCfg();
-
-    const syncPanel = document.createElement('div');
-    syncPanel.className = 'panel';
+    const signedIn = isSignedIn();
+    const knownRepos = Array.isArray(cfg.knownRepos) ? cfg.knownRepos : [];
+    const activeRepo = (cfg.repo || '').trim();
+    const repos = Array.from(new Set([...knownRepos, ...(activeRepo ? [activeRepo] : [])]));
+    const useRepoSelect = knownRepos.length > 0;
     const knownTrips = cfg.knownTrips || [];
     const activeTrip = (cfg.trip || '').trim();
     const trips = Array.from(new Set([...knownTrips, ...(activeTrip ? [activeTrip] : [])]));
     const activeBranch = (cfg.branch || 'main').trim() || 'main';
+    const showNoReposCta = signedIn && authState.reposLoaded && !knownRepos.length && !activeRepo && !authState.reposError;
+
+    const syncPanel = document.createElement('div');
+    syncPanel.className = 'panel';
     syncPanel.innerHTML = `
       <h3>Trips &amp; GitHub Sync</h3>
       <p class="sync-note">Trip files are read-only here; edits happen in Git. Optional inline comments sync via GitHub Issues.</p>
+      <div id="authCardMount"></div>
+      ${showNoReposCta ? `
+        <div class="auth-empty" id="ghNoReposCta">
+          <span>No repositories connected yet. Install the GitHub App on your trip repository to sync it here.</span>
+          <div class="auth-actions">
+            ${authState.installUrl ? `<a class="btn solid sm" id="ghInstallAppBtn" href="${escapeHtml(authState.installUrl)}">Install GitHub App</a>` : ''}
+            <button type="button" class="btn sm" id="ghRefreshReposBtn">Refresh</button>
+          </div>
+        </div>
+      ` : ''}
       <div class="grid-2">
         <div>
-          <label class="field-label" for="ghRepoInput">Repository</label>
-          <input id="ghRepoInput" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner/trips (private repo)" value="${escapeHtml(cfg.repo || '')}">
+          <label class="field-label" for="${useRepoSelect ? 'ghRepoSelect' : 'ghRepoInput'}">Repository</label>
+          ${useRepoSelect ? `
+            <select id="ghRepoSelect" class="field">
+              ${!activeRepo ? '<option value="" selected disabled>Select a repository…</option>' : ''}
+              ${repos.map((r) => {
+                const lbl = (signedIn && !knownRepos.includes(r)) ? `${r} (other)` : r;
+                return `<option value="${escapeHtml(r)}"${activeRepo === r ? ' selected' : ''}>${escapeHtml(lbl)}</option>`;
+              }).join('')}
+              <option value="__custom__">Other repo…</option>
+            </select>
+          ` : ''}
+          <input id="ghRepoInput" class="field"${useRepoSelect ? ' style="display:none;margin-top:6px"' : ''} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${signedIn ? 'owner/repo' : 'owner/repo (public repo)'}" value="${escapeHtml(activeRepo)}">
         </div>
         <div>
           <label class="field-label" for="${trips.length ? 'ghTripSelect' : 'ghTripInput'}">Trip folder</label>
@@ -4088,19 +4830,9 @@
       </div>
       <div class="grid-2">
         <div>
-          <label class="field-label" for="ghTokenInput">Token (PAT)</label>
-          <input id="ghTokenInput" class="field" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contents: Read-only (+ Issues: R/W for comments)" value="${escapeHtml(cfg.token || '')}">
-        </div>
-        <div>
           <label class="field-label" for="ghBranchSelect">Branch</label>
           <select id="ghBranchSelect" class="field"></select>
           <input id="ghBranchInput" class="field" style="display:none;margin-top:6px" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Branch, tag, or commit SHA" value="${escapeHtml(activeBranch)}">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label class="field-label" for="ghAuthorInput">Your name (for comments)</label>
-          <input id="ghAuthorInput" class="field" autocomplete="name" placeholder="Optional, e.g. Alex" value="${escapeHtml(cfg.author || '')}">
         </div>
         <div>
           <span class="field-label">Comments (GitHub Issues)</span>
@@ -4119,34 +4851,38 @@
       </div>
     `;
     main.appendChild(syncPanel);
+    mountAuthCard(syncPanel.querySelector('#authCardMount'));
 
+    const repoSel = syncPanel.querySelector('#ghRepoSelect');
+    const repoInp = syncPanel.querySelector('#ghRepoInput');
     const tripSel = syncPanel.querySelector('#ghTripSelect');
     const tripInp = syncPanel.querySelector('#ghTripInput');
     const branchSel = syncPanel.querySelector('#ghBranchSelect');
     const branchInp = syncPanel.querySelector('#ghBranchInput');
     populateBranchSelect(branchSel, cfg.knownBranches, activeBranch);
 
-    const persistSyncForm = () => {
+    const persistSyncForm = (opts = {}) => {
       const prevCfg = getGhCfg();
-      const nextRepo = document.getElementById('ghRepoInput').value.trim();
-      const chosenTrip = tripSel
-        ? (tripSel.value === '__custom__' ? (tripInp.value.trim() || prevCfg.trip || '') : tripSel.value)
-        : tripInp.value.trim();
-      const chosenBranch = branchSel.value === '__custom__'
-        ? (branchInp.value.trim() || prevCfg.branch || 'main')
-        : (branchSel.value || 'main');
-      const nextToken = document.getElementById('ghTokenInput').value.trim();
-      const nextAuthor = document.getElementById('ghAuthorInput').value.trim();
+      const nextRepo = repoSel
+        ? (repoSel.value === '__custom__' ? (repoInp.value.trim() || prevCfg.repo || '') : (repoSel.value || ''))
+        : repoInp.value.trim();
       const repoChanged = nextRepo !== (prevCfg.repo || '');
-      const tokenChanged = nextToken !== (prevCfg.token || '');
+      const chosenTrip = (repoChanged && opts.resetOnRepoChange)
+        ? ''
+        : (tripSel
+          ? (tripSel.value === '__custom__' ? (tripInp.value.trim() || prevCfg.trip || '') : tripSel.value)
+          : tripInp.value.trim());
+      const chosenBranch = (repoChanged && opts.resetOnRepoChange)
+        ? 'main'
+        : (branchSel.value === '__custom__'
+          ? (branchInp.value.trim() || prevCfg.branch || 'main')
+          : (branchSel.value || 'main'));
       const nextCfg = {
         ...prevCfg,
         ...(repoChanged ? { knownTrips: [], knownBranches: [] } : {}),
         repo: nextRepo,
         trip: chosenTrip,
-        branch: chosenBranch,
-        token: nextToken,
-        author: nextAuthor
+        branch: chosenBranch
       };
       if (repoChanged) {
         lastBranchesFetchAt = 0;
@@ -4158,9 +4894,6 @@
         state.docs = [];
         state.docsError = '';
         state.activeDoc = '';
-      } else if (tokenChanged) {
-        state.commentsAccess = 'unknown';
-        lastCommentsFetchAt = 0;
       }
       saveGhCfg(nextCfg);
       refreshSyncStatusLine();
@@ -4168,6 +4901,36 @@
       updateCommentsTopBtn();
       return nextCfg;
     };
+
+    const handleRepoSwitch = async () => {
+      const nextCfg = persistSyncForm({ resetOnRepoChange: true });
+      if (!nextCfg.repo) return;
+      await loadCachedComments(nextCfg.repo);
+      if (navigator.onLine !== false) {
+        await Promise.all([discoverRepoTrips(nextCfg), discoverRepoBranches(nextCfg)]);
+      }
+      await switchActiveTrip(getGhCfg().trip || '', false);
+    };
+
+    if (repoSel) {
+      repoSel.onchange = async () => {
+        if (repoSel.value === '__custom__') {
+          repoInp.style.display = '';
+          repoInp.value = '';
+          repoInp.focus();
+          return;
+        }
+        repoInp.style.display = 'none';
+        repoInp.value = repoSel.value;
+        await handleRepoSwitch();
+      };
+    }
+    repoInp.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (repoInp.value.trim()) await handleRepoSwitch();
+      }
+    });
     if (tripSel) {
       tripSel.onchange = async () => {
         if (tripSel.value === '__custom__') {
@@ -4208,38 +4971,66 @@
         if (nextCfg.repo) pullFromGitHub(false, { forcePdfs: false });
       }
     });
-    ['#ghRepoInput', '#ghTripInput', '#ghBranchInput', '#ghTokenInput', '#ghAuthorInput'].forEach((sel) => {
+    ['#ghRepoInput', '#ghTripInput', '#ghBranchInput'].forEach((sel) => {
       const el = syncPanel.querySelector(sel);
-      if (el) el.addEventListener('change', persistSyncForm);
+      if (el) el.addEventListener('change', () => persistSyncForm());
     });
-    syncPanel.querySelector('#saveCfgBtn').onclick = async () => {
-      const prevTrip = getGhCfg().trip || '';
-      const nextCfg = persistSyncForm();
-      const nextTrip = nextCfg.trip;
-      const [foundTrips, foundBranches] = await Promise.all([
-        discoverRepoTrips(nextCfg),
-        discoverRepoBranches(nextCfg),
-        fetchComments({ silent: true })
-      ]);
-      if (nextTrip !== prevTrip || (!nextTrip && getGhCfg().trip)) {
-        await switchActiveTrip(getGhCfg().trip || '');
+
+    const refreshAllLists = async () => {
+      const prevCfg = getGhCfg();
+      const prevTrip = prevCfg.trip || '';
+      const prevRepo = prevCfg.repo || '';
+      const savedCfg = persistSyncForm();
+      let foundRepos = [];
+      if (isSignedIn()) {
+        foundRepos = await discoverInstalledRepos({ autoSelect: !savedCfg.repo });
+      }
+      const curCfg = getGhCfg();
+      const [foundTrips, foundBranches] = curCfg.repo
+        ? await Promise.all([
+            discoverRepoTrips(curCfg),
+            discoverRepoBranches(curCfg),
+            fetchComments({ silent: true })
+          ])
+        : [[], []];
+      const afterCfg = getGhCfg();
+      if (afterCfg.repo && (afterCfg.repo !== prevRepo || (afterCfg.trip || '') !== prevTrip)) {
+        await switchActiveTrip(afterCfg.trip || '', false);
       } else {
         render();
       }
       const bits = [];
+      if (isSignedIn() && foundRepos.length) bits.push(`${foundRepos.length} repo${foundRepos.length > 1 ? 's' : ''}`);
       if (foundTrips.length) bits.push(`${foundTrips.length} trip${foundTrips.length > 1 ? 's' : ''}`);
       if (foundBranches.length) bits.push(`${foundBranches.length} branch${foundBranches.length > 1 ? 'es' : ''}`);
-      showToast(bits.length ? `Saved (${bits.join(', ')})` : 'Saved');
+      showToast(bits.length ? `Refreshed (${bits.join(', ')})` : 'Saved');
     };
+
+    const refreshReposBtn = syncPanel.querySelector('#ghRefreshReposBtn');
+    if (refreshReposBtn) refreshReposBtn.onclick = refreshAllLists;
+    syncPanel.querySelector('#saveCfgBtn').onclick = refreshAllLists;
     syncPanel.querySelector('#pullGhBtn').onclick = () => { persistSyncForm(); pullFromGitHub(false, { forcePdfs: true }); };
 
-    if (cfg.repo && cfg.token && navigator.onLine !== false && Date.now() - lastBranchesFetchAt > 15000) {
+    if (signedIn && !authState.reposLoaded && !authState.reposLoading && !authState.reposError && navigator.onLine !== false) {
+      const hadRepo = !!activeRepo;
+      discoverInstalledRepos({ autoSelect: true }).then(async () => {
+        const after = getGhCfg();
+        if (!hadRepo && after.repo) {
+          await Promise.all([discoverRepoTrips(after), discoverRepoBranches(after)]);
+          if (state.tab === 'sync') render();
+          await pullFromGitHub(true, { forcePdfs: false });
+        } else if (state.tab === 'sync') {
+          maybeRefreshSyncUi();
+        }
+      });
+    }
+    if (cfg.repo && signedIn && navigator.onLine !== false && Date.now() - lastBranchesFetchAt > 15000) {
       discoverRepoBranches(cfg).then((names) => {
         const s = document.getElementById('ghBranchSelect');
         if (s && getGhCfg().repo === cfg.repo) populateBranchSelect(s, names, getGhCfg().branch || 'main');
       });
     }
-    if (cfg.repo && cfg.token && state.commentsAccess === 'unknown' && navigator.onLine !== false) {
+    if (cfg.repo && signedIn && state.commentsAccess === 'unknown' && navigator.onLine !== false) {
       fetchComments({ silent: true });
     }
     syncPanel.querySelector('#exportBundleBtn').onclick = exportStandaloneOfflineHtml;
@@ -4312,6 +5103,10 @@
       return;
     }
 
+    if (state.tab !== 'sync' && !state.md) {
+      renderEmptyTripPrompt(main);
+      return;
+    }
     if (state.tab === 'itinerary') renderItineraryTab(main, state.parsed);
     else if (state.tab === 'tasks') renderTasksTab(main, state.parsed);
     else if (state.tab === 'notes') renderNotesTab(main, state.parsed);
@@ -4510,7 +5305,13 @@
     showToast(`Opened ${file.name} (local preview)`);
   };
 
-  async function restoreCachedMdAndAutoPull() {
+  function renderEmptyTripPrompt(container) {
+    container.innerHTML = `<div class="panel"><p style="margin:0 0 10px;font-size:13px;color:var(--text-secondary)">No trip loaded yet. Open <strong>Sync</strong> to sign in with GitHub and pull <code>plan.md</code>, or open a local file.</p><button type="button" class="btn solid sm" id="emptyOpenSyncBtn">Open Sync</button></div>`;
+    const b = container.querySelector('#emptyOpenSyncBtn');
+    if (b) b.onclick = () => switchTab('sync');
+  }
+
+  async function restoreCachedMdOnly() {
     let needRender = false;
     if (!state.md) {
       const cachedMd = await idbGet(idbMdKey());
@@ -4526,13 +5327,17 @@
     if (state.docs.length !== prevDocs || state.comments.length !== prevCmts) needRender = true;
     if (needRender && state.md && state.tab !== 'sync') render();
     else updateCommentsTopBtn();
+  }
+
+  async function restoreCachedMdAndAutoPull() {
+    await restoreCachedMdOnly();
     const cfg = getGhCfg();
-    if (cfg.repo && cfg.token && navigator.onLine !== false) {
+    if (cfg.repo && isSignedIn() && navigator.onLine !== false) {
       await pullFromGitHub(true);
       if (state.md) return;
     }
     if (!state.md && state.tab !== 'sync') {
-      document.getElementById('appMain').innerHTML = `<div class="panel">Open <strong>Sync</strong> to pull <code>plan.md</code> from GitHub or open a local file.</div>`;
+      renderEmptyTripPrompt(document.getElementById('appMain'));
     }
   }
 
@@ -4540,14 +5345,17 @@
     if (!location.protocol.startsWith('http')) return;
     const cfg = getGhCfg();
     const isLocalhost = ['127.0.0.1', 'localhost'].includes(location.hostname);
-    if (cfg.repo && cfg.token && !isLocalhost) {
+    if (cfg.repo && !isLocalhost) {
       await restoreCachedMdAndAutoPull();
       return;
     }
     try {
       const res = await fetch('./plan.md', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const ct = (res.headers.get('Content-Type') || '').toLowerCase();
+      if (ct.includes('text/html')) throw new Error('HTML fallback');
       const md = await res.text();
+      if (/^\s*<!doctype\s+html/i.test(md)) throw new Error('HTML fallback');
       state.md = md;
       lsSet(keyMd(), md);
       await idbPut(idbMdKey(), md);
@@ -4572,14 +5380,21 @@
     }
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
+  async function handleResumeOnline() {
     if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
+    if (authState.status === 'offline') {
+      await initAuth();
+    }
     const cfg = getGhCfg();
-    if (!cfg.repo || !cfg.token) return;
+    if (!cfg.repo || !isSignedIn()) return;
     if (Date.now() - lastPullAt >= 60000) pullFromGitHub(true);
     else if (Date.now() - lastCommentsFetchAt >= 15000) fetchComments({ silent: true });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') handleResumeOnline();
   });
+  window.addEventListener('online', handleResumeOnline);
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
@@ -4623,25 +5438,62 @@
       .map((d) => parseSiblingDoc(d.name, d.md, ''))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
+  const bootAuth = consumeAuthQueryParams();
+  if (bootAuth.authError) {
+    authState.error = AUTH_ERROR_MESSAGES[bootAuth.authError] || 'GitHub sign-in failed. Please try again.';
+  }
+  if (!canUseAuthBackend()) authState.status = 'unavailable';
+
   setExpandBtnUi();
-  if (state.md) {
+  if (bootAuth.auth || bootAuth.authError) {
+    if (state.md) state.parsed = parsePlan(state.md);
+    switchTab('sync');
+    if (bootAuth.authError) showToast(authState.error);
+  } else if (state.md) {
     state.parsed = parsePlan(state.md);
     render();
   } else {
     updateCommentsTopBtn();
   }
+
   restoreVaultConfigIfMissing().then(async () => {
-    if (!location.protocol.startsWith('http')) {
-      const prevDocs = state.docs.length;
-      const prevCmts = state.comments.length;
-      await Promise.all([loadCachedDocs(), loadCachedComments()]);
-      if ((state.docs.length !== prevDocs || state.comments.length !== prevCmts) && state.md && state.tab !== 'sync') {
-        render();
-      } else {
-        updateCommentsTopBtn();
-      }
+    if (!canUseAuthBackend()) {
+      await restoreCachedMdOnly();
       return;
     }
+    // Load cached offline data immediately while checking the auth session in parallel.
+    await Promise.all([restoreCachedMdOnly(), initAuth({ silentUi: true })]);
+
+    if (bootAuth.auth === 'ok' || bootAuth.auth === 'installed') {
+      if (isSignedIn()) {
+        showToast(bootAuth.auth === 'installed'
+          ? 'GitHub App updated'
+          : `Signed in as @${authState.user.login}`);
+        await discoverInstalledRepos({ autoSelect: true });
+        const cur = getGhCfg();
+        if (cur.repo) {
+          await Promise.all([discoverRepoTrips(cur), discoverRepoBranches(cur)]);
+          if (state.tab === 'sync') render();
+          await pullFromGitHub(false, { forcePdfs: false });
+        }
+        if (state.tab === 'sync') render();
+        return;
+      }
+      if (bootAuth.auth === 'installed') {
+        showToast('GitHub App updated — sign in to sync');
+      }
+      if (state.tab === 'sync') render();
+      return;
+    }
+
+    if (isSignedIn() && !getGhCfg().repo) {
+      await discoverInstalledRepos({ autoSelect: true });
+      const cur = getGhCfg();
+      if (cur.repo) {
+        await Promise.all([discoverRepoTrips(cur), discoverRepoBranches(cur)]);
+      }
+    }
+    if (state.tab === 'sync') maybeRefreshSyncUi();
     await loadInitialPlan();
   });
 })();

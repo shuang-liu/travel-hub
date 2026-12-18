@@ -2,7 +2,7 @@
   "name": "Travel Hub",
   "short_name": "Travel Hub",
   "description": "Offline-first Markdown Travel Hub for Pixel & iPhone",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0e14",

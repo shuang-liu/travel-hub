@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local `wrangler dev` (never commit .dev.vars).
+# In production, set these as Secrets in Cloudflare Workers (Settings > Runtime variables and secrets)
+# or via `npx wrangler secret put <NAME>`.
+
+GITHUB_CLIENT_ID=Iv23liExampleClientId
+GITHUB_CLIENT_SECRET=replace-with-github-app-client-secret
+# Optional: URL slug from https://github.com/settings/apps/<slug> (enables Install / Manage repos links)
+GITHUB_APP_SLUG=your-github-app-slug
+# At least 32 bytes of random entropy, e.g. `openssl rand -base64 32`
+SESSION_SECRET=replace-with-output-of-openssl-rand-base64-32
