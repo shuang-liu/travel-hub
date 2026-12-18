@@ -6,7 +6,7 @@ This repository holds only the **public UI shell** (`public/`) and a tiny, state
 
 ## Features
 
-- **Itinerary:** collapsible day cards (collapsed by default, with **Expand all** / **Collapse all**), optional multi-leg filter pills and dividers, structured pass rows, `🧺 Laundry` / `🧺 Tight` header badges, and a timeline with `★` priority highlights.
+- **Itinerary:** collapsible day cards (collapsed by default, with **Expand all** / **Collapse all**), optional multi-leg filter pills and dividers, structured pass rows, `🧺 Laundry` / `🧺 Tight` header badges, indented sub-bullets, inline pipe tables, and a timeline with full time ranges and `★` priority highlights.
 - **Checklist:** grouped `- [ ]` / `- [x]` items rendered as display-only status marks (read-only).
 - **Notes & sibling docs:** an overview card from leading `>` blockquotes, all remaining `##` sections of `plan.md`, plus automatic in-app pill tabs for sibling `*.md` reference files in the trip folder (with pipe tables, subheadings, nested lists, blockquotes, horizontal rules, and fenced code blocks).
 - **Optional line-level comments (GitHub Issues):** select any text (or hover a line on desktop) to quote and anchor a comment thread to an exact `(commit SHA, file, line)` GitHub permalink on Itinerary, Checklist, Notes, or sibling docs (including table rows). Threads are stored as plain `trip:<trip-id>` issues (no custom comment label or hidden HTML metadata) and forward-mapped onto the active commit via Git diffs — untouched lines shift automatically, edited/deleted lines are marked **Outdated**, and freeform issues without a permalink appear under **General**. Includes reply counts, unread dots, a side-by-side drawer on wide screens (`≥1180 px`) or bottom sheet on mobile (`<760 px`), **Resolve** / **Reopen**, and **Copy** / **Copy open** Markdown export. Trip files stay untouched (`Contents: Read-only`).
@@ -63,7 +63,7 @@ Travel Hub supports three ways to load trip files (repository contents are alway
 1. **GitHub repository (remote sync):** a public or private repository on `github.com`, identified as `owner/repo` (only `https://api.github.com` is supported; other Git hosts are not queried). When signed in via the GitHub App, the browser attaches the short-lived user access token (`ghu_`, held in memory only) as `Authorization: Bearer <token>` and refreshes/retries once on HTTP `401`. For repo discovery and contents, only these `GET` endpoints are called:
    - `GET /user/installations?per_page=100&page={n}` and `GET /user/installations/{installation_id}/repositories?per_page=100&page={n}` (signed in only, paginated up to 10 pages via `Link: rel="next"`) — repository picker discovery.
    - `GET /repos/{owner}/{repo}/commits/{ref}` (`Accept: application/vnd.github.sha`, `{ref}` passed through `encodeURIComponent`) — resolves the active branch, tag, or SHA to an exact 40-character `{commit_sha}` at the start of every pull so `plan.md`, sibling docs, and PDFs are fetched atomically at one snapshot (and silent auto-pulls skip re-fetching `plan.md` and sibling docs when `{commit_sha}` is unchanged).
-   - `GET /repos/{owner}/{repo}/contents?ref={ref}` (no trailing slash; `Accept: application/vnd.github+json`) — trip discovery.
+   - `GET /repos/{owner}/{repo}/git/trees/{ref}?recursive=1` (`Accept: application/vnd.github+json`, `{ref}` passed through `encodeURIComponent`) — trip discovery by presence of `<trip-id>/plan.md` (if `truncated` is `true`, falls back to a non-recursive root tree fetch plus per-directory `GET /git/trees/{tree_sha}` checks for up to 50 top-level folders, 4 concurrent).
    - `GET /repos/{owner}/{repo}/branches?per_page=100` (`Accept: application/vnd.github+json`) — branch list (first 100 branches, unpaginated).
    - `GET /repos/{owner}/{repo}/contents/{prefix}plan.md?ref={commit_sha}` (`Accept: application/vnd.github+json`) — reads blob `sha` and inline base64 `content` (so `plan.md` must be small enough for the Contents API to return `content` inline).
    - `GET /repos/{owner}/{repo}/contents/{trip-id}?ref={commit_sha}` (or `/contents?ref={commit_sha}` for repo-root layout; no trailing slash, avoiding GitHub's `302` redirect that drops `ref`; `Accept: application/vnd.github+json`) — lists sibling `*.md` files directly inside `{prefix}` and their blob `sha`s.
@@ -94,10 +94,9 @@ owner/trips/                                  owner/my-trip/
 ```
 
 - **Prefix & naming:** for multi-trip repos, `{prefix}` is `<trip-id>/` (leading/trailing `/` stripped). Because `<trip-id>` is inserted directly into the URL path without encoding, use URL-safe names (e.g. `lowercase-with-hyphens`). For single-trip repos, leave **Trip folder** blank (`{prefix}` is empty).
-- **Discovery rule:** every root entry with `type === "dir"`, `!name.startsWith(".")`, and `name !== "attachments"` is treated as a trip (sorted lexicographically).
-  - In a **multi-trip** repo, **every** non-dot top-level directory (except `attachments`) **must** contain a `plan.md`. Put shared non-trip files at the repo root or in dot-directories (e.g. `.github/`), not in folders like `docs/` or `scripts/`.
-  - In a **single-trip** repo, do not create non-dot top-level directories other than `attachments/`.
-- **Single-trip auto-select & rename recovery:** if **Trip folder** is blank and discovery returns exactly one directory, it is selected automatically. If `{prefix}plan.md` returns HTTP `404` and discovery returns exactly one directory (different from the configured one), Travel Hub switches to it and retries once.
+- **Discovery rule:** Travel Hub reads the repo's Git tree and treats every non-dot top-level directory (other than `attachments`) containing a `plan.md` blob directly inside it (`<trip-id>/plan.md`) as a trip, sorted lexicographically.
+  - Non-trip top-level directories without a `plan.md` (such as `docs/`, `schemas/`, `scripts/`, or `tools/`) are ignored automatically, in both multi-trip and single-trip repos. Nested `plan.md` files deeper than one level (e.g. `<trip-id>/research/plan.md`) are also ignored.
+- **Single-trip auto-select & rename recovery:** if **Trip folder** is blank, there is no root `plan.md`, and discovery returns exactly one trip directory, it is selected automatically. If `{prefix}plan.md` returns HTTP `404` and discovery returns exactly one trip directory (different from the configured one), Travel Hub switches to it and retries once.
 - **Sibling `*.md` reference docs:** every entry directly inside `{prefix}` with `type === "file"`, `!name.startsWith(".")`, and a `.md` extension (case-insensitive) is synced and rendered as a pill tab inside **Notes** (sorted by filename via `localeCompare`), **except** `plan.md`, `AGENTS.md`, `README.md`, `LICENSE.md`, and `CONTRIBUTING.md` (matched case-insensitively). The first `# ` line (before the first `## `) sets the doc title (falling back to a prettified filename); the pill label takes the text before the first `（`, `(`, `|`, `｜`, `—`, or `–`, capped at 26 characters.
 - **Ignored files & subdirectories:** dotfiles, non-`.md` files, the five reserved filenames above, and all subdirectories inside `<trip-id>/` other than `attachments/` (for example `research/` for scratch notes or drafts) are ignored by the viewer.
 
@@ -114,8 +113,11 @@ owner/trips/                                  owner/my-trip/
 
 ### 4. Itinerary section grammar
 
-- **Leg groups (`#### `):** optional `#### <Title>` lines group the `### ` day cards that follow them (used *above* `### ` as phase dividers; resets the active day card). The filter-pill label is the text before the first `(` or `（`. Dividers and filter pills appear only when **2 or more** `#### ` lines exist in the Itinerary section; empty groups get no pill.
-- **Day cards (`### `):** each `### <DatePart> · <Headline>` (split on `·` or `|`; segments after the first are rejoined with ` · `, or the full heading is used if there is no delimiter) creates one collapsible day card.
+- **Heading hierarchy (standard Markdown):**
+  - **Without legs:** use `### <DatePart> · <Headline>` for each day card.
+  - **With legs:** use `### <Leg Title>` for each leg group and `#### <DatePart> · <Headline>` for the day cards under it. The filter-pill label is the text before the first `(` or `（`. Dividers and filter pills appear only when **2 or more** leg groups exist; empty groups get no pill. (A standalone `### ` with body lines and no `#### ` children renders as an ungrouped day card.)
+  - *Legacy compatibility:* if an Itinerary section contains both `### ` and `#### ` and no `#### ` has body lines (while `### ` does, or `#### ` appears first), Travel Hub still reads the older inverted `#### Leg → ### Day` order so older repos and historical commits continue to render.
+- **Day cards:** each `<DatePart> · <Headline>` heading (split on `·` or `|`; segments after the first are rejoined with ` · `, or the full heading is used if there is no delimiter) creates one collapsible day card.
   - Recognized leading dates in `<DatePart>` (checked in order):
     1. `YYYY-MM-DD` → displayed as `MM.DD`
     2. `M/D` or `M.D`, with optional range (`M/D–D`, `M/D-D`, `M/D–M/D`, `M/D-M/D`) → zero-padded `MM.DD` (e.g. `1/13–15` → `01.13–15`, `1/31–2/1` → `01.31–02.01`)
@@ -123,8 +125,8 @@ owner/trips/                                  owner/my-trip/
     4. `Day N` or `DN` (case-insensitive)
   - Recommended format: `M/D Weekday · Headline` (e.g. `### 1/15 Fri · Arrival → First Stop`), since the weekday subtitle strips only the first whitespace-delimited token of `<DatePart>` (multi-word dates like `Jan 15 Fri` leave `15 Fri` in the subtitle). Keep the parsed date unique per card within a trip — it keys open/closed state (falling back to card index when absent).
 - **Day-card body lines** (blank lines ignored; matched in order, case-insensitive; colon may be ASCII `:` or full-width `：`):
-  - **Route line:** `- **<Label>:** <body>` where `<Label>` starts with `Route`, `Drive`, or `路线`, or equals `行程概览` (if repeated, the last one wins). A leading `**...**` span in `<body>` is stripped when displayed. Phrases matching `drive ~<x>` / `driving: <x>` (up to `;`, `,`, `(`, `·`) or `(驾驶|再开|往返驾驶)约 <x>` (up to `；`, `，`, `（`, `(`, `·`) populate the collapsed card subtitle.
-  - **Pass rows:** `- **<Label>:** <body>`, rendered in a stacked pass block above the timeline:
+  - **Route line:** `- **<Label>:** <body>` (or `* `) where `<Label>` starts with `Route`, `Drive`, or `路线`, or equals `行程概览` (if repeated, the last one wins). A leading `**...**` span in `<body>` is stripped when displayed. Phrases matching `drive ~<x>` / `driving: <x>` (up to `;`, `,`, `(`, `·`) or `(驾驶|再开|往返驾驶)约 <x>` (up to `；`, `，`, `（`, `(`, `·`) populate the collapsed card subtitle.
+  - **Pass rows:** `- **<Label>:** <body>` (or `* `), rendered in a stacked pass block above the timeline:
 
     | Badge | English labels | Chinese labels |
     |---|---|---|
@@ -139,10 +141,12 @@ owner/trips/                                  owner/my-trip/
 
     - For passenger rows, `<Name>` formatted as `LAST / FIRST` takes `FIRST` as the badge; otherwise the first whitespace-separated word is used (title-cased, text from `(` onward dropped).
     - **Collapsed subtitle:** a card with no route line, no timeline items, and a `Flight` or `Transit` pass shows the first two `·`-separated segments of that pass. Otherwise it shows the first `·`-separated segment of the first `Stay` pass (or first two of `Flight` if no `Stay`), followed by any extracted drive duration (full-width `（…）` stripped).
-    - **Laundry badge:** in the first `Stay` pass (non-transit-only cards), `🧺 <note>` (up to the next `·`) renders a `🧺 Laundry` pill on the collapsed header, or `🧺 Tight` if `<note>` matches `/时间紧|tight/i`. Omit `🧺` when laundry is unavailable.
+    - **Laundry badge:** in the first `Stay` pass or its indented sub-bullets (non-transit-only cards), `🧺 <note>` (up to the next `·`) renders a `🧺 Laundry` pill on the collapsed header, or `🧺 Tight` if `<note>` matches `/时间紧|tight/i`. Omit `🧺` when laundry is unavailable.
   - **Ignored legacy line:** lines starting with `- **住：**` are skipped.
-  - **Timeline items:** all other non-empty lines (typically `- ...` or `* ...`; a leading `[-*]\s+` is stripped). Left-column token extraction:
-    - Optional `~` or `约` + `H:MM`/`HH:MM` (optional `–HH:MM`/`-HH:MM` and `AM`/`PM`) → displays `[~]H:MM`. **Note:** any trailing `–HH:MM` end time and `AM`/`PM` suffix are stripped; use 24-hour times and repeat the end time in the bullet text when it matters.
+  - **Indented sub-bullets:** any line with leading spaces/tabs matching `- `, `* `, or `1. ` attaches as a nested list (multi-level supported; tabs count as 2 spaces) under the immediately preceding route line, pass row, or timeline bullet. Each sub-bullet keeps its own 1-indexed source line for independent line-level comments. (Drive durations on a route line's sub-bullets are also checked if absent from the parent line.)
+  - **Pipe tables:** standard Markdown pipe tables (header line containing `|`, immediately followed by a separator row of `:?-` cells, then body rows containing `|`) render in document order at full card width (horizontally scrollable on narrow screens), with each row individually commentable by source line.
+  - **Timeline items:** all other non-empty top-level lines (typically `- ...` or `* ...`; a leading `[-*]\s+` or `1. ` is stripped). Left-column token extraction:
+    - Optional `~` or `约` + `H:MM`/`HH:MM` (optional `AM`/`PM`, word-bounded so e.g. `10:00 Amsterdam` stays intact), plus an optional end time separated by `–`, `—`, `-`, or `~` (with optional `AM`/`PM`) → displays the full start time and stacks `–<end>` neatly beneath it in the left column (preserving `AM`/`PM` and widening the column slightly only on days that use `AM`/`PM`).
     - `Optional:` / `可选：` → displays `Opt`.
     - `①`–`⑥` → displays that circled digit.
     - Anything else → displays `·`.
@@ -218,7 +222,7 @@ Comments are stored as **plain GitHub Issues** on the data repository — no spe
 
 ### 9. Unsupported constructs & caveats
 
-- **Not rendered:** images (`![]()`), raw HTML tags other than `<br>` (and stripped `<!-- ... -->` comments), and pipe tables or fenced code blocks inside **Itinerary** or **Checklist** sections (those belong in Notes or sibling `*.md` files).
+- **Not rendered:** images (`![]()`), raw HTML tags other than `<br>` (and stripped `<!-- ... -->` comments), pipe tables inside **Checklist** sections, and fenced code blocks inside **Itinerary** or **Checklist** sections (those belong in Notes or sibling `*.md` files).
 - **Per-trip cache (not per-branch):** switching branches overwrites the cached `plan.md` and sibling `*.md` docs for that trip and reuses same-named cached PDFs until a manual **Pull**.
 - **Comments are repo-wide, not per-branch:** GitHub Issues are shared across branches; each anchored comment records the exact commit SHA it was posted against and is diff-mapped onto whichever branch/commit is currently loaded. Standalone **Export Offline .html** bundles `plan.md`, sibling `*.md` docs, and PDFs, not GitHub Issues comments.
 - **Trust boundary:** inline text is HTML-escaped and Markdown link `href` schemes are allowlisted (`http:`, `https:`, `mailto:`, `tel:`, `./`, `#`), though you should still only sync repositories you trust.
@@ -255,7 +259,8 @@ travel-hub/
 │   └── index.js               # Stateless GitHub App OAuth 2.0 + PKCE Worker
 ├── test/
 │   ├── auth.test.js           # Node built-in unit tests for worker/index.js
-│   └── comments.test.js       # Unit tests for permalink parsing & diff line mapping
+│   ├── comments.test.js       # Unit tests for permalink parsing & diff line mapping
+│   └── parser.test.js         # Unit tests for plan headings, day items, times & tree discovery
 ├── wrangler.jsonc             # Cloudflare Workers + Static Assets config
 ├── package.json               # Scripts (zero runtime dependencies; Node >= 22)
 ├── .dev.vars.example          # Template for local wrangler dev secrets
@@ -295,5 +300,5 @@ A few guidelines to keep changes easy to merge:
 - **Stay minimal and self-contained:** keep the zero-build, zero-runtime-dependency, vanilla HTML/CSS/JS + pure Web API Worker architecture and the offline-first, read-only-contents design.
 - **Stay tool-agnostic:** do not add harness- or vendor-specific instruction or config files.
 - **Keep the protocol compatible and current:** avoid breaking repositories that follow the [Data Repository Protocol](#data-repository-protocol), and update that section (plus `TEMPLATE.md` if relevant) whenever changing parsing, layout, or sync behavior.
-- **Bump `CACHE_NAME` in `public/sw.js`** (e.g. `travel-hub-v17` → `travel-hub-v18`) whenever modifying `public/sw.js` or any file listed in `CORE_ASSETS`.
+- **Bump `CACHE_NAME` in `public/sw.js`** (e.g. `travel-hub-v20` → `travel-hub-v21`) whenever modifying `public/sw.js` or any file listed in `CORE_ASSETS`.
 - **Verify and state what you tested:** run the syntax checks above, check light and dark themes and narrow mobile widths (`320`–`412 px`) plus `768 px+` for zero JS errors and no horizontal overflow, and note in the PR what you verified (and anything you could not).

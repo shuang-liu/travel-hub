@@ -505,21 +505,48 @@
   .tl { margin: 4px 0 0; padding: 0; list-style: none; }
   .tl-row {
     display: grid;
-    grid-template-columns: 48px 14px minmax(0, 1fr);
+    grid-template-columns: 50px 14px minmax(0, 1fr);
     min-width: 0;
     gap: 6px;
     padding-bottom: 11px;
     position: relative;
   }
+  .tl.has-ampm .tl-row { grid-template-columns: 62px 14px minmax(0, 1fr); }
   .tl-row:last-child { padding-bottom: 0; }
   .tl-t {
     font-size: 12px;
+    line-height: 1.25;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
     text-align: right;
-    padding-top: 2px;
+    padding-top: 3px;
     white-space: nowrap;
   }
+  .tl-t-end {
+    display: block;
+    font-size: 10.5px;
+    line-height: 1.2;
+    opacity: 0.85;
+  }
+  .tl-t-ap { font-size: 9.5px; letter-spacing: -0.01em; }
+  .sub-list {
+    margin: 3px 0 1px;
+    padding-left: 17px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  ul.sub-list { list-style-type: disc; }
+  ul.sub-list ul { list-style-type: circle; }
+  .sub-list ul, .sub-list ol { margin: 2px 0; padding-left: 16px; }
+  .sub-list li { margin: 2.5px 0; }
+  .pass-text > .sub-list { font-size: 12.6px; color: var(--text); margin-top: 4px; }
+  .route-line > .sub-list { font-size: 12.2px; margin-top: 3px; }
+  .day-body > .table-wrap { margin: 8px 0 10px; }
+  .day-body > .table-wrap:first-child { margin-top: 10px; }
+  .day-body > .table-wrap:last-child { margin-bottom: 0; }
+  .day-body > .table-wrap + .tl { margin-top: 10px; }
+  .day-body > .tl:first-child { margin-top: 10px; }
   .tl-rail { position: relative; display: flex; justify-content: center; }
   .tl-rail::after {
     content: "";
@@ -994,33 +1021,34 @@
   @media (max-width: 380px) { .dock-btn { padding: 6px 11px; font-size: 12px; } }
 
   /* Line-level Comments & Drawer */
-  .tl-row.cmt-line-hit > .tl-body {
+  .tl-row.cmt-line-hit > .tl-body > .tl-main {
     background: var(--hl-line);
     box-shadow: inset 2.5px 0 0 var(--hl-border);
     border-radius: 0 6px 6px 0;
     padding: 2px 6px 2px 8px;
-    margin: -2px 0;
+    margin: -2px 0 0;
     transition: background 0.14s ease;
   }
-  .tl-row.cmt-line-hit.is-cmt-active > .tl-body { background: var(--hl); }
-  .pass-row.cmt-line-hit {
+  .tl-row.cmt-line-hit.is-cmt-active > .tl-body > .tl-main { background: var(--hl); }
+  .pass-row.cmt-line-hit:not(.has-sub) {
     background: linear-gradient(var(--hl-line), var(--hl-line)), var(--surface-subtle);
     border-color: var(--hl-border);
     box-shadow: inset 2.5px 0 0 var(--hl-border);
     transition: background 0.14s ease;
   }
-  .pass-row.cmt-line-hit.is-cmt-active {
+  .pass-row.cmt-line-hit:not(.has-sub).is-cmt-active {
     background: linear-gradient(var(--hl), var(--hl)), var(--surface-subtle);
   }
-  .route-line.cmt-line-hit {
+  .pass-row.has-sub.cmt-line-hit > .pass-text > .pass-main,
+  .route-line.cmt-line-hit > .route-main {
     background: var(--hl-line);
     box-shadow: inset 2.5px 0 0 var(--hl-border);
     border-radius: 0 6px 6px 0;
-    padding: 6px 8px;
-    margin: 6px 0 4px;
+    padding: 2px 6px 2px 8px;
     transition: background 0.14s ease;
   }
-  .route-line.cmt-line-hit.is-cmt-active { background: var(--hl); }
+  .pass-row.has-sub.cmt-line-hit.is-cmt-active > .pass-text > .pass-main,
+  .route-line.cmt-line-hit.is-cmt-active > .route-main { background: var(--hl); }
   .task-row.cmt-line-hit {
     background: var(--hl-line);
     box-shadow: inset 3px 0 0 var(--hl-border);
@@ -1063,7 +1091,8 @@
   .md-prose blockquote.cmt-line-hit.is-cmt-active {
     background: linear-gradient(var(--hl), var(--hl)), var(--surface-subtle);
   }
-  .md-prose li.cmt-line-hit > .li-text {
+  .md-prose li.cmt-line-hit > .li-text,
+  .sub-list li.cmt-line-hit > .li-text {
     display: block;
     background: var(--hl-line);
     box-shadow: inset 2.5px 0 0 var(--hl-border);
@@ -1071,7 +1100,8 @@
     padding: 1.5px 6px 1.5px 7px;
     transition: background 0.14s ease;
   }
-  .md-prose li.cmt-line-hit.is-cmt-active > .li-text { background: var(--hl); }
+  .md-prose li.cmt-line-hit.is-cmt-active > .li-text,
+  .sub-list li.cmt-line-hit.is-cmt-active > .li-text { background: var(--hl); }
   .leg-divider.cmt-line-hit { color: var(--text); }
   @keyframes cmtPulse {
     0% { outline: 2px solid var(--hl-border); outline-offset: 1px; }
@@ -1201,7 +1231,7 @@
   .cmt-row-btn:hover { color: var(--accent); border-color: var(--accent); }
   @media (hover: hover) and (pointer: fine) {
     body.has-repo .cmt-row-btn { display: inline-flex; }
-    [data-cmt-item]:not(tr):hover > .cmt-row-btn,
+    [data-cmt-item]:not(tr):hover:not(:has([data-cmt-item]:hover)) > .cmt-row-btn,
     tr[data-cmt-item]:hover > td.cmt-td-host > .cmt-row-btn,
     .cmt-row-btn:focus-visible { opacity: 1; pointer-events: auto; }
   }
@@ -2396,6 +2426,69 @@
     return out;
   }
 
+  function renderPipeTableHtml(hdrText, hdrLn, sepText, bodyRows, commentable = false) {
+    const lAttr = (ln) => (commentable && ln > 0 ? ` data-line="${ln}"` : '');
+    const itemAttr = (ln) => (commentable ? ` data-cmt-item="1"${lAttr(ln)}` : '');
+    const cBtn = commentable ? `<button type="button" class="cmt-row-btn" title="Comment on this line" aria-label="Comment on this line">${CMT_PLUS_SVG}</button>` : '';
+    const headers = splitTableRow(hdrText);
+    const aligns = parseTableAligns(sepText);
+    const cols = Math.max(headers.length, aligns.length);
+    const sizeCls = cols >= 5 ? ' is-wide' : (cols === 4 ? ' is-med' : (cols === 2 ? ' is-2col' : ''));
+    const alignAttr = (ci) => (aligns[ci] ? ` style="text-align:${aligns[ci]}"` : '');
+    let html = `<div class="table-wrap"><table class="md-table${sizeCls}"><thead><tr${lAttr(hdrLn)}>`;
+    for (let ci = 0; ci < cols; ci++) html += `<th${alignAttr(ci)}>${renderInline(headers[ci] || '')}</th>`;
+    html += '</tr></thead><tbody>';
+    for (const row of bodyRows) {
+      const cells = splitTableRow(row.text);
+      html += `<tr${itemAttr(row.ln)}>`;
+      for (let ci = 0; ci < cols; ci++) {
+        const isLast = ci === cols - 1;
+        const hostCls = (commentable && isLast) ? ' class="cmt-td-host"' : '';
+        html += `<td${hostCls}${alignAttr(ci)}>${renderInline(cells[ci] || '')}${commentable && isLast ? cBtn : ''}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function renderSubListHtml(items, softenParens = true) {
+    if (!items || !items.length) return '';
+    const cBtn = `<button type="button" class="cmt-row-btn" title="Comment on this line" aria-label="Comment on this line">${CMT_PLUS_SVG}</button>`;
+    let html = '';
+    const stack = [];
+    for (const { idx, line } of items) {
+      const lm = line.match(/^([ \t]*)(?:([-*])\s+|(\d+)\.\s+)(.*)$/);
+      if (!lm) continue;
+      const indent = lm[1].replace(/\t/g, '  ').length;
+      const ltag = lm[3] ? 'ol' : 'ul';
+      const lnAttr = (Number.isInteger(idx) && idx >= 0) ? ` data-line="${idx + 1}"` : '';
+      const inner = `<span class="li-text">${renderInline(lm[4], softenParens)}</span>${cBtn}`;
+      if (!stack.length) {
+        html += `<${ltag} class="sub-list"><li data-cmt-item="1"${lnAttr}>${inner}`;
+        stack.push({ tag: ltag, indent });
+      } else if (indent > stack[stack.length - 1].indent) {
+        html += `<${ltag}><li data-cmt-item="1"${lnAttr}>${inner}`;
+        stack.push({ tag: ltag, indent });
+      } else {
+        while (stack.length > 1 && stack[stack.length - 1].indent > indent) {
+          html += `</li></${stack.pop().tag}>`;
+        }
+        const cur = stack[stack.length - 1];
+        if (cur.tag !== ltag) {
+          stack.pop();
+          const cls = stack.length === 0 ? ' class="sub-list"' : '';
+          html += `</li></${cur.tag}><${ltag}${cls}><li data-cmt-item="1"${lnAttr}>${inner}`;
+          stack.push({ tag: ltag, indent });
+        } else {
+          html += `</li><li data-cmt-item="1"${lnAttr}>${inner}`;
+        }
+      }
+    }
+    while (stack.length) html += `</li></${stack.pop().tag}>`;
+    return html;
+  }
+
   function renderMarkdownLines(lineObjs, opts = {}) {
     const commentable = !!opts.commentable;
     const plainQuotes = !!opts.plainQuotes;
@@ -2478,29 +2571,15 @@
       if (i + 1 < lines.length && trimmed.includes('|') && isTableSep(lines[i + 1])) {
         closeAllLists();
         flushQuote();
-        const headers = splitTableRow(trimmed);
-        const aligns = parseTableAligns(lines[i + 1]);
-        const cols = Math.max(headers.length, aligns.length);
-        const sizeCls = cols >= 5 ? ' is-wide' : (cols === 4 ? ' is-med' : (cols === 2 ? ' is-2col' : ''));
-        const alignAttr = (ci) => (aligns[ci] ? ` style="text-align:${aligns[ci]}"` : '');
-        html += `<div class="table-wrap"><table class="md-table${sizeCls}"><thead><tr${lAttr(ln)}>`;
-        for (let ci = 0; ci < cols; ci++) html += `<th${alignAttr(ci)}>${renderInline(headers[ci] || '')}</th>`;
-        html += '</tr></thead><tbody>';
+        const sepLine = lines[i + 1];
+        const bodyRows = [];
         i += 2;
         while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
-          const cells = splitTableRow(lines[i]);
-          const rowLn = lnAt(i);
-          html += `<tr${itemAttr(rowLn)}>`;
-          for (let ci = 0; ci < cols; ci++) {
-            const isLast = ci === cols - 1;
-            const hostCls = (commentable && isLast) ? ' class="cmt-td-host"' : '';
-            html += `<td${hostCls}${alignAttr(ci)}>${renderInline(cells[ci] || '')}${commentable && isLast ? cBtn : ''}</td>`;
-          }
-          html += '</tr>';
+          bodyRows.push({ text: lines[i], ln: lnAt(i) });
           i++;
         }
         i--;
-        html += '</tbody></table></div>';
+        html += renderPipeTableHtml(trimmed, ln, sepLine, bodyRows, commentable);
         continue;
       }
       if (trimmed.startsWith('>')) {
@@ -2604,6 +2683,77 @@
     return { name, sha, commitSha: commitSha || '', md: md || '', title, titleIdx, shortTitle, introLines, introLastContentIdx, introEndIdx, sections, totalLines };
   }
 
+  /* @pure-parser-start */
+  function parseItineraryStructure(sec) {
+    const raw = sec?.rawLines || [];
+    const heads = [];
+    let inFence = false;
+    for (let pos = 0; pos < raw.length; pos++) {
+      const { idx, line } = raw[pos];
+      const isFenceLine = /^ {0,3}```/.test(line);
+      if (isFenceLine) { inFence = !inFence; continue; }
+      if (inFence) continue;
+      if (line.startsWith('### ')) {
+        heads.push({ level: 3, title: line.slice(4).trim(), idx, pos, hasBody: false, hasChildH4: false });
+      } else if (line.startsWith('#### ')) {
+        heads.push({ level: 4, title: line.slice(5).trim(), idx, pos, hasBody: false, hasChildH4: false });
+      } else if (line.trim() && heads.length) {
+        heads[heads.length - 1].hasBody = true;
+      }
+    }
+    for (let i = 0; i < heads.length - 1; i++) {
+      if (heads[i].level === 3 && heads[i + 1].level === 4) heads[i].hasChildH4 = true;
+    }
+    const hasH3 = heads.some((h) => h.level === 3);
+    const hasH4 = heads.some((h) => h.level === 4);
+    let mode = 'flat';
+    if (hasH4 && !hasH3) {
+      mode = 'h4-only';
+    } else if (hasH3 && hasH4) {
+      const h4HasBody = heads.some((h) => h.level === 4 && h.hasBody);
+      const h3HasBody = heads.some((h) => h.level === 3 && h.hasBody);
+      mode = (!h4HasBody && (h3HasBody || heads[0].level === 4)) ? 'legacy-inverted' : 'standard';
+    }
+
+    const headByPos = new Map(heads.map((h) => [h.pos, h]));
+    const groups = [];
+    const days = [];
+    let curGroupIdx = -1;
+    let curDay = null;
+    inFence = false;
+    for (let pos = 0; pos < raw.length; pos++) {
+      const { idx, line } = raw[pos];
+      const isFenceLine = /^ {0,3}```/.test(line);
+      if (isFenceLine) { inFence = !inFence; continue; }
+      if (inFence) continue;
+      const h = headByPos.get(pos);
+      if (h) {
+        if (curDay) curDay.endIdx = idx - 1;
+        const isLeg = (mode === 'legacy-inverted' && h.level === 4)
+          || (mode === 'standard' && h.level === 3 && (h.hasChildH4 || !h.hasBody));
+        if (isLeg) {
+          groups.push({ title: h.title, shortLabel: h.title.split(/[（(]/)[0].trim(), lineIdx: idx });
+          curGroupIdx = groups.length - 1;
+          curDay = null;
+        } else {
+          if (mode === 'standard' && h.level === 3) curGroupIdx = -1;
+          curDay = { title: h.title, lineIdx: idx, lastContentIdx: idx, endIdx: idx, groupIdx: curGroupIdx, lines: [], items: [], tasks: [] };
+          days.push(curDay);
+        }
+        continue;
+      }
+      if (curDay) {
+        curDay.lines.push(line);
+        curDay.items.push({ idx, line });
+        if (line.trim()) curDay.lastContentIdx = idx;
+      }
+    }
+    if (curDay) curDay.endIdx = Math.max(curDay.lineIdx, sec.endIdx);
+    sec.groups = groups;
+    sec.h3s = days;
+    sec.headingMode = mode;
+  }
+
   function parsePlan(md) {
     const lines = stripHtmlCommentsOutsideFences(md || '').split(/\r?\n/);
     let docTitle = '';
@@ -2677,7 +2827,10 @@
     const lastIdx = Math.max(0, totalLines - 1);
     if (curH3) curH3.endIdx = Math.max(curH3.lineIdx, lastIdx);
     if (curSec) curSec.endIdx = Math.max(curSec.lineIdx, lastIdx);
-    return { docTitle, heroLines, sections, totalLines };
+    const parsed = { docTitle, heroLines, sections, totalLines };
+    const itin = findItinerarySec(parsed);
+    if (itin) parseItineraryStructure(itin);
+    return parsed;
   }
 
   function findItinerarySec(parsed) {
@@ -2693,6 +2846,8 @@
     if (byTasks.length) return byTasks;
     return parsed.sections.filter((s) => /^(待办|checklist|tasks|to-?do)/i.test(s.title));
   }
+
+  /* @pure-parser-end */
 
   function updateHeaderTitle(parsed) {
     const el = document.getElementById('docTitleMark');
@@ -2822,16 +2977,25 @@
     return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}` : s;
   }
 
+  /* @pure-day-start */
+  const SUB_LIST_RE = /^([ \t]+)(?:([-*])\s+|(\d+)\.\s+)(.*)$/;
   function parseTimelineBullet(rawBullet) {
-    const body = rawBullet.replace(/^[-*]\s+/, '').trim();
+    const body = String(rawBullet || '').replace(/^\s*(?:[-*]\s+|\d+\.\s+)/, '').trim();
     let timeLabel = '·';
+    let timeEnd = '';
+    let hasAmPm = false;
     let rest = body;
-    const mTime = body.match(/^(?:约\s*|~\s*)?(\d{1,2}:\d{2}(?:[–-]\d{1,2}:\d{2})?)\s*(?:AM|PM|am|pm)?\s*(?:起|前|前后)?\s*(.*)$/);
+    const mTime = body.match(/^(约\s*|~\s*)?(\d{1,2}:\d{2})(?:\s*(AM|PM)(?![A-Za-z]))?(?:(?:\s*[–—-]\s*|\s*~\s*)(?:约\s*|~\s*)?(\d{1,2}:\d{2})(?:\s*(AM|PM)(?![A-Za-z]))?)?(?=\s|$|[^\d:])/i);
     const mOpt = body.match(/^(?:可选|Optional)[：:]\s*(.*)$/i);
     const mStep = body.match(/^([①②③④⑤⑥])\s*(.*)$/);
     if (mTime) {
-      timeLabel = ((body.startsWith('约') || body.startsWith('~')) ? '~' : '') + mTime[1].split(/[–-]/)[0];
-      rest = body.replace(/^(?:约\s*|~\s*)?\d{1,2}:\d{2}(?:[–-]\d{1,2}:\d{2})?\s*(?:AM|PM|am|pm)?\s*/, '') || body;
+      const approx = mTime[1] ? '~' : '';
+      const ap1 = mTime[3] ? ` ${mTime[3].toUpperCase()}` : '';
+      const ap2 = mTime[5] ? ` ${mTime[5].toUpperCase()}` : '';
+      timeLabel = `${approx}${mTime[2]}${ap1}`;
+      if (mTime[4]) timeEnd = `–${mTime[4]}${ap2}`;
+      hasAmPm = Boolean(ap1 || ap2);
+      rest = body.slice(mTime[0].length).trim() || body;
     } else if (mOpt) {
       timeLabel = 'Opt';
       rest = mOpt[1];
@@ -2839,7 +3003,99 @@
       timeLabel = mStep[1];
       rest = mStep[2];
     }
-    return { timeLabel, rest, isStar: body.includes('★') };
+    return { timeLabel, timeEnd, hasAmPm, rest, isStar: body.includes('★') };
+  }
+
+  function parseDayCardItems(items) {
+    let routeObj = null;
+    const passes = [];
+    const bodyBlocks = [];
+    let lastParent = null;
+    const list = Array.isArray(items) ? items : [];
+    const addPass = (idx, kind, body) => {
+      const obj = { idx, kind, body, children: [] };
+      passes.push(obj);
+      lastParent = obj;
+    };
+    for (let i = 0; i < list.length; i++) {
+      const { idx, line } = list[i];
+      const t = line.trim();
+      if (!t) continue;
+      if (i + 1 < list.length && t.includes('|') && isTableSep(list[i + 1].line)) {
+        const sep = list[i + 1].line;
+        const rows = [];
+        let j = i + 2;
+        while (j < list.length && list[j].line.trim() && list[j].line.includes('|')) {
+          rows.push({ text: list[j].line, ln: list[j].idx + 1 });
+          j++;
+        }
+        bodyBlocks.push({ type: 'table', hdrText: t, hdrLn: idx + 1, sep, rows });
+        lastParent = null;
+        i = j - 1;
+        continue;
+      }
+      if (lastParent && SUB_LIST_RE.test(line)) {
+        lastParent.children.push({ idx, line });
+        continue;
+      }
+      let m;
+      if ((m = t.match(/^[-*]\s+\*\*(?:路线[^*]*|行程概览|Route[^*]*|Drive[^*]*)[：:]\*\*\s*(.*)$/i))) {
+        routeObj = { idx, body: m[1], children: [] };
+        lastParent = routeObj;
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:航班(?:通行证)?|Flight)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Flight', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:火车(?:通行证)?|高铁(?:通行证)?|交通(?:参考|通行证)?|Train|Rail|Transit)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Transit', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:渡轮(?:通行证)?|船票(?:通行证)?|Ferry|Cruise)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Ferry', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:乘客|Passenger|Traveler|Pax)\s*[·•:-]?\s*([^*]+?)[：:]\*\*\s*(.*)$/i))) {
+        const rawName = m[1].trim();
+        const given = (rawName.includes('/') ? rawName.split('/')[1] : rawName.split(/\s+/)[0] || '').split('(')[0].trim();
+        const shortKind = given ? (given[0].toUpperCase() + given.slice(1).toLowerCase()) : 'Pax';
+        addPass(idx, shortKind, `**${rawName}** · ` + m[2].trim());
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:租车(?:通行证)?|包车(?:通行证)?|接送(?:通行证)?|Car|Rental|Transfer)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Car', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:住宿(?:通行证|待定)?|酒店(?:通行证)?|Stay|Hotel|Lodging)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Stay', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:规划(?:方案)?|待定(?:方案)?|Plan|Status)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Plan', m[1]);
+      } else if ((m = t.match(/^[-*]\s+\*\*(?:门票(?:通行证)?|通行证|Pass|Ticket)[：:]\*\*\s*(.*)$/i))) {
+        addPass(idx, 'Pass', m[1]);
+      } else if (t.startsWith('- **住：**')) {
+        lastParent = null;
+      } else {
+        const act = { idx, text: t, children: [] };
+        const prev = bodyBlocks[bodyBlocks.length - 1];
+        if (prev && prev.type === 'tl') prev.items.push(act);
+        else bodyBlocks.push({ type: 'tl', items: [act] });
+        lastParent = act;
+      }
+    }
+    return { routeObj, passes, bodyBlocks };
+  }
+
+  const TRIP_MARKER_FILES = new Set(['plan.md']);
+  function extractTripsFromGitTree(tree) {
+    const dirs = new Set();
+    let hasRootTrip = false;
+    for (const e of (Array.isArray(tree) ? tree : [])) {
+      if (!e || e.type !== 'blob' || typeof e.path !== 'string') continue;
+      if (TRIP_MARKER_FILES.has(e.path)) { hasRootTrip = true; continue; }
+      const slash = e.path.indexOf('/');
+      if (slash <= 0 || e.path.indexOf('/', slash + 1) !== -1) continue;
+      const dir = e.path.slice(0, slash);
+      const fname = e.path.slice(slash + 1);
+      if (dir.startsWith('.') || dir === 'attachments') continue;
+      if (TRIP_MARKER_FILES.has(fname)) dirs.add(dir);
+    }
+    return { dirs: Array.from(dirs).sort(), hasRootTrip };
+  }
+  /* @pure-day-end */
+
+  function formatTimeTokenHtml(tok) {
+    const m = String(tok || '').match(/^(.*?) (AM|PM)$/);
+    if (!m) return escapeHtml(tok);
+    return `${escapeHtml(m[1])}<span class="tl-t-ap"> ${m[2]}</span>`;
   }
 
   function matchesQuery(text) {
@@ -2904,43 +3160,18 @@
       const dow = dateShort ? dateRaw.slice(dateRaw.indexOf(dateShort.split('/')[0])).replace(/^[^\s]+\s*/, '').trim() : '';
       const headline = parts.slice(1).join(' · ') || d.title;
 
-      let routeObj = null;
-      const passes = [];
-      const activities = [];
-
-      d.items.forEach(({ idx, line }) => {
-        const t = line.trim();
-        if (!t) return;
-        let m;
-        if ((m = t.match(/^-\s+\*\*(?:路线[^*]*|行程概览|Route[^*]*|Drive[^*]*)[：:]\*\*\s*(.*)$/i))) {
-          routeObj = { idx, body: m[1] };
-        } else if ((m = t.match(/^-\s+\*\*(?:航班(?:通行证)?|Flight)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Flight', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:火车(?:通行证)?|高铁(?:通行证)?|交通(?:参考|通行证)?|Train|Rail|Transit)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Transit', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:渡轮(?:通行证)?|船票(?:通行证)?|Ferry|Cruise)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Ferry', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:乘客|Passenger|Traveler|Pax)\s*[·•:-]?\s*([^*]+?)[：:]\*\*\s*(.*)$/i))) {
-          const rawName = m[1].trim();
-          const given = (rawName.includes('/') ? rawName.split('/')[1] : rawName.split(/\s+/)[0] || '').split('(')[0].trim();
-          const shortKind = given ? (given[0].toUpperCase() + given.slice(1).toLowerCase()) : 'Pax';
-          passes.push({ idx, kind: shortKind, body: `**${rawName}** · ` + m[2].trim() });
-        } else if ((m = t.match(/^-\s+\*\*(?:租车(?:通行证)?|包车(?:通行证)?|接送(?:通行证)?|Car|Rental|Transfer)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Car', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:住宿(?:通行证|待定)?|酒店(?:通行证)?|Stay|Hotel|Lodging)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Stay', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:规划(?:方案)?|待定(?:方案)?|Plan|Status)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Plan', body: m[1] });
-        } else if ((m = t.match(/^-\s+\*\*(?:门票(?:通行证)?|通行证|Pass|Ticket)[：:]\*\*\s*(.*)$/i))) {
-          passes.push({ idx, kind: 'Pass', body: m[1] });
-        } else if (!t.startsWith('- **住：**')) {
-          activities.push({ idx, text: t });
-        }
-      });
+      const { routeObj, passes, bodyBlocks } = parseDayCardItems(d.items);
 
       const routeLine = routeObj ? routeObj.body : '';
-      const isFlightOnly = !routeLine && !activities.length && passes.some((p) => p.kind === 'Flight' || p.kind === 'Transit');
-      const driveMatch = stripMdInline(routeLine).match(/(?:(?:驾驶|再开|往返驾驶)约\s*([^；，（(·]+)|(?:drive|driving)\s*:?\s*~?\s*([^;,(·]+))/i);
+      const isFlightOnly = !routeObj && !bodyBlocks.length && passes.some((p) => p.kind === 'Flight' || p.kind === 'Transit');
+      const driveRe = /(?:(?:驾驶|再开|往返驾驶)约\s*([^；，（(·]+)|(?:drive|driving)\s*:?\s*~?\s*([^;,(·]+))/i;
+      let driveMatch = stripMdInline(routeLine).match(driveRe);
+      if (!driveMatch && routeObj?.children?.length) {
+        for (const ch of routeObj.children) {
+          driveMatch = stripMdInline(ch.line).match(driveRe);
+          if (driveMatch) break;
+        }
+      }
       const driveStr = driveMatch ? (driveMatch[1] || driveMatch[2] || '').trim() : '';
 
       let metaParts = [];
@@ -2957,7 +3188,13 @@
           : (flObj ? stripMdInline(flObj.body.split('·').slice(0, 2).join(' · ')).replace(/（[^）]*）/g, '').trim() : '');
         const routeFallback = !stayShort && !driveStr && routeLine && !routeLine.startsWith('**') ? stripMdInline(routeLine.split(/[；;]/)[0]).trim() : '';
         metaParts = [stayShort, driveStr, routeFallback].filter(Boolean);
-        const laundryMatch = stayObj ? stripMdInline(stayObj.body).match(/🧺\s*([^·]+)/) : null;
+        let laundryMatch = stayObj ? stripMdInline(stayObj.body).match(/🧺\s*([^·]+)/) : null;
+        if (!laundryMatch && stayObj?.children?.length) {
+          for (const ch of stayObj.children) {
+            laundryMatch = stripMdInline(ch.line.replace(/^\s*(?:[-*]|\d+\.)\s+/, '')).match(/🧺\s*([^·]+)/);
+            if (laundryMatch) break;
+          }
+        }
         if (laundryMatch) {
           const hint = laundryMatch[1].trim();
           const isTight = /时间紧|tight/i.test(hint);
@@ -2979,32 +3216,41 @@
       const rowBtn = `<button type="button" class="cmt-row-btn" title="Comment on this line" aria-label="Comment on this line">${CMT_PLUS_SVG}</button>`;
 
       const routeHtml = routeObj
-        ? `<div class="route-line" data-cmt-item="1" data-line="${routeObj.idx + 1}">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}${rowBtn}</div>`
+        ? `<div class="route-line" data-cmt-item="1" data-line="${routeObj.idx + 1}"><div class="route-main">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}</div>${renderSubListHtml(routeObj.children, false)}${rowBtn}</div>`
         : '';
 
       const passHtml = passes.length
         ? `<div class="pass-stack" style="${isFlightOnly ? 'margin:12px 0 0' : ''}">${passes.map((p) => `
-              <div class="pass-row" data-cmt-item="1" data-line="${p.idx + 1}">
+              <div class="pass-row${p.children.length ? ' has-sub' : ''}" data-cmt-item="1" data-line="${p.idx + 1}">
                 <span class="pass-kind">${escapeHtml(p.kind)}</span>
-                <div class="pass-text">${renderInline(p.body, true)}</div>
+                <div class="pass-text"><div class="pass-main">${renderInline(p.body, true)}</div>${renderSubListHtml(p.children, true)}</div>
                 ${rowBtn}
               </div>
             `).join('')}</div>`
         : '';
 
-      const tlHtml = activities.length
-        ? `<ul class="tl">${activities.map((act) => {
-            const pa = parseTimelineBullet(act.text);
-            return `
-              <li class="tl-row${pa.isStar ? ' is-star' : ''}" data-cmt-item="1" data-line="${act.idx + 1}">
-                <span class="tl-t">${escapeHtml(pa.timeLabel)}</span>
-                <span class="tl-rail"><span class="tl-node"></span></span>
-                <div class="tl-body">${renderInline(pa.rest, true)}</div>
-                ${rowBtn}
-              </li>
-            `;
-          }).join('')}</ul>`
-        : '';
+      const parsedBlocks = bodyBlocks.map((blk) => blk.type === 'tl'
+        ? { type: 'tl', items: blk.items.map((act) => ({ act, pa: parseTimelineBullet(act.text) })) }
+        : blk
+      );
+      const dayHasAmPm = parsedBlocks.some((blk) => blk.type === 'tl' && blk.items.some((x) => x.pa.hasAmPm));
+      const tlHtml = parsedBlocks.map((blk) => {
+        if (blk.type === 'table') {
+          return renderPipeTableHtml(blk.hdrText, blk.hdrLn, blk.sep, blk.rows, true);
+        }
+        return `<ul class="tl${dayHasAmPm ? ' has-ampm' : ''}">${blk.items.map(({ act, pa }) => {
+          const timeHtml = formatTimeTokenHtml(pa.timeLabel)
+            + (pa.timeEnd ? `<span class="tl-t-end">${formatTimeTokenHtml(pa.timeEnd)}</span>` : '');
+          return `
+            <li class="tl-row${pa.isStar ? ' is-star' : ''}" data-cmt-item="1" data-line="${act.idx + 1}">
+              <span class="tl-t">${timeHtml}</span>
+              <span class="tl-rail"><span class="tl-node"></span></span>
+              <div class="tl-body"><div class="tl-main">${renderInline(pa.rest, true)}</div>${renderSubListHtml(act.children, true)}</div>
+              ${rowBtn}
+            </li>
+          `;
+        }).join('')}</ul>`;
+      }).join('');
 
       card.innerHTML = `
         <div class="day-head">
@@ -3370,19 +3616,43 @@
   async function discoverRepoTrips(cfg = getGhCfg(), refOverride = '') {
     if (!cfg.repo) return [];
     try {
-      const branch = refOverride || cfg.branch || 'main';
-      const res = await ghFetch(`/repos/${cfg.repo}/contents?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
+      const ref = refOverride || cfg.branch || 'main';
+      const res = await ghFetch(`/repos/${cfg.repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`, { cache: 'no-store' });
       if (!res.ok) return getGhCfg().knownTrips || [];
-      const entries = await res.json();
-      if (!Array.isArray(entries)) return getGhCfg().knownTrips || [];
-      const dirs = entries
-        .filter((e) => e.type === 'dir' && !e.name.startsWith('.') && e.name !== 'attachments')
-        .map((e) => e.name)
-        .sort();
+      const data = await res.json();
+      if (!Array.isArray(data?.tree)) return getGhCfg().knownTrips || [];
+      let { dirs, hasRootTrip } = extractTripsFromGitTree(data.tree);
+      if (data.truncated) {
+        const rRes = await ghFetch(`/repos/${cfg.repo}/git/trees/${encodeURIComponent(ref)}`, { cache: 'no-store' });
+        if (rRes.ok) {
+          const rData = await rRes.json();
+          if (Array.isArray(rData?.tree)) {
+            hasRootTrip = rData.tree.some((e) => e?.type === 'blob' && TRIP_MARKER_FILES.has(e.path));
+            const found = new Set(dirs);
+            const queue = rData.tree
+              .filter((e) => e?.type === 'tree' && e.path && !e.path.startsWith('.') && e.path !== 'attachments' && e.sha && !found.has(e.path))
+              .slice(0, 50);
+            await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
+              while (queue.length) {
+                const c = queue.shift();
+                try {
+                  const subRes = await ghFetch(`/repos/${cfg.repo}/git/trees/${encodeURIComponent(c.sha)}`, { cache: 'no-store' });
+                  if (!subRes.ok) continue;
+                  const subData = await subRes.json();
+                  if (Array.isArray(subData?.tree) && subData.tree.some((e) => e?.type === 'blob' && TRIP_MARKER_FILES.has(e.path))) {
+                    found.add(c.path);
+                  }
+                } catch (_) {}
+              }
+            }));
+            dirs = Array.from(found).sort();
+          }
+        }
+      }
       const latest = getGhCfg();
       if (latest.repo === cfg.repo) {
         const updated = { ...latest, knownTrips: dirs };
-        if (!updated.trip && dirs.length === 1) updated.trip = dirs[0];
+        if (!updated.trip && !hasRootTrip && dirs.length === 1) updated.trip = dirs[0];
         saveGhCfg(updated);
       }
       return dirs;
@@ -4866,7 +5136,7 @@
   }
 
   function appendPinToLineEl(el, pin) {
-    const sub = el.querySelector(':scope > .tl-body, :scope > .pass-text, :scope > .task-text, :scope > .li-text');
+    const sub = el.querySelector(':scope > .tl-body > .tl-main, :scope > .pass-text > .pass-main, :scope > .route-main, :scope > .task-text, :scope > .li-text');
     if (sub) { sub.appendChild(pin); return; }
     if (el.tagName === 'TR') {
       const cells = el.querySelectorAll(':scope > td, :scope > th');

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check worker/index.js && node --check public/sw.js && node --check test/auth.test.js && node --check test/comments.test.js && node -e \"import('node:fs').then(fs=>{const m=fs.readFileSync('public/index.html','utf8').match(/<script>([\\s\\S]*?)<\\/script>/);if(!m)process.exit(1);process.stdout.write(m[1]);})\" | node --check",
+    "check": "node --check worker/index.js && node --check public/sw.js && node --check test/auth.test.js && node --check test/comments.test.js && node --check test/parser.test.js && node -e \"import('node:fs').then(fs=>{const m=fs.readFileSync('public/index.html','utf8').match(/<script>([\\s\\S]*?)<\\/script>/);if(!m)process.exit(1);process.stdout.write(m[1]);})\" | node --check",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

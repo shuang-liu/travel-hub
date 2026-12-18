@@ -5,15 +5,16 @@
 
 ## Itinerary
 
-#### Leg 1 · Region Name (Optional phase divider & filter)
+### Leg 1 · Region Name (Optional phase divider & filter; omit and use ### for days if single-leg)
 
-### 1/15 Fri · Arrival City → First Stop
+#### 1/15 Fri · Arrival City → First Stop
 - **Route:** **Arrival City → First Stop** [Drive ~2h 30m](https://www.google.com/maps/dir/...)
 - **Flight:** **Airline `XX123`** · 08:00 `SFO` → 11:30 `DEST` · Confirmation `ABC123` · [Flight PDF](./attachments/01-Flight.pdf)
 - **Car:** **Rental Agency** · Confirmation `CAR456` · [Car PDF](./attachments/02-Car.pdf)
 - **Stay:** [Hotel Name](https://example.com) · Confirmation `HTL789` · Check-in 15:00 · [Stay PDF](./attachments/03-Stay.pdf)
 - 12:30 Lunch at ★[Spot Name](https://example.com) (notes, hours, parking)
-- ~14:30 Afternoon stop or walk
+- ~14:30–16:00 Afternoon stop or walk
+  - Optional nested detail (parking, booking note, or backup)
 - Optional: Extra stop if ahead of schedule
 
 ## Checklist
