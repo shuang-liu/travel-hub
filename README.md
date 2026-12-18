@@ -1,12 +1,13 @@
 # Travel Hub
 
-An offline-first PWA that renders Git-native trip repositories (`trip.yaml`, `bookings.yaml`, `days/*.yaml`, `checklist.md`, `notes/*.md`), caches referenced PDF attachments locally in the browser, and supports optional line-level comment threads backed by plain GitHub Issues. Trip files remain strictly read-only in the app.
+An offline-first PWA viewer for Git-native trip repositories following [`trip-spec`](https://github.com/shuang-liu/trip-spec) (`schema: 1`). It caches referenced PDF attachments locally in the browser and supports optional line-level comment threads backed by plain GitHub Issues. Trip files remain strictly read-only in the app.
 
 This repository holds:
 
 - **The public UI shell** (`public/`) — vanilla HTML/CSS/JS, no build step, no analytics, no CDNs, and one vendored, zero-dependency YAML 1.2 parser (`public/vendor/yaml.min.js`, `yaml` v2.9.1, ISC, inlined automatically into standalone offline HTML exports).
 - **A tiny, stateless GitHub App OAuth Worker** (`worker/index.js`) for Cloudflare Workers. Trip files and PDFs never pass through the Worker; the browser fetches them directly from `api.github.com`.
-- **The viewer-agnostic Trip Repository Protocol** ([`spec/PROTOCOL.md`](./spec/PROTOCOL.md)), JSON Schemas ([`spec/schema/`](./spec/schema/)), reference validator ([`tools/validate.py`](./tools/validate.py)), and a starter trip ([`example/`](./example/)).
+
+The file-format specification, JSON Schemas, reference validator (`trip-validate`), GitHub Action, comment convention, and starter example live separately in [`shuang-liu/trip-spec`](https://github.com/shuang-liu/trip-spec) so trip repositories and other clients never depend on this UI.
 
 ## Features
 
@@ -21,9 +22,10 @@ This repository holds:
 
 ## Quick start
 
-1. **Create a data repo** following [`spec/PROTOCOL.md`](./spec/PROTOCOL.md) (copy [`example/`](./example/) to get started) and validate it:
+1. **Create a data repo** following [`trip-spec` `SPEC.md`](https://github.com/shuang-liu/trip-spec/blob/v0.1.0/SPEC.md) (copy [`examples/kansai/`](https://github.com/shuang-liu/trip-spec/tree/v0.1.0/examples/kansai) to get started) and validate it with `trip-validate`:
    ```bash
-   python3 tools/validate.py path/to/your-trip
+   python3 -m pip install "git+https://github.com/shuang-liu/trip-spec@v0.1.0"
+   trip-validate path/to/your-trip
    ```
 2. **Open your Travel Hub deployment** (see [Self-hosting](#self-hosting-cloudflare-workers--github-app)).
    - **iPhone / iPad:** tap **Share → Add to Home Screen** *first*, then launch the installed app before signing in — Safari tabs and installed PWAs do not share cookies or storage.
@@ -50,19 +52,9 @@ Cloudflare Workers Free serves `public/` via Static Assets and routes `/auth/*` 
    - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` (at least 32 random bytes, e.g. `openssl rand -base64 32`), and optional `GITHUB_APP_SLUG` (enables **Install GitHub App** / **Manage repos** links).
 4. **Install the GitHub App** on your data repository only (**Only select repositories**), then open your deployment and tap **Sign in with GitHub**.
 
-## Protocol, GitHub sync & comments
+## Specification, GitHub sync & comments
 
-The file format is specified in [`spec/PROTOCOL.md`](./spec/PROTOCOL.md). In short:
-
-```text
-<trip-id>/
-├── trip.yaml            # required (schema: 1, title, short_title?, start?, end?, timezone?, travelers?, legs?)
-├── bookings.yaml        # optional (single source of truth for bookings & travel docs)
-├── days/*.yaml          # optional (one file per day or date-range card)
-├── checklist.md         # optional (manual non-booking GFM task lists grouped by ##)
-├── notes/*.md           # optional (Markdown docs with optional title/short_title/order frontmatter)
-└── attachments/         # optional (referenced PDFs)
-```
+Travel Hub implements [`trip-spec` (`schema: 1`)](https://github.com/shuang-liu/trip-spec/blob/v0.1.0/SPEC.md) for trip files and its optional [`COMMENTS.md`](https://github.com/shuang-liu/trip-spec/blob/v0.1.0/COMMENTS.md) convention for GitHub Issues comments. See that repository for the canonical JSON Schemas, field tables, YAML rules, and `trip-validate` CLI / GitHub Action.
 
 ### GitHub API transport
 
@@ -74,19 +66,9 @@ The file format is specified in [`spec/PROTOCOL.md`](./spec/PROTOCOL.md). In sho
 - `GET /repos/{owner}/{repo}/compare/{base_sha}...{commit_sha}?per_page=1` — maps comment line anchors forward (falls back to fetching the base file and running a local Myers line diff when diverged, behind, truncated at 300 files, or missing `patch`).
 - **Comments (optional):** `GET`/`POST` `/issues` (filtered by `labels=trip:<trip-id>&state=all` for multi-trip repos, or `state=all` excluding `trip:*` for repo-root trips; PRs ignored), `POST /issues/{n}/labels` (single retry if dropped), `GET`/`POST /issues/{n}/comments`, and `PATCH /issues/{n}` (`open`/`closed`). `401`/`403`/`410` degrade gracefully without blocking trip sync.
 
-### Comment anchor format
+### Comment behavior in Travel Hub
 
-Anchored issues start with a standard GitHub permalink (`?plain=1` is added for `.md` files and omitted for `.yaml` files). The optional `> quote` is purely for human reading — comments are never pinned by string matching:
-
-```markdown
-> Guided matcha tasting in Uji
->
-> — [`days/2027-04-11.yaml:18` @ `0123456`](https://github.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/kansai/days/2027-04-11.yaml#L18)
-
-Can we move this to the afternoon?
-```
-
-Issues without a leading same-repo permalink appear under **General**. Permalinks to non-protocol files (such as `AGENTS.md` or `research/*.md`) remain clickable in the drawer without pinning in-app. Only open threads are diff-mapped automatically; resolved threads are mapped lazily when opened.
+Travel Hub follows [`COMMENTS.md`](https://github.com/shuang-liu/trip-spec/blob/v0.1.0/COMMENTS.md) (plain `trip:<trip-id>` issues with leading `(commit SHA, path, line)` GitHub permalinks and optional human-only `> quote` excerpts truncated to 280 characters; never pinned by string matching). Issues without a leading same-repo permalink appear under **General**, and permalinks to non-spec files (such as `AGENTS.md` or `research/*.md`) stay clickable in the drawer without pinning inline. Only open threads are diff-mapped automatically; resolved threads are mapped lazily when opened.
 
 ## Auth, caching & privacy
 
@@ -106,11 +88,6 @@ travel-hub/
 │   ├── manifest.webmanifest   # PWA manifest
 │   └── icon*.{svg,png}, apple-touch-icon.png
 ├── worker/index.js            # Stateless GitHub App OAuth 2.0 + PKCE Worker
-├── spec/
-│   ├── PROTOCOL.md            # Trip Repository Protocol (schema: 1)
-│   └── schema/*.schema.json   # JSON Schemas (Draft 2020-12)
-├── tools/validate.py          # Reference validator (Python 3.10+ & PyYAML)
-├── example/                   # Fictional starter trip (schema: 1)
 ├── test/
 │   ├── auth.test.js           # Worker auth tests
 │   ├── comments.test.js       # Permalink & diff line-mapping tests
@@ -125,7 +102,8 @@ travel-hub/
 ```bash
 npm run check
 npm test
-python3 tools/validate.py --no-orphans --flat-pdfs --no-stray-root-md --require-referenced-bookings example
+# Optional: also parse all example trips from a local trip-spec checkout
+TRIP_SPEC_DIR=../trip-spec npm test
 ```
 
 Run the Worker + static assets locally (copy `.dev.vars.example` to `.dev.vars` and add `http://localhost:8787/auth/callback` to a dev GitHub App):
@@ -140,6 +118,6 @@ npm run dev
 **Contributions from humans, AI agents, and human–agent teams are all welcome.** Open an issue or pull request against `main`.
 
 - **Zero personal data or secrets:** never commit real trip data, names, emails, confirmation codes, tokens, or private repo references.
-- **Stay minimal and tool-agnostic:** keep the zero-build vanilla HTML/CSS/JS + pure Web API Worker design, keep `spec/PROTOCOL.md` free of prose-scraping hacks, and do not add harness- or vendor-specific instruction files.
-- **Keep spec, schemas, validator, and `example/` in sync** when changing the protocol, and bump `CACHE_NAME` in `public/sw.js` whenever modifying `public/sw.js` or any file in `CORE_ASSETS`.
+- **Stay minimal and tool-agnostic:** keep the zero-build vanilla HTML/CSS/JS + pure Web API Worker design, avoid prose-scraping hacks, and do not add harness- or vendor-specific instruction files.
+- **Propose format changes upstream** in [`shuang-liu/trip-spec`](https://github.com/shuang-liu/trip-spec), and bump `CACHE_NAME` in `public/sw.js` whenever modifying `public/sw.js` or any file in `CORE_ASSETS`.
 - **Verify and report what you tested:** run the checks above and verify light/dark themes and mobile (`320`–`412 px`) + desktop widths for zero JS errors and no horizontal overflow.

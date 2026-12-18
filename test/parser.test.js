@@ -221,15 +221,71 @@ describe('YAML 1.2 restrictions & exact source line mapping', () => {
     assert.deepEqual(trip.days.map((d) => d.title), ['Before', 'Daytime', 'Overnight']);
   });
 
-  it('parses the bundled example/ trip with zero errors and accurate booking spans', () => {
-    const files = readDirFiles(path.join(ROOT, 'example'));
+  it('parses a complete multi-day schema: 1 trip with zero errors and accurate booking spans', () => {
+    const files = {
+      'trip.yaml': [
+        'schema: 1',
+        'title: "Kansai Spring — Kyoto & Osaka"',
+        'short_title: "Kansai"',
+        'start: "2027-04-10"',
+        'end: "2027-04-12"',
+        'timezone: "Asia/Tokyo"',
+        'travelers:',
+        '  - id: alex',
+        '    name: "Alex Rivera"',
+        '  - id: sam',
+        '    name: "Sam Patel"',
+        'legs:',
+        '  - id: kyoto',
+        '    title: "Kyoto"',
+        '  - id: osaka',
+        '    title: "Osaka"',
+        ''
+      ].join('\n'),
+      'bookings.yaml': [
+        'bookings:',
+        '  - id: flight-outbound',
+        '    type: flight',
+        '    title: "Sample Air SA101"',
+        '    start: "2027-04-09T13:10"',
+        '    end: "2027-04-10T16:00"',
+        '    timezone: "America/Los_Angeles"',
+        '    end_timezone: "Asia/Tokyo"',
+        '    passengers:',
+        '      - traveler: alex',
+        '        codes:',
+        '          - label: "Ticket"',
+        '            value: "0012345678901"',
+        '  - id: stay-kyoto-inn',
+        '    type: stay',
+        '    title: "Kamo River Inn"',
+        '    start: "2027-04-10T15:00"',
+        '    end: "2027-04-12T11:00"',
+        '    codes:',
+        '      - label: "Door code"',
+        '        value: "4820#"',
+        '    laundry:',
+        '      status: available',
+        '  - id: activity-cycling',
+        '    type: activity',
+        '    status: unbooked',
+        '    title: "Morning Bike Rental"',
+        '    travelers: [sam]',
+        ''
+      ].join('\n'),
+      'days/2027-04-10.yaml': 'date: "2027-04-10"\nleg: kyoto\ntitle: "Arrive"\nbookings:\n  - flight-outbound\n  - id: stay-kyoto-inn\n    role: checkin\n',
+      'days/2027-04-11.yaml': 'date: "2027-04-11"\nleg: kyoto\ntitle: "Explore"\nbookings:\n  - id: stay-kyoto-inn\n    role: stay\nitems:\n  - time: "08:00"\n    optional: true\n    bookings: [activity-cycling]\n',
+      'days/2027-04-12.yaml': 'date: "2027-04-12"\nleg: osaka\ntitle: "Depart"\n',
+      'checklist.md': '## Before departure\n\n- [ ] Activate eSIM\n',
+      'notes/overview.md': '---\ntitle: "Overview"\norder: 10\n---\nSee [Apr 10](../days/2027-04-10.yaml).\n'
+    };
     const trip = api.parseTripBundle(files);
     assert.deepEqual(trip.errors, []);
     assert.equal(trip.schema, 1);
     assert.equal(trip.shortTitle, 'Kansai');
     assert.equal(trip.travelers.length, 2);
     assert.equal(trip.legs.length, 2);
-    assert.equal(trip.bookings.length, 5);
+    assert.equal(trip.bookings.length, 3);
     assert.equal(trip.days.length, 3);
     assert.equal(trip.notes.length, 1);
     assert.ok(trip.checklist);
@@ -241,6 +297,18 @@ describe('YAML 1.2 restrictions & exact source line mapping', () => {
     assert.match(bkLines[inn.titleLine - 1], /Kamo River Inn/);
     const out = trip.bookingMap.get('flight-outbound');
     assert.equal(out.passengers[0].codes[0].value, '0012345678901');
+  });
+
+  it('parses every example trip in TRIP_SPEC_DIR when provided', { skip: !process.env.TRIP_SPEC_DIR }, () => {
+    const exRoot = path.join(process.env.TRIP_SPEC_DIR, 'examples');
+    const dirs = fs.readdirSync(exRoot, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('.'));
+    assert.ok(dirs.length > 0, `no examples found in ${exRoot}`);
+    for (const d of dirs) {
+      const trip = api.parseTripBundle(readDirFiles(path.join(exRoot, d.name)));
+      assert.deepEqual(trip.errors, [], `errors in example ${d.name}`);
+      assert.equal(trip.schema, 1, d.name);
+      assert.ok(trip.days.length > 0, d.name);
+    }
   });
 
   it('does not crash on broken YAML and reports file:line errors while keeping valid days', () => {
