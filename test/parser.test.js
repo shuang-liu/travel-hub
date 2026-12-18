@@ -1,194 +1,257 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadParser() {
-  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  const grab = (re, label) => {
-    const m = html.match(re);
-    assert.ok(m, `${label} not found`);
-    return m[0];
-  };
-  const sliceMarkers = (a, b) => {
-    const i = html.indexOf(a);
-    const j = html.indexOf(b);
-    assert.ok(i !== -1 && j > i, `${a}..${b} not found`);
-    return html.slice(i, j);
-  };
-  const stripFn = grab(/  function stripHtmlCommentsOutsideFences\(md\) \{[\s\S]*?\n  \}/, 'stripHtmlCommentsOutsideFences');
-  const tableSep = grab(/  const TABLE_SEP_RE = [\s\S]*?function isTableSep\(line\) \{[\s\S]*?\n  \}/, 'isTableSep');
-  const parserBlock = sliceMarkers('/* @pure-parser-start */', '/* @pure-parser-end */');
-  const dayBlock = sliceMarkers('/* @pure-day-start */', '/* @pure-day-end */');
+  const yamlCode = fs.readFileSync(path.join(ROOT, 'public/vendor/yaml.min.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+  const stripMatch = html.match(/  function stripHtmlCommentsOutsideFences\(md\) \{[\s\S]*?\n  \}/);
+  assert.ok(stripMatch, 'stripHtmlCommentsOutsideFences not found');
+  const i = html.indexOf('/* @pure-parser-start */');
+  const j = html.indexOf('/* @pure-parser-end */');
+  assert.ok(i !== -1 && j > i, '@pure-parser markers not found');
+  const block = html.slice(i, j);
+  const exportsList = [
+    'isProtocolTripFile',
+    'extractTripsFromGitTree',
+    'extractTripEntriesFromGitTree',
+    'normalizeAttachmentPath',
+    'resolveTripRelativePath',
+    'collectMarkdownAttachmentPdfs',
+    'formatIsoDateDisplay',
+    'formatIsoDateTimeShort',
+    'formatIsoSpan',
+    'computeStayNight',
+    'parseYamlDoc',
+    'parseNoteDoc',
+    'parseChecklistDoc',
+    'parseTripBundle'
+  ];
   return vm.runInThisContext(
-    `(() => {\n${stripFn}\n${tableSep}\n${parserBlock}\n${dayBlock}\nreturn { parsePlan, findItinerarySec, findTaskSections, parseTimelineBullet, parseDayCardItems, extractTripsFromGitTree };\n})()`,
+    `(() => {\n${yamlCode}\n${stripMatch[0]}\n${block}\nreturn { ${exportsList.join(', ')} };\n})()`,
     { filename: 'public/index.html' }
   );
 }
 
+function readDirFiles(dir, prefix = '') {
+  const out = {};
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name.startsWith('.')) continue;
+    const rel = prefix ? `${prefix}/${ent.name}` : ent.name;
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) Object.assign(out, readDirFiles(full, rel));
+    else out[rel] = fs.readFileSync(full, 'utf8');
+  }
+  return out;
+}
+
 const api = loadParser();
 
-describe('Itinerary heading hierarchy', () => {
-  it('parses standard ## -> ### Leg -> #### Day with exact line indices', () => {
+describe('Protocol file filtering & Git tree discovery', () => {
+  it('accepts only canonical protocol paths without a filename blacklist', () => {
+    for (const ok of ['trip.yaml', 'bookings.yaml', 'checklist.md', 'days/2027-04-10.yaml', 'days/custom-slug.yaml', 'notes/overview.md', 'notes/README.md']) {
+      assert.equal(api.isProtocolTripFile(ok), true, ok);
+    }
+    for (const bad of ['plan.md', 'trip.yml', 'bookings.yml', 'AGENTS.md', 'README.md', 'restaurants.md', 'days/.hidden.yaml', 'days/a.yml', 'days/sub/a.yaml', 'notes/.hidden.md', 'notes/sub/a.md', 'notes/a.txt', 'research/a.md', 'attachments/a.pdf', '/trip.yaml']) {
+      assert.equal(api.isProtocolTripFile(bad), false, bad);
+    }
+  });
+
+  it('discovers trips strictly by trip.yaml and extracts files + attachments', () => {
+    const tree = [
+      { type: 'blob', path: 'README.md', sha: '1' },
+      { type: 'blob', path: 'tools/validate.py', sha: '2' },
+      { type: 'blob', path: 'old-trip/plan.md', sha: '3' },
+      { type: 'blob', path: '.hidden/trip.yaml', sha: '4' },
+      { type: 'blob', path: 'attachments/trip.yaml', sha: '5' },
+      { type: 'blob', path: 'kyoto/research/trip.yaml', sha: '6' },
+      { type: 'blob', path: 'kyoto/trip.yaml', sha: 'a1' },
+      { type: 'blob', path: 'kyoto/bookings.yaml', sha: 'a2' },
+      { type: 'blob', path: 'kyoto/AGENTS.md', sha: 'a3' },
+      { type: 'blob', path: 'kyoto/days/2027-04-10.yaml', sha: 'a4' },
+      { type: 'blob', path: 'kyoto/notes/food.md', sha: 'a5' },
+      { type: 'blob', path: 'kyoto/attachments/01-flight.pdf', sha: 'p1' },
+      { type: 'blob', path: 'kyoto/attachments/sub/02.pdf', sha: 'p2' },
+      { type: 'blob', path: 'alps/trip.yaml', sha: 'b1' }
+    ];
+    assert.deepEqual(api.extractTripsFromGitTree(tree), { dirs: ['alps', 'kyoto'], hasRootTrip: false });
+    assert.deepEqual(api.extractTripsFromGitTree([...tree, { type: 'blob', path: 'trip.yaml', sha: 'r' }]).hasRootTrip, true);
+    const entries = api.extractTripEntriesFromGitTree(tree, 'kyoto/');
+    assert.deepEqual(entries.files.map((f) => f.path), ['bookings.yaml', 'days/2027-04-10.yaml', 'notes/food.md', 'trip.yaml']);
+    assert.deepEqual(entries.attachments.map((a) => [a.sub, a.sha]), [['01-flight.pdf', 'p1'], ['sub/02.pdf', 'p2']]);
+  });
+});
+
+describe('Relative path resolution & attachment collection', () => {
+  it('resolves links relative to the containing file and blocks escapes/schemes', () => {
+    assert.equal(api.resolveTripRelativePath('notes/overview.md', '../attachments/a.pdf'), 'attachments/a.pdf');
+    assert.equal(api.resolveTripRelativePath('notes/overview.md', './food.md#top'), 'notes/food.md');
+    assert.equal(api.resolveTripRelativePath('days/d1.yaml', '../notes/food.md'), 'notes/food.md');
+    assert.equal(api.resolveTripRelativePath('checklist.md', './attachments/a%20b.pdf'), 'attachments/a b.pdf');
+    assert.equal(api.resolveTripRelativePath('notes/overview.md', '../../etc/passwd'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', '../other.md'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', '/abs/path.pdf'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', '//evil.example/a.pdf'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', 'javascript:alert(1)'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', 'https://example.com/a.pdf'), null);
+    assert.equal(api.resolveTripRelativePath('checklist.md', '#sec'), null);
+    assert.equal(api.normalizeAttachmentPath('attachments/../secret.pdf'), null);
+    assert.equal(api.normalizeAttachmentPath('attachments/ok.pdf'), 'attachments/ok.pdf');
+  });
+
+  it('collects attachment PDFs only from real Markdown links outside fences and inline code', () => {
     const md = [
-      '# Trip',                     // 1 (idx 0)
-      '## Itinerary',               // 2 (idx 1)
-      '### Leg 1 (4/10 – 4/11)',    // 3 (idx 2)
-      '#### 4/10 Sat · City A',     // 4 (idx 3)
-      '- 09:00 Arrive',             // 5 (idx 4)
-      '',                           // 6 (idx 5)
-      '#### 4/11 Sun · City B',     // 7 (idx 6)
-      '- 10:00 Walk',               // 8 (idx 7)
-      '### Leg 2（4/12）',          // 9 (idx 8)
-      '#### 4/12 Mon · Home',       // 10 (idx 9)
-      '- 18:00 Fly',                // 11 (idx 10)
-      '## Notes',                   // 12 (idx 11)
-      '- Tip',                      // 13 (idx 12)
+      'See [ticket](../attachments/real.pdf) and [`doc`](../attachments/code-label.pdf).',
+      'Not a link: ../attachments/prose.pdf or `[fake](../attachments/inline.pdf)`.',
+      'External: [ext](https://example.com/attachments/ext.pdf).',
+      '<!-- [commented](../attachments/comment.pdf) -->',
+      '```markdown',
+      '[fenced](../attachments/fenced.pdf)',
+      '```'
+    ].join('\n');
+    const set = new Set();
+    api.collectMarkdownAttachmentPdfs(md, 'notes/overview.md', set);
+    assert.deepEqual(Array.from(set).sort(), ['code-label.pdf', 'real.pdf']);
+  });
+});
+
+describe('ISO date formatting & stay nights (UTC, no regex scraping)', () => {
+  it('formats single, same-month, cross-month, and cross-year date spans', () => {
+    assert.deepEqual(api.formatIsoDateDisplay('2027-04-10'), { num: '04.10', sub: 'Sat', isLong: false, short: '04.10' });
+    assert.deepEqual(api.formatIsoDateDisplay('2027-04-10', '2027-04-12'), { num: '04.10–12', sub: 'Sat–Mon', isLong: false, short: '04.10–12' });
+    assert.deepEqual(api.formatIsoDateDisplay('2027-04-30', '2027-05-01'), { num: '04.30–05.01', sub: 'Fri–Sat', isLong: true, short: '04.30–05.01' });
+    assert.deepEqual(api.formatIsoDateDisplay('2027-12-31', '2028-01-02'), { num: '12.31–01.02', sub: '2027–28', isLong: true, short: '2027.12.31–2028.01.02' });
+    assert.equal(api.formatIsoSpan('2027-04-10T09:30', '2027-04-10T11:20'), '04.10 09:30 → 11:20');
+    assert.equal(api.formatIsoSpan('2027-04-09T13:10', '2027-04-10T16:00'), '04.09 13:10 → 04.10 16:00');
+    assert.equal(api.formatIsoSpan('', '2027-09-30'), 'Until 2027-09-30');
+  });
+
+  it('computes multi-night stay indices and ignores single-night or range cards', () => {
+    const stay = { type: 'stay', start: '2027-04-10T15:00', end: '2027-04-13T11:00' };
+    assert.deepEqual(api.computeStayNight(stay, '2027-04-10'), { night: 1, total: 3 });
+    assert.deepEqual(api.computeStayNight(stay, '2027-04-11'), { night: 2, total: 3 });
+    assert.deepEqual(api.computeStayNight(stay, '2027-04-12'), { night: 3, total: 3 });
+    assert.equal(api.computeStayNight(stay, '2027-04-13'), null);
+    assert.equal(api.computeStayNight(stay, '2027-04-10', '2027-04-12'), null);
+    assert.equal(api.computeStayNight({ type: 'stay', start: '2027-04-10', end: '2027-04-11' }, '2027-04-10'), null);
+  });
+});
+
+describe('YAML 1.2 restrictions & exact source line mapping', () => {
+  it('rejects anchors, aliases, explicit tags, merge keys, duplicate keys, and multi-doc', () => {
+    for (const [name, src] of [
+      ['anchor/alias', 'a: &x 1\nb: *x\n'],
+      ['tag', 'a: !custom hi\n'],
+      ['merge', '<<: { a: 1 }\n'],
+      ['dup', 'a: 1\na: 2\n'],
+      ['multidoc', 'a: 1\n---\nb: 2\n']
+    ]) {
+      const errs = [];
+      assert.equal(api.parseYamlDoc(src, 't.yaml', errs), null, name);
+      assert.ok(errs.length > 0, `${name} should emit error`);
+    }
+  });
+
+  it('maps literal block scalar lines 1:1 and preserves frontmatter line offsets', () => {
+    const dayYaml = [
+      'date: "2027-04-10"',       // 1
+      'title: "Day One"',         // 2
+      'items:',                   // 3
+      '  - time: "07:45"',        // 4
+      '    highlight: true',      // 5
+      '    notes: | # prose',     // 6
+      '      First paragraph.',   // 7
+      '',                         // 8
+      '      - Sub bullet.',      // 9
+      '  - notes: >',             // 10
+      '      Folded one',         // 11
+      '      folded two',         // 12
       ''
     ].join('\n');
-    const parsed = api.parsePlan(md);
-    const itin = api.findItinerarySec(parsed);
-    assert.equal(itin.headingMode, 'standard');
-    assert.deepEqual(itin.groups.map((g) => [g.shortLabel, g.lineIdx]), [['Leg 1', 2], ['Leg 2', 8]]);
-    assert.deepEqual(itin.h3s.map((d) => [d.title, d.groupIdx, d.lineIdx, d.lastContentIdx, d.endIdx]), [
-      ['4/10 Sat · City A', 0, 3, 4, 5],
-      ['4/11 Sun · City B', 0, 6, 7, 7],
-      ['4/12 Mon · Home', 1, 9, 10, 10]
+    const noteMd = [
+      '---',                      // 1
+      'title: "Food Guide"',      // 2
+      'short_title: "Food"',      // 3
+      'order: 5',                 // 4
+      '---',                      // 5
+      'Intro line.',              // 6
+      '',                         // 7
+      '## Dinner',                // 8
+      '- Ramen spot',             // 9
+      ''
+    ].join('\n');
+    const trip = api.parseTripBundle({
+      'trip.yaml': 'schema: 1\ntitle: "T"\nfuture_field: "ignored"\n',
+      'days/d.yaml': dayYaml,
+      'notes/food.md': noteMd
+    });
+    assert.deepEqual(trip.errors, []);
+    const [it0, it1] = trip.days[0].items;
+    assert.equal(it0.lineStart, 4);
+    assert.equal(it0.lineEnd, 9);
+    assert.deepEqual(it0.notes.lines.map((l) => [l.ln, l.line]), [
+      [7, 'First paragraph.'],
+      [8, ''],
+      [9, '- Sub bullet.']
     ]);
+    assert.equal(it1.notes.isLiteral, false);
+    assert.deepEqual([it1.notes.lines[0].ln, it1.notes.lines[0].lnEnd], [10, 12]);
+
+    const doc = trip.notes[0];
+    assert.equal(doc.title, 'Food Guide');
+    assert.equal(doc.shortTitle, 'Food');
+    assert.equal(doc.order, 5);
+    assert.equal(doc.introLines[0].ln, 6);
+    assert.equal(doc.sections[0].lineIdx + 1, 8);
+    assert.equal(doc.sections[0].lines[0].ln, 9);
   });
 
-  it('parses flat ### Day when there are no legs', () => {
-    const md = '# Trip\n## Itinerary\n### 4/10 · One\n- A\n### 4/11 · Two\n- B\n';
-    const itin = api.findItinerarySec(api.parsePlan(md));
-    assert.equal(itin.headingMode, 'flat');
-    assert.equal(itin.groups.length, 0);
-    assert.deepEqual(itin.h3s.map((d) => [d.title, d.groupIdx]), [['4/10 · One', -1], ['4/11 · Two', -1]]);
+  it('sorts overlapping start-date cards by (date, order, end_date, filename)', () => {
+    const trip = api.parseTripBundle({
+      'trip.yaml': 'schema: 1\ntitle: "T"\n',
+      'days/b-flight.yaml': 'date: "2027-05-03"\nend_date: "2027-05-04"\ntitle: "Overnight"\n',
+      'days/z-day.yaml': 'date: "2027-05-03"\ntitle: "Daytime"\n',
+      'days/a-early.yaml': 'date: "2027-05-03"\norder: -1\ntitle: "Before"\n'
+    });
+    assert.deepEqual(trip.days.map((d) => d.title), ['Before', 'Daytime', 'Overnight']);
   });
 
-  it('keeps backwards compatibility with legacy inverted #### Leg -> ### Day', () => {
-    const md = '# Trip\n## 每日行程\n#### 南岛（1/13）\n### 1/13 · SFO → CHC\n- **Flight:** XX1\n#### 北岛（1/29）\n### 1/29 · AKL\n- 10:00 Land\n';
-    const itin = api.findItinerarySec(api.parsePlan(md));
-    assert.equal(itin.headingMode, 'legacy-inverted');
-    assert.deepEqual(itin.groups.map((g) => g.shortLabel), ['南岛', '北岛']);
-    assert.deepEqual(itin.h3s.map((d) => [d.title, d.groupIdx]), [['1/13 · SFO → CHC', 0], ['1/29 · AKL', 1]]);
+  it('parses the bundled example/ trip with zero errors and accurate booking spans', () => {
+    const files = readDirFiles(path.join(ROOT, 'example'));
+    const trip = api.parseTripBundle(files);
+    assert.deepEqual(trip.errors, []);
+    assert.equal(trip.schema, 1);
+    assert.equal(trip.shortTitle, 'Kansai');
+    assert.equal(trip.travelers.length, 2);
+    assert.equal(trip.legs.length, 2);
+    assert.equal(trip.bookings.length, 5);
+    assert.equal(trip.days.length, 3);
+    assert.equal(trip.notes.length, 1);
+    assert.ok(trip.checklist);
+    assert.deepEqual(trip.bookingDays.get('stay-kyoto-inn').map((d) => d.date), ['2027-04-10', '2027-04-11']);
+    const inn = trip.bookingMap.get('stay-kyoto-inn');
+    assert.equal(inn.laundry.status, 'available');
+    assert.equal(inn.codes.find((c) => c.label === 'Door code').value, '4820#');
+    const bkLines = files['bookings.yaml'].split('\n');
+    assert.match(bkLines[inn.titleLine - 1], /Kamo River Inn/);
+    const out = trip.bookingMap.get('flight-outbound');
+    assert.equal(out.passengers[0].codes[0].value, '0012345678901');
   });
 
-  it('handles empty draft headings and standalone ungrouped ### day alongside legs', () => {
-    const emptyStd = api.findItinerarySec(api.parsePlan('# T\n## Itinerary\n### Leg 1\n#### 4/10\n'));
-    assert.equal(emptyStd.headingMode, 'standard');
-    assert.equal(emptyStd.groups.length, 1);
-    assert.equal(emptyStd.h3s.length, 1);
-
-    const mixed = api.findItinerarySec(api.parsePlan('# T\n## Itinerary\n### 4/9 · Pre\n- Pack\n### Leg 1\n#### 4/10 · Go\n- Fly\n'));
-    assert.equal(mixed.headingMode, 'standard');
-    assert.deepEqual(mixed.h3s.map((d) => [d.title, d.groupIdx]), [['4/9 · Pre', -1], ['4/10 · Go', 0]]);
-  });
-
-  it('leaves Checklist ### grouping untouched', () => {
-    const md = '# T\n## Itinerary\n### Leg 1\n#### 4/10\n- Go\n## Checklist\n### Pre\n- [ ] Passport\n';
-    const parsed = api.parsePlan(md);
-    const tasks = api.findTaskSections(parsed);
-    assert.equal(tasks.length, 1);
-    assert.equal(tasks[0].h3s[0].title, 'Pre');
-    assert.equal(tasks[0].h3s[0].tasks.length, 1);
-  });
-});
-
-describe('Timeline bullet time parsing', () => {
-  it('preserves full time ranges and approximate markers', () => {
-    assert.deepEqual(api.parseTimelineBullet('- 约 17:00–19:00 晚餐'), {
-      timeLabel: '~17:00', timeEnd: '–19:00', hasAmPm: false, rest: '晚餐', isStar: false
+  it('does not crash on broken YAML and reports file:line errors while keeping valid days', () => {
+    const trip = api.parseTripBundle({
+      'trip.yaml': 'schema: 1\ntitle: "T"\n',
+      'days/good.yaml': 'date: "2027-04-10"\ntitle: "Good"\nbookings: [missing-id]\n',
+      'days/bad.yaml': 'date: "2027-04-11"\ntitle: [unclosed\n'
     });
-    assert.deepEqual(api.parseTimelineBullet('- 09:00 - 11:30 ★Gallery'), {
-      timeLabel: '09:00', timeEnd: '–11:30', hasAmPm: false, rest: '★Gallery', isStar: true
-    });
-    assert.deepEqual(api.parseTimelineBullet('- 17:00~19:00散步'), {
-      timeLabel: '17:00', timeEnd: '–19:00', hasAmPm: false, rest: '散步', isStar: false
-    });
-    assert.deepEqual(api.parseTimelineBullet('- 15:30 前到码头'), {
-      timeLabel: '15:30', timeEnd: '', hasAmPm: false, rest: '前到码头', isStar: false
-    });
-  });
-
-  it('preserves AM/PM without swallowing words like Amsterdam', () => {
-    assert.deepEqual(api.parseTimelineBullet('- 9:30am–11:00 AM Tour'), {
-      timeLabel: '9:30 AM', timeEnd: '–11:00 AM', hasAmPm: true, rest: 'Tour', isStar: false
-    });
-    assert.deepEqual(api.parseTimelineBullet('- 9:30-11:00 pm Stargazing'), {
-      timeLabel: '9:30', timeEnd: '–11:00 PM', hasAmPm: true, rest: 'Stargazing', isStar: false
-    });
-    assert.deepEqual(api.parseTimelineBullet('- 10:00 Amsterdam walk'), {
-      timeLabel: '10:00', timeEnd: '', hasAmPm: false, rest: 'Amsterdam walk', isStar: false
-    });
-    assert.deepEqual(api.parseTimelineBullet('- 10:00:30 timestamp'), {
-      timeLabel: '·', timeEnd: '', hasAmPm: false, rest: '10:00:30 timestamp', isStar: false
-    });
-    assert.equal(api.parseTimelineBullet('- 17:00–19:00').rest, '17:00–19:00');
-  });
-});
-
-describe('Day card sub-bullets and pipe tables', () => {
-  it('attaches indented sub-bullets to route, pass, and timeline items and preserves table order', () => {
-    const raw = [
-      '- **Route:** A → B',
-      '  - Drive ~2h via coast',
-      '- **Stay:** Harbor Inn',
-      '  - 🧺 Free laundry',
-      '    - Detergent included',
-      '- 09:00 Ferry',
-      '  - Arrive 08:40',
-      '  1. Board early',
-      '',
-      '| Opt | Time |',
-      '| --- | ---: |',
-      '| A | 10:00 |',
-      '| B | 11:00 |',
-      '',
-      '- 14:00 Return'
-    ].map((line, i) => ({ idx: i + 10, line }));
-    const { routeObj, passes, bodyBlocks } = api.parseDayCardItems(raw);
-    assert.equal(routeObj.children.length, 1);
-    assert.equal(routeObj.children[0].idx, 11);
-    assert.equal(passes.length, 1);
-    assert.equal(passes[0].children.length, 2);
-    assert.deepEqual(bodyBlocks.map((b) => b.type), ['tl', 'table', 'tl']);
-    assert.equal(bodyBlocks[0].items[0].children.length, 2);
-    assert.equal(bodyBlocks[1].hdrLn, 20);
-    assert.deepEqual(bodyBlocks[1].rows.map((r) => r.ln), [22, 23]);
-    assert.equal(bodyBlocks[2].items[0].idx, 24);
-  });
-
-  it('does not treat a bullet containing | without a separator row as a table', () => {
-    const raw = [
-      { idx: 0, line: '- 10:00 Option A | Option B' },
-      { idx: 1, line: '- 12:00 Lunch' }
-    ];
-    const { bodyBlocks } = api.parseDayCardItems(raw);
-    assert.deepEqual(bodyBlocks.map((b) => b.type), ['tl']);
-    assert.equal(bodyBlocks[0].items.length, 2);
-  });
-});
-
-describe('Git tree trip discovery', () => {
-  it('detects only top-level non-dot directories containing plan.md and tracks root plan.md', () => {
-    const tree = [
-      { path: 'README.md', type: 'blob' },
-      { path: 'schemas/trip.schema.json', type: 'blob' },
-      { path: 'tools/check.py', type: 'blob' },
-      { path: '.github/plan.md', type: 'blob' },
-      { path: 'attachments/plan.md', type: 'blob' },
-      { path: 'japan-2027/plan.md', type: 'blob' },
-      { path: 'japan-2027/research/plan.md', type: 'blob' },
-      { path: 'alps-2028/plan.md', type: 'blob' },
-      { path: 'fake-dir/plan.md', type: 'tree' }
-    ];
-    assert.deepEqual(api.extractTripsFromGitTree(tree), {
-      dirs: ['alps-2028', 'japan-2027'],
-      hasRootTrip: false
-    });
-    assert.deepEqual(api.extractTripsFromGitTree([...tree, { path: 'plan.md', type: 'blob' }]), {
-      dirs: ['alps-2028', 'japan-2027'],
-      hasRootTrip: true
-    });
+    assert.equal(trip.days.length, 1);
+    assert.equal(trip.days[0].title, 'Good');
+    assert.ok(trip.errors.some((e) => e.file === 'days/bad.yaml'));
+    assert.ok(trip.errors.some((e) => e.file === 'days/good.yaml' && e.message.includes('missing-id')));
   });
 });

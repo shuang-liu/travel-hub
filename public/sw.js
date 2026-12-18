@@ -1,6 +1,7 @@
-const CACHE_NAME = 'travel-hub-v21';
+const CACHE_NAME = 'travel-hub-v22';
 const CORE_ASSETS = [
   './',
+  './vendor/yaml.min.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
