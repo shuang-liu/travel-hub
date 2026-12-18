@@ -31,7 +31,7 @@ The file-format specification, JSON Schemas, reference validator (`trip-validate
    - **iPhone / iPad:** tap **Share → Add to Home Screen** *first*, then launch the installed app before signing in — Safari tabs and installed PWAs do not share cookies or storage.
 3. **Sign in with GitHub** in **Sync**. Travel Hub uses a GitHub App with **`Contents: Read-only`**, **`Issues: Read and write`**, and **`Metadata: Read-only`**, scoped only to the repositories where you install it. Public repos also work without signing in for manual **Pull** and reading comments.
 
-**Without GitHub:** tap **Open local folder** in **Sync** and choose a directory containing `trip.yaml`.
+**Without GitHub:** tap **Open local folder** in **Sync** and choose a directory containing `trip.yaml`, or run the read-only local preview server (`npm run preview -- path/to/your-trip`).
 
 ## Self-hosting (Cloudflare Workers + GitHub App)
 
@@ -88,10 +88,13 @@ travel-hub/
 │   ├── manifest.webmanifest   # PWA manifest
 │   └── icon*.{svg,png}, apple-touch-icon.png
 ├── worker/index.js            # Stateless GitHub App OAuth 2.0 + PKCE Worker
+├── tools/preview.mjs          # Read-only local preview server for any trip folder
 ├── test/
 │   ├── auth.test.js           # Worker auth tests
 │   ├── comments.test.js       # Permalink & diff line-mapping tests
-│   └── parser.test.js         # Protocol parser & line-number tests
+│   ├── parser.test.js         # Protocol parser & line-number tests
+│   └── preview.test.js        # Local preview server tests
+├── .github/workflows/ci.yml   # Syntax checks & tests (incl. trip-spec examples)
 ├── wrangler.jsonc
 ├── package.json
 └── .dev.vars.example
@@ -105,6 +108,18 @@ npm test
 # Optional: also parse all example trips from a local trip-spec checkout
 TRIP_SPEC_DIR=../trip-spec npm test
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm run check` and `npm test` against `shuang-liu/trip-spec@v0.1.0` on every pull request and push to `main`.
+
+Preview any local trip folder (live uncommitted edits to both `public/` and the trip directory, loopback-only, read-only, `Cache-Control: no-store`, production `_headers` CSP, no-op service worker, auth/comments disabled):
+
+```bash
+npm run preview -- ../trip-spec/examples/kansai
+# Use a separate --port to preview another trip with isolated browser storage
+npm run preview -- path/to/another-trip --port 8788
+```
+
+*(Avoid clicking **Open local folder** inside a preview tab — it writes to IndexedDB and shadows live disk reloads on that port. Opened PDFs are also cached in IndexedDB per port.)*
 
 Run the Worker + static assets locally (copy `.dev.vars.example` to `.dev.vars` and add `http://localhost:8787/auth/callback` to a dev GitHub App):
 

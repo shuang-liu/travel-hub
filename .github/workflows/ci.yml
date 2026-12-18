@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out trip-spec examples
+        uses: actions/checkout@v4
+        with:
+          repository: shuang-liu/trip-spec
+          ref: v0.1.0
+          path: .trip-spec
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: npm run check
+      - name: Run tests (including trip-spec examples)
+        env:
+          TRIP_SPEC_DIR: ${{ github.workspace }}/.trip-spec
+        run: npm test

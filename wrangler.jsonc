@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    // Keep "none" (not "single-page-application") so a missing ./plan.md returns 404.
+    // Keep "none" (not "single-page-application") so missing files return 404.
     "not_found_handling": "none",
     "run_worker_first": ["/auth/*"]
   }
