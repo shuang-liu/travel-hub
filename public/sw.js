@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-hub-v18';
+const CACHE_NAME = 'travel-hub-v19';
 const CORE_ASSETS = [
   './',
   './manifest.webmanifest',

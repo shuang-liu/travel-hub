@@ -1181,7 +1181,7 @@
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text-secondary);
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -1197,20 +1197,12 @@
   td.cmt-td-host > .cmt-row-btn { top: 4px; right: 4px; }
   .cmt-row-btn svg { width: 13px; height: 13px; display: block; }
   .cmt-row-btn:hover { color: var(--accent); border-color: var(--accent); }
-  body:not(.has-repo) .cmt-row-btn { display: none; }
   @media (hover: hover) and (pointer: fine) {
+    body.has-repo .cmt-row-btn { display: inline-flex; }
     [data-cmt-item]:not(tr):hover > .cmt-row-btn,
     tr[data-cmt-item]:hover > td.cmt-td-host > .cmt-row-btn,
     .cmt-row-btn:focus-visible { opacity: 1; pointer-events: auto; }
   }
-  body.annotate-mode.has-repo .cmt-row-btn { opacity: 1; pointer-events: auto; border-color: var(--accent); color: var(--accent-text); }
-  body.annotate-mode.has-repo .tl-row[data-cmt-item] .tl-body,
-  body.annotate-mode.has-repo .pass-row[data-cmt-item] .pass-text,
-  body.annotate-mode.has-repo .route-line[data-cmt-item],
-  body.annotate-mode.has-repo .task-row[data-cmt-item] .task-text,
-  body.annotate-mode.has-repo .md-prose [data-cmt-item]:not(tr):not(li) { padding-right: 28px; }
-  body.annotate-mode.has-repo .md-prose li[data-cmt-item] > .li-text { display: block; padding-right: 28px; }
-  body.annotate-mode.has-repo td.cmt-td-host { padding-right: 30px; }
 
   .cmt-sel-btn {
     position: fixed;
@@ -1331,6 +1323,27 @@
     overflow-wrap: anywhere;
   }
   .cmt-quote-box.is-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cmt-quote-box.has-clear { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; padding-right: 5px; }
+  .cmt-quote-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .cmt-quote-clear {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: -3px -2px -3px 0;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .cmt-quote-clear:hover { background: var(--hl-hover); color: var(--text); }
   .cmt-card-snippet { font-size: 12.8px; color: var(--text); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .cmt-card-foot { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); gap: 6px; }
   .cmt-msg { padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -1552,8 +1565,7 @@
     cmtDraft: null,
     cmtReplyDrafts: new Map(),
     cmtReplyError: '',
-    cmtReplyBusy: false,
-    annotateMode: false
+    cmtReplyBusy: false
   };
   let pullInFlight = null;
   let commentsInFlight = null;
@@ -1564,6 +1576,8 @@
   let lastBranchesFetchAt = 0;
   let pendingSelection = null;
   let selTimer = null;
+  let pressingSelBtn = false;
+  let selPressResetTimer = null;
 
   function openVaultDb() {
     return new Promise((resolve, reject) => {
@@ -2133,8 +2147,6 @@
     state.cmtReplyError = '';
     state.cmtActiveNum = null;
     state.cmtView = 'list';
-    state.annotateMode = false;
-    document.body.classList.remove('annotate-mode');
     if (state.cmtDrawerOpen) closeCommentsDrawer();
     lastPullAt = 0;
     lastCommentsFetchAt = 0;
@@ -3659,7 +3671,7 @@
         const clone = document.documentElement.cloneNode(true);
         clone.removeAttribute('data-theme');
         const bodyEl = clone.querySelector('body');
-        if (bodyEl) bodyEl.classList.remove('cmt-open', 'annotate-mode', 'has-repo');
+        if (bodyEl) bodyEl.classList.remove('cmt-open', 'has-repo');
         const mainEl = clone.querySelector('#appMain');
         if (mainEl) mainEl.innerHTML = '';
         const drEl = clone.querySelector('#cmtDrawer');
@@ -5171,11 +5183,6 @@
       }
     }
   }
-  function setAnnotateMode(on) {
-    state.annotateMode = !!on;
-    document.body.classList.toggle('annotate-mode', state.annotateMode);
-    if (state.tab !== 'sync') render();
-  }
   function explainIssueWriteError(status) {
     if (status === 401) return 'Please sign in with GitHub in the Sync tab first.';
     if (status === 403) return 'Permission denied — make sure the GitHub App has Issues: Read and write on this repo.';
@@ -5439,7 +5446,7 @@
             <span class="cmt-tag is-wrap">${escapeHtml(d.lineStart ? (d.sectionTitle || d.file) : 'General')}</span>
             ${refTag ? `<span class="cmt-tag is-mono is-wrap">${escapeHtml(refTag)}</span>` : ''}
           </div>
-          ${d.quote ? `<div class="cmt-quote-box">${escapeHtml(d.quote)}</div>` : ''}
+          ${d.quote ? `<div class="cmt-quote-box has-clear"><span class="cmt-quote-txt">${escapeHtml(d.quote)}</span><button type="button" class="cmt-quote-clear" id="cmtClearQuoteBtn" title="${d.lineStart ? 'Remove quote (keep line anchor)' : 'Remove quote'}" aria-label="Remove quote">&times;</button></div>` : ''}
           ${login ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Posting as <strong>@${escapeHtml(login)}</strong></div>` : ''}
           <textarea id="cmtComposeText" class="cmt-ta" style="min-height:110px" placeholder="Ask a question or request a change… (Markdown supported)">${escapeHtml(d.body)}</textarea>
           ${d.error ? `<div class="cmt-err">${escapeHtml(d.error)}</div>` : ''}
@@ -5460,6 +5467,14 @@
           state.cmtDraft.shortSection = '';
           state.cmtDraft.sectionTitle = 'General';
           state.cmtDraft.error = '';
+          renderCommentsDrawer({ preserveInput: true });
+        };
+      }
+      const clearQuoteBtn = drawer.querySelector('#cmtClearQuoteBtn');
+      if (clearQuoteBtn) {
+        clearQuoteBtn.onclick = () => {
+          if (!state.cmtDraft) return;
+          state.cmtDraft.quote = '';
           renderCommentsDrawer({ preserveInput: true });
         };
       }
@@ -5571,10 +5586,7 @@
             <button type="button" class="cmt-tab${state.cmtFilter === 'open' ? ' active' : ''}" data-f="open">Open (${openList.length})</button>
             <button type="button" class="cmt-tab${state.cmtFilter === 'closed' ? ' active' : ''}" data-f="closed">Resolved (${closedList.length})</button>
           </div>
-          <div style="display:inline-flex;gap:5px">
-            <button type="button" class="btn sm" id="cmtPickBtn">${state.annotateMode ? 'Done picking' : 'Pick a line'}</button>
-            <button type="button" class="btn solid sm" id="cmtNewGenBtn">+ New</button>
-          </div>
+          <button type="button" class="btn solid sm" id="cmtNewGenBtn">+ New</button>
         </div>
         <div class="cmt-d-body">
           ${renderAccessNoticeHtml()}
@@ -5623,7 +5635,7 @@
             <div class="cmt-empty">
               ${state.cmtFilter === 'closed'
                 ? 'No resolved comments yet.'
-                : 'No open comments.<br>Hover a line, tap <strong>Pick a line</strong>, or select text to quote and comment.'}
+                : 'No open comments.<br>Select any text to comment on a line (or hover a line on desktop).'}
             </div>
           `}
         </div>
@@ -5637,13 +5649,6 @@
       drawer.querySelectorAll('.cmt-tab').forEach((b) => {
         b.onclick = () => { state.cmtFilter = b.dataset.f; renderCommentsDrawer(); };
       });
-      drawer.querySelector('#cmtPickBtn').onclick = () => {
-        const next = !state.annotateMode;
-        if (next && state.tab === 'sync') switchTab('itinerary');
-        setAnnotateMode(next);
-        if (next && window.innerWidth < 1180) closeCommentsDrawer();
-        else renderCommentsDrawer();
-      };
       drawer.querySelector('#cmtNewGenBtn').onclick = () => {
         openCommentComposer(null, true);
       };
@@ -5670,6 +5675,7 @@
     pendingSelection = null;
   }
   function updateSelectionBtn() {
+    if (pressingSelBtn) return;
     const btn = document.getElementById('cmtSelBtn');
     if (!btn) return;
     if (!(getGhCfg().repo || '').trim() || state.tab === 'sync') { hideSelectionBtn(); return; }
@@ -5687,7 +5693,7 @@
     const span = rangeLineSpan(range, secStart);
     if (!span) { hideSelectionBtn(); return; }
     const quote = extractRangeQuote(range);
-    if (quote.length < 2) { hideSelectionBtn(); return; }
+    if (!quote) { hideSelectionBtn(); return; }
     const file = secStart.dataset.cmtFile || 'plan.md';
 
     pendingSelection = {
@@ -6155,17 +6161,6 @@
       main.appendChild(banner);
     }
 
-    if (state.tab !== 'sync' && cfg.repo && state.annotateMode) {
-      const ab = document.createElement('div');
-      ab.className = 'branch-banner';
-      ab.innerHTML = `<span>Comment mode — tap any line's bubble to comment (or select text to quote).</span><button type="button" class="ghost-btn">Done</button>`;
-      ab.querySelector('button').onclick = () => {
-        setAnnotateMode(false);
-        if (state.cmtDrawerOpen) renderCommentsDrawer();
-      };
-      main.appendChild(ab);
-    }
-
     const allMd = state.docs.length ? [state.md, ...state.docs.map((d) => d.md)].join('\n') : state.md;
 
     if (state.query && state.tab !== 'sync') {
@@ -6304,12 +6299,30 @@
   };
   document.getElementById('cmtBackdrop').onclick = closeCommentsDrawer;
   const cmtSelBtn = document.getElementById('cmtSelBtn');
+  const beginSelBtnPress = () => {
+    pressingSelBtn = true;
+    clearTimeout(selTimer);
+    clearTimeout(selPressResetTimer);
+  };
+  const endSelBtnPress = (delayMs) => {
+    if (!pressingSelBtn) return;
+    clearTimeout(selPressResetTimer);
+    selPressResetTimer = setTimeout(() => {
+      pressingSelBtn = false;
+      updateSelectionBtn();
+    }, delayMs);
+  };
   ['mousedown', 'pointerdown'].forEach((ev) => {
-    cmtSelBtn.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); });
+    cmtSelBtn.addEventListener(ev, (e) => { beginSelBtnPress(); e.preventDefault(); e.stopPropagation(); });
   });
+  cmtSelBtn.addEventListener('touchstart', beginSelBtnPress, { passive: true });
+  window.addEventListener('pointerup', () => endSelBtnPress(250), { passive: true });
+  window.addEventListener('pointercancel', () => endSelBtnPress(0), { passive: true });
   cmtSelBtn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    clearTimeout(selPressResetTimer);
+    pressingSelBtn = false;
     const anchor = pendingSelection;
     hideSelectionBtn();
     try { window.getSelection()?.removeAllRanges(); } catch (_) {}
@@ -6339,7 +6352,6 @@
     } else if (e.key === 'Escape') {
       if (cmtSelBtn.classList.contains('show')) hideSelectionBtn();
       else if (state.cmtDrawerOpen) closeCommentsDrawer();
-      else if (state.annotateMode) setAnnotateMode(false);
     }
   });
 
