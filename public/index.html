@@ -1121,6 +1121,8 @@
   }
   .cmt-day-pill:hover { background: var(--hl-hover); }
   .cmt-day-pill svg { width: 11px; height: 11px; display: block; }
+  .day-card.open > .day-head .cmt-day-pill { display: none; }
+  .day-card.open > .day-head .head-badges:not(:has(> :not(.cmt-day-pill))) { display: none; }
   @media (max-width: 460px) { .cmt-day-pill { padding: 2px 5px; font-size: 10.5px; } }
   .cmt-outdated-bar { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 8px; }
   .section-card > .cmt-outdated-bar { margin: 8px 15px 0; }
@@ -4964,6 +4966,7 @@
     }
 
     for (const [el, list] of sectionThreads.entries()) {
+      if (!el.classList.contains('day-card')) continue;
       const unread = list.some((t) => isThreadUnread(t));
       const pill = document.createElement('button');
       pill.type = 'button';
@@ -4984,7 +4987,6 @@
       const headRight = el.querySelector(':scope > .day-head .head-right');
       if (headBadges) headBadges.appendChild(pill);
       else if (headRight) headRight.insertBefore(pill, headRight.querySelector('.chev') || null);
-      else el.querySelector(':scope > .section-head')?.appendChild(pill);
     }
 
     for (const [el, items] of sectionBarItems.entries()) {
