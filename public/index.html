@@ -713,7 +713,8 @@
   .section-sub { padding: 6px 15px 4px; border-bottom: 1px solid var(--border); }
   .section-sub:last-child { border-bottom: none; }
   .task-sub { margin-top: 3px; }
-  .task-sub .md-prose.is-compact { font-size: 12.8px; color: var(--text-secondary); }
+  .task-sub .md-prose.is-compact { font-size: inherit; line-height: inherit; color: inherit; }
+  .task-sub.is-note .md-prose.is-compact { font-size: 12.8px; line-height: 1.52; color: var(--text-secondary); }
   .task-sub .md-prose.is-compact ul,
   .task-sub .md-prose.is-compact ol { margin: 2px 0; padding-left: 17px; }
   .task-sub .md-prose.is-compact li { margin: 2px 0; }
@@ -4120,7 +4121,7 @@
         for (const cp of renderContactParts(b.contact)) meta.push(cp);
         const soloTag = (b.travelers.length && (!trip.travelers.length || b.travelers.length < trip.travelers.length))
           ? ` <span class="bk-tag">${escapeHtml(b.travelers.map((id) => trip.travelerMap.get(id)?.shortName || id).join(', '))}</span>` : '';
-        const notesHtml = b.notes ? `<div class="task-sub">${renderMarkdownLines(b.notes.lines, { commentable: true, compact: true, baseFile: 'bookings.yaml' })}</div>` : '';
+        const notesHtml = b.notes ? `<div class="task-sub is-note">${renderMarkdownLines(b.notes.lines, { commentable: true, compact: true, baseFile: 'bookings.yaml' })}</div>` : '';
         return `<div class="task-row${b.notes ? ' has-sub' : ''}" data-cmt-file="bookings.yaml" data-cmt-short="${escapeHtml(shortLbl)}" data-cmt-sec-title="${escapeHtml(b.title)}" data-booking-id="${escapeHtml(b.id)}" data-booking-inst="tobook:${escapeHtml(b.id)}" data-cmt-item="1"${formatLineAttr(b.lineStart, b.lineEnd)}><span class="task-check" role="img" aria-label="To book"></span><div class="task-text"><div class="task-main">${renderBookingTitleHtml(b, false)}${soloTag}${renderDayJumpHtml(b.id, trip)}${meta.length ? `<div class="bk-meta-line">${meta.join(BK_SEP)}</div>` : ''}</div>${notesHtml}</div>${ROW_BTN_HTML}</div>`;
       }).join('')}</div>`;
       main.appendChild(card);
