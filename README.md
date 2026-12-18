@@ -9,8 +9,8 @@ This repository holds only the **public UI shell** (`public/`) and a tiny, state
 - **Itinerary:** collapsible day cards (collapsed by default, with **Expand all** / **Collapse all**), optional multi-leg filter pills and dividers, structured pass rows, `🧺 Laundry` / `🧺 Tight` header badges, and a timeline with `★` priority highlights.
 - **Checklist:** grouped `- [ ]` / `- [x]` items rendered as display-only status marks (read-only).
 - **Notes & sibling docs:** an overview card from leading `>` blockquotes, all remaining `##` sections of `plan.md`, plus automatic in-app pill tabs for sibling `*.md` reference files in the trip folder (with pipe tables, subheadings, nested lists, blockquotes, horizontal rules, and fenced code blocks).
-- **Optional inline comments (GitHub Issues):** highlight any text, hover a line, or tap **Pick a line** to anchor a comment thread on Itinerary, Checklist, Notes, or sibling docs (including table rows). Threads render as inline highlights with reply counts, unread dots, drift/outdated-quote indicators, a side-by-side drawer on wide screens (`≥1180 px`) or bottom sheet on mobile (`<760 px`), **Resolve** / **Reopen**, and **Copy** / **Copy open** Markdown export. Trip files stay untouched (`Contents: Read-only`).
-- **GitHub App sign-in & offline export:** sign in with GitHub (OAuth 2.0 + PKCE, per-user identity, no personal access tokens), auto-discover installed repositories, switch trips and branches, inspect last-synced `branch · sha · time`, open a local `.md` file, download the active `.md`, or **Export Offline .html** (bundles the shell, active `plan.md`, cached sibling `*.md` docs, and cached PDFs as base64 into one standalone file, with no credentials).
+- **Optional line-level comments (GitHub Issues):** hover a line, tap **Pick a line**, or select text to quote and anchor a comment thread to an exact `(commit SHA, file, line)` GitHub permalink on Itinerary, Checklist, Notes, or sibling docs (including table rows). Threads are stored as plain `trip:<trip-id>` issues (no custom comment label or hidden HTML metadata) and forward-mapped onto the active commit via Git diffs — untouched lines shift automatically, edited/deleted lines are marked **Outdated**, and freeform issues without a permalink appear under **General**. Includes reply counts, unread dots, a side-by-side drawer on wide screens (`≥1180 px`) or bottom sheet on mobile (`<760 px`), **Resolve** / **Reopen**, and **Copy** / **Copy open** Markdown export. Trip files stay untouched (`Contents: Read-only`).
+- **GitHub App sign-in & offline export:** sign in with GitHub (OAuth 2.0 + PKCE, per-user identity, no personal access tokens), auto-discover installed repositories, switch trips and branches, inspect last-synced `branch · commit sha · time`, open a local `.md` file, download the active `.md`, or **Export Offline .html** (bundles the shell, active `plan.md`, cached sibling `*.md` docs, and cached PDFs as base64 into one standalone file, with no credentials).
 - **Inline helpers:** backtick `` `tokens` `` become tap/click-to-copy chips (`Enter`/`Space` accessible); `./attachments/<file>.pdf` links open cached PDFs in a new tab (or download via `data:` URI from a `null`-origin standalone export); `tel:` links render as phone pills; links to `plan.md` or sibling `*.md` docs open directly in-app.
 - **Search & themes:** live case-insensitive search across Itinerary, Checklist, Notes, and sibling docs — preserving table headers above matching rows (press `/` to focus); **Light** (warm paper), **Auto** (follows system), and **Dark** themes.
 - **Bilingual parsing:** English UI with parser support for both English and Chinese section headings, pass labels, and time markers.
@@ -62,14 +62,16 @@ Travel Hub supports three ways to load trip files (repository contents are alway
 
 1. **GitHub repository (remote sync):** a public or private repository on `github.com`, identified as `owner/repo` (only `https://api.github.com` is supported; other Git hosts are not queried). When signed in via the GitHub App, the browser attaches the short-lived user access token (`ghu_`, held in memory only) as `Authorization: Bearer <token>` and refreshes/retries once on HTTP `401`. For repo discovery and contents, only these `GET` endpoints are called:
    - `GET /user/installations?per_page=100&page={n}` and `GET /user/installations/{installation_id}/repositories?per_page=100&page={n}` (signed in only, paginated up to 10 pages via `Link: rel="next"`) — repository picker discovery.
+   - `GET /repos/{owner}/{repo}/commits/{ref}` (`Accept: application/vnd.github.sha`, `{ref}` passed through `encodeURIComponent`) — resolves the active branch, tag, or SHA to an exact 40-character `{commit_sha}` at the start of every pull so `plan.md`, sibling docs, and PDFs are fetched atomically at one snapshot (and silent auto-pulls skip re-fetching `plan.md` and sibling docs when `{commit_sha}` is unchanged).
    - `GET /repos/{owner}/{repo}/contents?ref={ref}` (no trailing slash; `Accept: application/vnd.github+json`) — trip discovery.
    - `GET /repos/{owner}/{repo}/branches?per_page=100` (`Accept: application/vnd.github+json`) — branch list (first 100 branches, unpaginated).
-   - `GET /repos/{owner}/{repo}/contents/{prefix}plan.md?ref={ref}` (`Accept: application/vnd.github+json`) — reads `sha` and inline base64 `content` (so `plan.md` must be small enough for the Contents API to return `content` inline).
-   - `GET /repos/{owner}/{repo}/contents/{trip-id}?ref={ref}` (or `/contents?ref={ref}` for repo-root layout; no trailing slash, avoiding GitHub's `302` redirect that drops `ref`; `Accept: application/vnd.github+json`) — lists sibling `*.md` files directly inside `{prefix}` and their `sha`s.
-   - `GET /repos/{owner}/{repo}/contents/{prefix}{filename}?ref={ref}` (`Accept: application/vnd.github.raw+json`) — raw UTF-8 text of changed sibling `*.md` files (SHA-diffed, up to 4 concurrent downloads, `{filename}` passed through `encodeURIComponent`).
-   - `GET /repos/{owner}/{repo}/contents/{prefix}attachments/{filename}?ref={ref}` (`Accept: application/vnd.github.raw+json`) — raw PDF bytes, up to 4 concurrent downloads, with `{filename}` passed through `encodeURIComponent`.
-   - `{ref}` defaults to `main`. Any branch, tag, or commit SHA accepted by GitHub's `ref` parameter works (use **Other branch / ref…** for refs outside the first 100 branches).
-   - **Optional comments (GitHub Issues, see [§8](#8-optional-comments-protocol-github-issues)):** `GET /repos/{owner}/{repo}/issues?labels=th-comment&state=all&per_page=100&page={n}` and `GET /repos/{owner}/{repo}/issues/{number}/comments?per_page=100&page={n}` (each paginated up to 10 pages via `Link: rel="next"`); and, only when the user explicitly posts, replies, or resolves/reopens, `POST /repos/{owner}/{repo}/issues`, `POST /repos/{owner}/{repo}/issues/{number}/labels` (single retry if `th-comment` was dropped on creation), `POST /repos/{owner}/{repo}/issues/{number}/comments`, and `PATCH /repos/{owner}/{repo}/issues/{number}` (`state` set to `open` or `closed`). HTTP `401`/`403` (missing Issues permission) and `410` (Issues disabled) degrade gracefully without blocking trip sync.
+   - `GET /repos/{owner}/{repo}/contents/{prefix}plan.md?ref={commit_sha}` (`Accept: application/vnd.github+json`) — reads blob `sha` and inline base64 `content` (so `plan.md` must be small enough for the Contents API to return `content` inline).
+   - `GET /repos/{owner}/{repo}/contents/{trip-id}?ref={commit_sha}` (or `/contents?ref={commit_sha}` for repo-root layout; no trailing slash, avoiding GitHub's `302` redirect that drops `ref`; `Accept: application/vnd.github+json`) — lists sibling `*.md` files directly inside `{prefix}` and their blob `sha`s.
+   - `GET /repos/{owner}/{repo}/contents/{prefix}{filename}?ref={commit_sha}` (`Accept: application/vnd.github.raw+json`) — raw UTF-8 text of changed sibling `*.md` files (SHA-diffed, up to 4 concurrent downloads, `{filename}` passed through `encodeURIComponent`).
+   - `GET /repos/{owner}/{repo}/contents/{prefix}attachments/{filename}?ref={commit_sha}` (`Accept: application/vnd.github.raw+json`) — raw PDF bytes, up to 4 concurrent downloads, with `{filename}` passed through `encodeURIComponent`.
+   - `GET /repos/{owner}/{repo}/compare/{base_sha}...{commit_sha}?per_page=1` (`Accept: application/vnd.github+json`) — maps open comment line anchors from their original commit onto `{commit_sha}` (one call per distinct `{base_sha}`, cached per `{commit_sha}`). When `{base_sha}` is not an ancestor, the file list hits 300 entries, or a file's `patch` is omitted, Travel Hub falls back to `GET /repos/{owner}/{repo}/contents/{path}?ref={base_sha}` (`Accept: application/vnd.github.raw+json`) and diffs lines locally.
+   - `{ref}` defaults to `main`. Any branch, tag, or commit SHA accepted by GitHub works (use **Other branch / ref…** for refs outside the first 100 branches).
+   - **Optional comments (GitHub Issues, see [§8](#8-optional-comments-protocol-github-issues)):** `GET /repos/{owner}/{repo}/issues?labels=trip%3A{trip-id}&state=all&per_page=100&page={n}` (or without `labels` for repo-root trips) and `GET /repos/{owner}/{repo}/issues/{number}/comments?per_page=100&page={n}` (each paginated up to 10 pages via `Link: rel="next"`); and, only when the user explicitly posts, replies, or resolves/reopens, `POST /repos/{owner}/{repo}/issues`, `POST /repos/{owner}/{repo}/issues/{number}/labels` (single retry if `trip:<trip-id>` was dropped on creation), `POST /repos/{owner}/{repo}/issues/{number}/comments`, and `PATCH /repos/{owner}/{repo}/issues/{number}` (`state` set to `open` or `closed`). HTTP `401`/`403` (missing Issues permission) and `410` (Issues disabled) degrade gracefully without blocking trip sync.
 2. **Static HTTP directory (local / self-hosted):** `./plan.md` and `./attachments/<filename>.pdf` served from the same directory as `index.html` (sibling `*.md` discovery and GitHub Issues comments are not used in this mode; `/auth/config` returning `404` cleanly disables sign-in). Checked automatically on load when hosted on `localhost` / `127.0.0.1`, or whenever no `repo` is configured (HTML responses are ignored so SPA fallbacks are never treated as Markdown).
 3. **Standalone local file:** a single `.md` file picked via **Open local .md** (PDF attachments are not loaded from disk).
 
@@ -167,7 +169,7 @@ Applied to route, pass, timeline, checklist, notes, sibling-doc, and comment tex
   - **Scheme allowlist:** only `http:`, `https:`, `mailto:`, `tel:`, `./` (not `.//`), and `#` are permitted. Any other scheme (such as `javascript:` or `data:`) is stripped and rendered as plain formatted label text.
   - `tel:...` → phone pill.
   - `*.pdf` (case-insensitive) → PDF pill (only `./attachments/<filename>.pdf` is pre-fetched and cached offline; see below).
-  - **In-app doc links:** links to `./<file>.md` or `https://github.com/{owner}/{repo}/blob/{ref}/{prefix}<file>.md` (query/fragment ignored for matching) open directly inside Travel Hub when `<file>.md` is `plan.md` (switches to **Itinerary**) or a synced sibling `*.md` doc (opens its tab in **Notes**). Use full `https://` URLs for ignored files such as `AGENTS.md` or files inside subdirectories like `research/` (and note full GitHub `blob` URLs also work when viewing the Markdown outside Travel Hub).
+  - **In-app doc links:** links to `./<file>.md` or `https://github.com/{owner}/{repo}/blob/{ref}/{prefix}<file>.md` open directly inside Travel Hub (except GitHub `blob` URLs carrying `?plain=1` or a `#L<n>` line fragment, which open on GitHub in a new tab so exact source-line permalinks are preserved) when `<file>.md` is `plan.md` (switches to **Itinerary**) or a synced sibling `*.md` doc (opens its tab in **Notes**). Use full `https://` URLs for ignored files such as `AGENTS.md` or files inside subdirectories like `research/` (and note full GitHub `blob` URLs also work when viewing the Markdown outside Travel Hub).
 - `<br>` / `<br/>` → line break (outside backticks and links).
 - `**bold**`, `*italic*` (bounded by start/whitespace/`(` and end/whitespace/punctuation), and `★` (accented star).
 - Full-width parentheticals `（...）` of 24+ plain-text characters (without nested `（`/`）`) are softened as secondary text in pass rows, timeline items, and checklist items.
@@ -184,56 +186,41 @@ Applied to route, pass, timeline, checklist, notes, sibling-doc, and comment tex
 
 ### 8. Optional comments protocol (GitHub Issues)
 
-Inline comments are stored as standard GitHub Issues on the data repository — no extra files or commits are added to Git, and any human or AI agent with GitHub Issues access can read and reply to them.
+Comments are stored as **plain GitHub Issues** on the data repository — no special comment label, no hidden HTML-comment metadata, and no extra files or commits in Git. Any human or AI agent with GitHub Issues access can read, open, and reply to them directly.
 
-- **Labels & filtering:** Travel Hub queries `labels=th-comment&state=all` and ignores pull requests (`issue.pull_request`). When creating a thread, it sends `["th-comment"]` plus `"trip:<trip-id>"` when `<trip-id>` is non-empty and `trip:<trip-id>` is at most 50 characters. Threads are matched to the active trip by `meta.trip` (falling back to the first `trip:` label, or `""` for a repo-root trip).
-  - *Push-access note:* GitHub silently drops labels on `POST /issues` for users without push access to the repository. Travel Hub retries `POST /issues/{number}/labels` once if `th-comment` is missing from the response, and shows a warning toast if it is still absent. Pre-creating `th-comment` (and `trip:<trip-id>`) in the repo is optional and keeps label colors tidy.
-- **State:** `open` = open thread (highlighted inline); `closed` = resolved thread (shown under **Resolved**, highlight removed).
-- **Issue body format:**
+- **Labels & filtering:** pull requests (`issue.pull_request`) are ignored.
+  - **Multi-trip repo:** Travel Hub queries `labels=trip:<trip-id>&state=all` and sends `["trip:<trip-id>"]` when creating an issue (as long as `trip:<trip-id>` is at most 50 characters, GitHub's label limit; longer folder names omit the label and match issues by anchor path).
+  - **Single-trip repo (repo root):** Travel Hub queries `state=all`, excludes issues carrying any `trip:` label, and sends no labels when creating an issue.
+  - *Push-access note:* GitHub silently drops labels on `POST /issues` for users without push access to the repository. Travel Hub retries `POST /issues/{number}/labels` once if `trip:<trip-id>` is missing from the response, and shows a warning toast if it is still absent. Pre-creating `trip:<trip-id>` is optional and keeps label colors tidy.
+- **State & identity:** `open` = open thread (pinned to its line); `closed` = resolved thread (shown under **Resolved**, pin removed). Authors come directly from `issue.user.login` and `comment.user.login`. Replies are plain Markdown.
+- **Line-level anchor format (exact versioned GitHub permalink):** like code review, each anchored comment targets an immutable `(commit_sha, path, line)` (or line range) using a standard GitHub permalink (`?plain=1` is added on `.md` files so clicking it opens the highlighted source line on GitHub). The optional `> quote` is **purely for human reading** (whitespace-normalized, truncated to 280 characters with `…`) — Travel Hub never uses string matching to pin comments.
 
   ```markdown
-  <!-- th-comment {"v":1,"trip":"my-trip","file":"plan.md","section":"1/15","sectionTitle":"1/15 Fri · Arrival","quote":"exact quoted snippet","author":"Alex","ref":"main"} -->
-  > exact quoted snippet
+  > 14:00 check in at hotel
   >
-  > — *`plan.md` · `1/15 Fri · Arrival`*
-  <!-- /th-quote -->
+  > — [`plan.md:62` @ `0123456`](https://github.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/my-trip/plan.md?plain=1#L62)
 
-  Comment text in Markdown.
+  Can we push this to 15:00?
   ```
 
-  - Any `-->` inside the JSON metadata is escaped as `--\u003e`. Keep the `<!-- th-comment ... -->` header and `<!-- /th-quote -->` line intact when editing an issue externally.
-  - Travel Hub reads everything after the first standalone `<!-- /th-quote -->` line as the comment body (so user comments starting with `>` are preserved), or after stripping the `<!-- th-comment ... -->` tag if no closing marker is present.
-  - **`file`:** `"plan.md"` or a sibling doc filename (e.g. `"guide.md"`).
-  - **`section` keys:**
-
-    | Target | `file` | `section` |
-    |---|---|---|
-    | Itinerary day card | `plan.md` | Parsed short date before padding (e.g. `1/15`, `1/13–15`, `Jan 15`, `Day 1`; `YYYY-MM-DD` → `M/D`; `.` → `/`), or 0-based card index if undated |
-    | Checklist group | `plan.md` | `checklist:<h3 title>` (or `## ` title if before any `### `) |
-    | Notes overview card | `plan.md` | `notes:overview` |
-    | Notes section card | `plan.md` | `notes:<h2 title>` |
-    | Sibling doc intro | `<file>.md` | `intro` |
-    | Sibling doc section | `<file>.md` | `<h2 title>` |
-    | General trip comment | `plan.md` | `""` |
-
-  - **`quote`:** whitespace-normalized plain text (up to 280 characters), or `""` for a section-level / general comment.
-  - **`author`:** legacy optional display name override. Travel Hub now leaves this empty and attributes comments to the signed-in user's real `issue.user.login`, while still displaying `meta.author` when present on older or externally authored issues.
-  - **`ref`:** informational branch/ref active when the comment was posted.
-- **Replies (issue comments):** Travel Hub posts plain Markdown directly (attributed to `comment.user.login`). For backwards compatibility, an optional leading header line is still honored when reading replies:
-
-  ```markdown
-  <!-- th-reply {"author":"Alex"} -->
-  Reply text in Markdown.
-  ```
-
-- **Anchoring & drift behavior:** for each open thread with a non-empty `quote`, Travel Hub searches whitespace-normalized rendered text (excluding timeline time labels, pass badges, and checklist marks) in the exact `(file, section)` card first. If not found and the normalized quote is at least 12 characters, it searches other currently rendered cards of the same `file` (so quotes moved between days stay anchored). Otherwise, if the original section card is rendered (and no search query is active), the thread appears in a **Text changed** bar at the top of that card and carries an **Outdated** / **Outdated quote** badge in the drawer.
-- **Caching & refresh:** issues and open-thread replies are cached in IndexedDB (`cmts:<repo>`, `cmt_rep:<repo>:<number>`) for offline reading, and per-thread seen timestamps live in `localStorage` (`th_cmt_seen_v1:<repo>`). Comments refresh on pull, on **Save & Refresh Lists**, when opening the drawer or returning to the app (`visibilitychange`, 15 s cooldown), and via the drawer's refresh button. Posting, replying, and resolving require being online.
+  - Multi-line selections emit `#L62-L65` (label `plan.md:62-65`). Comments without a quote omit the quoted lines and keep only the `> — [...]` line.
+  - **General comments** (`+ New`) post plain Markdown with no blockquote or permalink at all.
+  - **Externally created issues:** Travel Hub also recognizes a leading standalone permalink line (bare `https://github.com/{owner}/{repo}/blob/{sha}/{path}#L<n>[-L<m>]` or a single Markdown link to one, with a 7–40 hex-char commit SHA and optional `?plain=1`), including immediately after a single leading italic tag line such as `*(Alex's agent)*` (which is preserved in the displayed body). Issues without a leading same-repo permalink — including freeform or batched multi-topic issues — appear under **General** with their issue title shown. Permalinks to non-rendered files (such as `AGENTS.md` or `research/*.md`) stay clickable in the drawer without pinning in-app.
+  - HTML comments (`<!-- ... -->`) outside fenced code blocks are stripped when displaying issue bodies and replies.
+- **Diff-based forward mapping:** when viewing `{commit_sha}`:
+  - **Same commit:** the thread pins directly to its exact 1-indexed line(s) with no extra API calls. (Heading lines, unrendered lines inside a card, and multi-line ranges covering an entire card appear in a compact bar at the top of that card.)
+  - **Different commit:** Travel Hub maps `anchor.sha → commit_sha` using unified diff hunks from `GET /compare/{anchor.sha}...{commit_sha}?per_page=1` when `anchor.sha` is an ancestor (following `renamed` files when applicable), or by fetching the file at `anchor.sha` and running a local line diff when diverged/behind, when `compare` returns 300 files, or when a file's `patch` is omitted.
+    - **Untouched line(s):** deterministically shifted to the new line number(s) (shown with a `now L<n>` badge in the drawer).
+    - **Edited, deleted, or moved line(s)** (or an insertion strictly inside a multi-line range, or a removed file): deterministically marked **Outdated**, keeping the original quote and clickable permalink to `anchor.sha`. If the edit stayed cleanly inside a single rendered card, a dashed **Outdated** chip also appears at the top of that card.
+    - **Unmapped:** shown without guessing when offline before a diff is cached, when no commit SHA is synced (e.g. a local `.md` preview), or when `anchor.sha` / the file cannot be found.
+  - Only **open** threads are diff-mapped automatically; **resolved** threads are mapped lazily when opened in the drawer.
+- **Caching & refresh:** issues, per-head diff maps, and open-thread replies are cached in IndexedDB (`cmts_v2:<repo>:<trip-id|__root__>`, `cmt_diffs_v1:<repo>:<trip-id|__root__>`, `cmt_rep:<repo>:<number>`) for offline reading, and per-thread seen timestamps live in `localStorage` (`th_cmt_seen_v1:<repo>`). Comments refresh on pull, on **Save & Refresh Lists**, when opening the drawer or returning to the app (`visibilitychange`, 15 s cooldown), and via the drawer's refresh button. Posting, replying, and resolving require being online (and posting a line-anchored comment requires a synced 40-char commit SHA).
 
 ### 9. Unsupported constructs & caveats
 
 - **Not rendered:** images (`![]()`), raw HTML tags other than `<br>` (and stripped `<!-- ... -->` comments), and pipe tables or fenced code blocks inside **Itinerary** or **Checklist** sections (those belong in Notes or sibling `*.md` files).
 - **Per-trip cache (not per-branch):** switching branches overwrites the cached `plan.md` and sibling `*.md` docs for that trip and reuses same-named cached PDFs until a manual **Pull**.
-- **Comments are repo-wide, not per-branch:** GitHub Issues are shared across branches (the `ref` field is informational only). Standalone **Export Offline .html** bundles `plan.md`, sibling `*.md` docs, and PDFs, not GitHub Issues comments.
+- **Comments are repo-wide, not per-branch:** GitHub Issues are shared across branches; each anchored comment records the exact commit SHA it was posted against and is diff-mapped onto whichever branch/commit is currently loaded. Standalone **Export Offline .html** bundles `plan.md`, sibling `*.md` docs, and PDFs, not GitHub Issues comments.
 - **Trust boundary:** inline text is HTML-escaped and Markdown link `href` schemes are allowlisted (`http:`, `https:`, `mailto:`, `tel:`, `./`, `#`), though you should still only sync repositories you trust.
 - **Optional repo policies:** rules such as strict 1:1 PDF matching, document-provenance requirements, agent comment etiquette, or validation workflows are *outside* this protocol and left to each data repository.
 
@@ -248,7 +235,7 @@ Inline comments are stored as standard GitHub Issues on the data repository — 
   - All `/auth/*` responses carry `Cache-Control: no-store` and strict security headers; static assets get CSP and security headers from `public/_headers`.
 - **Auto-sync:** when signed in with a `repo` selected and online, the app pulls silently on load, when coming back online, and when returning to the tab/app (`visibilitychange`, 60 s cooldown; if within 60 s, comments alone refresh after a 15 s cooldown). Opening **Sync** refreshes installed repos (once per load), the branch list (15 s cooldown), and Issues access if unknown.
 - **Sibling doc & PDF refresh:** silent auto-sync, picking a branch, and **Switch to main** re-fetch only sibling `*.md` docs whose `sha` changed and PDFs missing from IndexedDB. Manual **Pull** force-refreshes sibling docs, all referenced PDFs, and open-thread replies, and refreshes the branch list.
-- **Local storage:** `plan.md`, SHA, sync metadata, theme, comment read-state timestamps, non-secret GitHub repo/trip/branch config (`th_gh_cfg_v1`), and non-secret last-signed-in profile (`th_auth_user_v1`, for offline display) are stored in `localStorage`. `plan.md`, sibling `*.md` docs, PDF blobs, cached comment threads/replies, and a backup mirror of the non-secret config (`cfg:gh`) are stored in IndexedDB (`travel_hub_vault_v1`), and the app requests `navigator.storage.persist()`. Trip data only travels between `api.github.com` and your browser.
+- **Local storage:** `plan.md`, blob SHA, synced commit SHA, sync metadata, theme, comment read-state timestamps, non-secret GitHub repo/trip/branch config (`th_gh_cfg_v1`), and non-secret last-signed-in profile (`th_auth_user_v1`, for offline display) are stored in `localStorage`. `plan.md`, sibling `*.md` docs, PDF blobs, cached comment threads/replies/line-diff maps, and a backup mirror of the non-secret config (`cfg:gh`) are stored in IndexedDB (`travel_hub_vault_v1`), and the app requests `navigator.storage.persist()`. Trip data only travels between `api.github.com` and your browser.
 - **Service worker (`public/sw.js`):** precaches `CORE_ASSETS` and uses network-first (`cache: 'no-cache'`) with offline cache fallback for same-origin `GET` requests. It bypasses `/auth/*`, `/api/*`, and cross-origin requests, and never caches redirected responses or `/?auth=` / `/?auth_error=` callback URLs.
 
 ## Repository layout
@@ -267,7 +254,8 @@ travel-hub/
 ├── worker/
 │   └── index.js               # Stateless GitHub App OAuth 2.0 + PKCE Worker
 ├── test/
-│   └── auth.test.js           # Node built-in unit tests for worker/index.js
+│   ├── auth.test.js           # Node built-in unit tests for worker/index.js
+│   └── comments.test.js       # Unit tests for permalink parsing & diff line mapping
 ├── wrangler.jsonc             # Cloudflare Workers + Static Assets config
 ├── package.json               # Scripts (zero runtime dependencies; Node >= 22)
 ├── .dev.vars.example          # Template for local wrangler dev secrets
@@ -277,7 +265,7 @@ travel-hub/
 
 ## Local development & checks
 
-Run syntax checks and the Worker auth test suite (Node 22+, no `npm install` needed):
+Run syntax checks and the unit test suite (Node 22+, no `npm install` needed):
 
 ```bash
 npm run check
@@ -307,5 +295,5 @@ A few guidelines to keep changes easy to merge:
 - **Stay minimal and self-contained:** keep the zero-build, zero-runtime-dependency, vanilla HTML/CSS/JS + pure Web API Worker architecture and the offline-first, read-only-contents design.
 - **Stay tool-agnostic:** do not add harness- or vendor-specific instruction or config files.
 - **Keep the protocol compatible and current:** avoid breaking repositories that follow the [Data Repository Protocol](#data-repository-protocol), and update that section (plus `TEMPLATE.md` if relevant) whenever changing parsing, layout, or sync behavior.
-- **Bump `CACHE_NAME` in `public/sw.js`** (e.g. `travel-hub-v16` → `travel-hub-v17`) whenever modifying `public/sw.js` or any file listed in `CORE_ASSETS`.
+- **Bump `CACHE_NAME` in `public/sw.js`** (e.g. `travel-hub-v17` → `travel-hub-v18`) whenever modifying `public/sw.js` or any file listed in `CORE_ASSETS`.
 - **Verify and state what you tested:** run the syntax checks above, check light and dark themes and narrow mobile widths (`320`–`412 px`) plus `768 px+` for zero JS errors and no horizontal overflow, and note in the PR what you verified (and anything you could not).

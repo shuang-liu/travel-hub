@@ -31,6 +31,7 @@
     --star: #b86b0b;
     --warn: #c46d08;
     --hl: rgba(234, 179, 8, 0.26);
+    --hl-line: rgba(234, 179, 8, 0.12);
     --hl-hover: rgba(234, 179, 8, 0.40);
     --hl-active: rgba(217, 119, 6, 0.38);
     --hl-border: rgba(184, 107, 11, 0.55);
@@ -53,6 +54,7 @@
     --star: #fbbf24;
     --warn: #fbbf24;
     --hl: rgba(251, 191, 36, 0.20);
+    --hl-line: rgba(251, 191, 36, 0.10);
     --hl-hover: rgba(251, 191, 36, 0.32);
     --hl-active: rgba(251, 191, 36, 0.38);
     --hl-border: rgba(251, 191, 36, 0.60);
@@ -76,6 +78,7 @@
       --star: #fbbf24;
       --warn: #fbbf24;
       --hl: rgba(251, 191, 36, 0.20);
+      --hl-line: rgba(251, 191, 36, 0.10);
       --hl-hover: rgba(251, 191, 36, 0.32);
       --hl-active: rgba(251, 191, 36, 0.38);
       --hl-border: rgba(251, 191, 36, 0.60);
@@ -990,24 +993,93 @@
   .dock-btn.active { background: var(--text); color: var(--surface); font-weight: 600; }
   @media (max-width: 380px) { .dock-btn { padding: 6px 11px; font-size: 12px; } }
 
-  /* Inline Comments & Drawer */
-  mark.cmt-hl {
-    background: var(--hl);
-    color: inherit;
-    border-bottom: 1.5px solid var(--hl-border);
-    border-radius: 2px;
-    padding: 0;
-    cursor: pointer;
+  /* Line-level Comments & Drawer */
+  .tl-row.cmt-line-hit > .tl-body {
+    background: var(--hl-line);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    border-radius: 0 6px 6px 0;
+    padding: 2px 6px 2px 8px;
+    margin: -2px 0;
     transition: background 0.14s ease;
   }
-  mark.cmt-hl:hover { background: var(--hl-hover); }
-  mark.cmt-hl.is-active { background: var(--hl-active); box-shadow: 0 2px 0 0 var(--hl-active), 0 -2px 0 0 var(--hl-active); }
-  @keyframes cmtPulse {
-    0% { box-shadow: 0 0 0 0 var(--hl-border); }
-    50% { box-shadow: 0 0 0 5px var(--hl-active); }
-    100% { box-shadow: 0 0 0 0 transparent; }
+  .tl-row.cmt-line-hit.is-cmt-active > .tl-body { background: var(--hl); }
+  .pass-row.cmt-line-hit {
+    background: linear-gradient(var(--hl-line), var(--hl-line)), var(--surface-subtle);
+    border-color: var(--hl-border);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    transition: background 0.14s ease;
   }
-  mark.cmt-hl.is-pulse { animation: cmtPulse 0.9s ease; }
+  .pass-row.cmt-line-hit.is-cmt-active {
+    background: linear-gradient(var(--hl), var(--hl)), var(--surface-subtle);
+  }
+  .route-line.cmt-line-hit {
+    background: var(--hl-line);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    border-radius: 0 6px 6px 0;
+    padding: 6px 8px;
+    margin: 6px 0 4px;
+    transition: background 0.14s ease;
+  }
+  .route-line.cmt-line-hit.is-cmt-active { background: var(--hl); }
+  .task-row.cmt-line-hit {
+    background: var(--hl-line);
+    box-shadow: inset 3px 0 0 var(--hl-border);
+    transition: background 0.14s ease;
+  }
+  .task-row.cmt-line-hit.is-cmt-active { background: var(--hl); }
+  .md-table tbody tr.cmt-line-hit > td,
+  .md-table thead tr.cmt-line-hit > th {
+    background: var(--hl-line);
+    transition: background 0.14s ease;
+  }
+  .md-table tbody tr.cmt-line-hit > td:first-child,
+  .md-table thead tr.cmt-line-hit > th:first-child { box-shadow: inset 2.5px 0 0 var(--hl-border); }
+  .md-table tbody tr.cmt-line-hit.is-cmt-active > td,
+  .md-table thead tr.cmt-line-hit.is-cmt-active > th { background: var(--hl); }
+  .md-prose p.cmt-line-hit,
+  .md-prose h4.cmt-line-hit,
+  .md-prose h5.cmt-line-hit {
+    background: var(--hl-line);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    border-radius: 0 6px 6px 0;
+    padding: 2px 6px 2px 8px;
+    transition: background 0.14s ease;
+  }
+  .md-prose p.cmt-line-hit.is-cmt-active,
+  .md-prose h4.cmt-line-hit.is-cmt-active,
+  .md-prose h5.cmt-line-hit.is-cmt-active { background: var(--hl); }
+  .md-prose pre.cmt-line-hit {
+    border-color: var(--hl-border);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    background: linear-gradient(var(--hl-line), var(--hl-line)), var(--surface-subtle);
+  }
+  .md-prose pre.cmt-line-hit.is-cmt-active {
+    background: linear-gradient(var(--hl), var(--hl)), var(--surface-subtle);
+  }
+  .md-prose blockquote.cmt-line-hit {
+    border-left-color: var(--hl-border);
+    background: linear-gradient(var(--hl-line), var(--hl-line)), var(--surface-subtle);
+  }
+  .md-prose blockquote.cmt-line-hit.is-cmt-active {
+    background: linear-gradient(var(--hl), var(--hl)), var(--surface-subtle);
+  }
+  .md-prose li.cmt-line-hit > .li-text {
+    display: block;
+    background: var(--hl-line);
+    box-shadow: inset 2.5px 0 0 var(--hl-border);
+    border-radius: 0 5px 5px 0;
+    padding: 1.5px 6px 1.5px 7px;
+    transition: background 0.14s ease;
+  }
+  .md-prose li.cmt-line-hit.is-cmt-active > .li-text { background: var(--hl); }
+  .leg-divider.cmt-line-hit { color: var(--text); }
+  @keyframes cmtPulse {
+    0% { outline: 2px solid var(--hl-border); outline-offset: 1px; }
+    60% { outline: 3px solid var(--hl-active); outline-offset: 3px; }
+    100% { outline: 2px solid transparent; outline-offset: 3px; }
+  }
+  .cmt-line-hit.is-pulse,
+  .cmt-outdated-item.is-pulse { animation: cmtPulse 0.9s ease; }
   .cmt-pin {
     display: inline-flex;
     align-items: center;
@@ -1050,7 +1122,7 @@
   .cmt-day-pill:hover { background: var(--hl-hover); }
   .cmt-day-pill svg { width: 11px; height: 11px; display: block; }
   @media (max-width: 460px) { .cmt-day-pill { padding: 2px 5px; font-size: 10.5px; } }
-  .cmt-outdated-bar { display: flex; flex-direction: column; gap: 4px; margin: 9px 0 4px; }
+  .cmt-outdated-bar { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 8px; }
   .section-card > .cmt-outdated-bar { margin: 8px 15px 0; }
   @media (max-width: 460px) { .section-card > .cmt-outdated-bar { margin: 8px 12px 0; } }
   .cmt-outdated-item {
@@ -1069,6 +1141,7 @@
     cursor: pointer;
     min-width: 0;
   }
+  .cmt-outdated-item.is-section { border-style: solid; background: var(--hl-line); }
   .cmt-outdated-item:hover { background: var(--hl-hover); }
   .cmt-outdated-item svg { width: 12.5px; height: 12.5px; flex-shrink: 0; }
   .cmt-outdated-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1090,6 +1163,11 @@
   .cmt-tag.is-wrap { white-space: normal; overflow-wrap: anywhere; }
   .cmt-tag.is-warn { background: var(--hl); border-color: var(--hl-border); color: var(--text); flex-shrink: 0; }
   .cmt-tag.is-done { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); flex-shrink: 0; }
+  .cmt-tag.is-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 500; }
+  a.cmt-tag { text-decoration: none; cursor: pointer; }
+  a.cmt-tag:hover { border-color: var(--accent); color: var(--accent-text); text-decoration: none; }
+  .cmt-card-title { font-size: 13px; font-weight: 650; color: var(--text); line-height: 1.38; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .cmt-thread-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; margin: 2px 0 6px; overflow-wrap: anywhere; }
 
   [data-cmt-item]:not(tr) { position: relative; }
   td.cmt-td-host { position: relative; }
@@ -1130,7 +1208,8 @@
   body.annotate-mode.has-repo .pass-row[data-cmt-item] .pass-text,
   body.annotate-mode.has-repo .route-line[data-cmt-item],
   body.annotate-mode.has-repo .task-row[data-cmt-item] .task-text,
-  body.annotate-mode.has-repo .md-prose [data-cmt-item]:not(tr) { padding-right: 28px; }
+  body.annotate-mode.has-repo .md-prose [data-cmt-item]:not(tr):not(li) { padding-right: 28px; }
+  body.annotate-mode.has-repo .md-prose li[data-cmt-item] > .li-text { display: block; padding-right: 28px; }
   body.annotate-mode.has-repo td.cmt-td-host { padding-right: 30px; }
 
   .cmt-sel-btn {
@@ -1378,9 +1457,23 @@
     const t = (getGhCfg().trip || '').replace(/^\/+|\/+$/g, '');
     return t || 'default';
   }
+  function cleanTripName(trip) {
+    return String(trip || '').trim().replace(/^\/+|\/+$/g, '');
+  }
   function keyMd(ns = activeTripNamespace()) { return `th_md_v1:${ns}`; }
   function keySha(ns = activeTripNamespace()) { return `th_sha_v1:${ns}`; }
+  function keyCommit(ns = activeTripNamespace()) { return `th_commit_v1:${ns}`; }
   function keySynced(ns = activeTripNamespace()) { return `th_synced_v1:${ns}`; }
+  function loadSyncedInfo(ns = activeTripNamespace()) {
+    try { return JSON.parse(lsGet(keySynced(ns)) || 'null'); } catch (_) { return null; }
+  }
+  function loadStoredCommitSha(ns = activeTripNamespace(), repo = (getGhCfg().repo || '').trim()) {
+    const raw = (lsGet(keyCommit(ns)) || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{40}$/.test(raw)) return '';
+    const info = loadSyncedInfo(ns);
+    if (info?.repo && repo && info.repo.toLowerCase() !== repo.toLowerCase()) return '';
+    return raw;
+  }
   function clearLegacyDirty(ns = activeTripNamespace()) {
     const legacyKey = `th_dirty_v1:${ns}`;
     const val = lsGet(legacyKey);
@@ -1388,6 +1481,7 @@
     lsRemove(legacyKey);
     if (val === '1') {
       lsRemove(keySha(ns));
+      lsRemove(keyCommit(ns));
       return true;
     }
     return false;
@@ -1396,11 +1490,11 @@
   function idbMdKey(ns = activeTripNamespace()) { return `md:${ns}`; }
   function idbDocsIndexKey(ns = activeTripNamespace()) { return `docs_idx:${ns}`; }
   function idbDocKey(fname, ns = activeTripNamespace()) { return `doc:${ns}:${fname}`; }
-  function idbCommentsKey(repo) { return `cmts:${repo}`; }
+  function idbCommentsKey(repo, trip = '') { return `cmts_v2:${repo}:${cleanTripName(trip) || '__root__'}`; }
+  function idbDiffsKey(repo, trip = '') { return `cmt_diffs_v1:${repo}:${cleanTripName(trip) || '__root__'}`; }
   function idbRepliesKey(repo, num) { return `cmt_rep:${repo}:${num}`; }
   function keyCmtSeen(repo) { return `th_cmt_seen_v1:${repo}`; }
   const IGNORED_SIBLING_DOCS = new Set(['plan.md', 'agents.md', 'readme.md', 'license.md', 'contributing.md']);
-  const CMT_LABEL = 'th-comment';
   const CMT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   const CMT_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>';
   const EXPAND_SVG = '<svg class="expand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
@@ -1432,6 +1526,7 @@
   const state = {
     md: lsGet(keyMd()) || (embeddedBundle?.md || ''),
     sha: lsGet(keySha()) || '',
+    commitSha: loadStoredCommitSha(),
     tab: 'itinerary',
     activeLeg: 'all',
     query: '',
@@ -1440,11 +1535,14 @@
     parsed: null,
     activeDoc: '',
     docs: [],
+    docsCommitSha: '',
     docsError: '',
     comments: [],
     commentsRepo: '',
+    commentsTrip: '',
     commentsAccess: 'unknown',
     commentsLoading: false,
+    cmtDiffs: { headSha: '', entries: {} },
     replies: new Map(),
     cmtDrawerOpen: false,
     cmtView: 'list',
@@ -1455,11 +1553,12 @@
     cmtReplyDrafts: new Map(),
     cmtReplyError: '',
     cmtReplyBusy: false,
-    cmtDomStatus: new Map(),
     annotateMode: false
   };
   let pullInFlight = null;
   let commentsInFlight = null;
+  let commentsInFlightKey = '';
+  const diffFetchInFlight = new Map();
   let lastPullAt = 0;
   let lastCommentsFetchAt = 0;
   let lastBranchesFetchAt = 0;
@@ -1623,6 +1722,7 @@
     if (!state.md) {
       state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || (embeddedBundle?.md || '');
       state.sha = lsGet(keySha(ns)) || '';
+      state.commitSha = loadStoredCommitSha(ns, (merged.repo || '').trim());
       if (state.md) {
         state.parsed = parsePlan(state.md);
         render();
@@ -2014,22 +2114,25 @@
     }
     state.md = '';
     state.sha = '';
+    state.commitSha = '';
     state.parsed = null;
     state.activeLeg = 'all';
     state.openDays.clear();
     state.activeDoc = '';
     state.docs = [];
+    state.docsCommitSha = '';
     state.docsError = '';
     state.comments = [];
     state.commentsRepo = '';
+    state.commentsTrip = '';
     state.commentsAccess = 'unknown';
+    state.cmtDiffs = { headSha: '', entries: {} };
     state.replies.clear();
     state.cmtDraft = null;
     state.cmtReplyDrafts.clear();
     state.cmtReplyError = '';
     state.cmtActiveNum = null;
     state.cmtView = 'list';
-    state.cmtDomStatus.clear();
     state.annotateMode = false;
     document.body.classList.remove('annotate-mode');
     if (state.cmtDrawerOpen) closeCommentsDrawer();
@@ -2113,7 +2216,8 @@
   }
 
   function matchSiblingDocHref(rawHref) {
-    const clean = String(rawHref || '').trim().split('#')[0].split('?')[0];
+    const raw = String(rawHref || '').trim();
+    const clean = raw.split('#')[0].split('?')[0];
     if (!clean) return null;
     const rel = clean.match(/^\.\/([^/]+\.md)$/i);
     if (rel) {
@@ -2128,6 +2232,10 @@
     if (!repo) return null;
     const m = clean.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/i);
     if (!m || m[1].toLowerCase() !== repo) return null;
+    try {
+      const u = new URL(raw);
+      if (u.searchParams.get('plain') === '1' || /^#L\d+/i.test(u.hash)) return null;
+    } catch (_) {}
     const rest = m[2];
     const pfx = ghTripPrefix(cfg);
     const slashIdx = rest.lastIndexOf('/');
@@ -2245,27 +2353,30 @@
     });
   }
 
+  function lineTextOf(it) {
+    return (it && typeof it === 'object') ? String(it.line ?? '') : String(it ?? '');
+  }
   function filterLinesForQuery(lineObjs) {
     if (!state.query) return lineObjs;
-    const raw = lineObjs.map((it) => (typeof it === 'object' ? it.line : it));
+    const raw = lineObjs.map(lineTextOf);
     const out = [];
     let i = 0;
     while (i < raw.length) {
       if (i + 1 < raw.length && raw[i].includes('|') && isTableSep(raw[i + 1])) {
-        const hdr = raw[i];
-        const sep = raw[i + 1];
+        const hdr = lineObjs[i];
+        const sep = lineObjs[i + 1];
         const body = [];
         let j = i + 2;
         while (j < raw.length && raw[j].trim() && raw[j].includes('|')) {
-          body.push(raw[j]);
+          body.push({ obj: lineObjs[j], txt: raw[j] });
           j++;
         }
-        const matched = matchesQuery(hdr) ? body : body.filter((r) => matchesQuery(r));
-        if (matched.length) out.push(hdr, sep, ...matched, '');
+        const matched = matchesQuery(raw[i]) ? body : body.filter((r) => matchesQuery(r.txt));
+        if (matched.length) out.push(hdr, sep, ...matched.map((r) => r.obj), { idx: -1, line: '' });
         i = j;
         continue;
       }
-      if (raw[i].trim() && matchesQuery(raw[i])) out.push(raw[i]);
+      if (raw[i].trim() && matchesQuery(raw[i])) out.push(lineObjs[i]);
       i++;
     }
     return out;
@@ -2275,15 +2386,22 @@
     const commentable = !!opts.commentable;
     const plainQuotes = !!opts.plainQuotes;
     const compact = !!opts.compact;
-    const rawText = lineObjs.map((it) => (typeof it === 'object' ? it.line : String(it ?? ''))).join('\n');
+    const lineNums = lineObjs.map((it) => (it && typeof it === 'object' && Number.isInteger(it.idx) && it.idx >= 0) ? it.idx + 1 : 0);
+    const rawText = lineObjs.map(lineTextOf).join('\n');
     const lines = stripHtmlCommentsOutsideFences(rawText).split(/\r?\n/);
-    const cAttr = commentable ? ' data-cmt-item="1"' : '';
-    const cBtn = commentable ? `<button type="button" class="cmt-row-btn" title="Comment on this" aria-label="Comment on this">${CMT_PLUS_SVG}</button>` : '';
+    const lnAt = (i) => (commentable && lines.length === lineNums.length ? (lineNums[i] || 0) : 0);
+    const lAttr = (start, end = start) => {
+      if (!commentable || !start) return '';
+      return (end && end > start) ? ` data-line="${start}" data-line-end="${end}"` : ` data-line="${start}"`;
+    };
+    const itemAttr = (start, end = start) => (commentable ? ` data-cmt-item="1"${lAttr(start, end)}` : '');
+    const cBtn = commentable ? `<button type="button" class="cmt-row-btn" title="Comment on this line" aria-label="Comment on this line">${CMT_PLUS_SVG}</button>` : '';
 
     let html = '';
     const listStack = [];
     let quoteBuf = [];
     let codeBuf = null;
+    let codeStartLn = 0;
 
     const closeAllLists = () => {
       while (listStack.length) {
@@ -2295,11 +2413,17 @@
       if (!quoteBuf.length) return;
       if (plainQuotes) {
         for (const q of quoteBuf) {
-          if (q.trim()) html += `<p${cAttr}>${renderInline(q)}${cBtn}</p>`;
+          if (q.text.trim()) html += `<p${itemAttr(q.ln)}>${renderInline(q.text)}${cBtn}</p>`;
         }
       } else {
-        const inner = quoteBuf.filter((q) => q.trim()).map((q) => `<p>${renderInline(q)}</p>`).join('');
-        if (inner) html += `<blockquote class="md-quote"${cAttr}>${inner}${cBtn}</blockquote>`;
+        const nonEmpty = quoteBuf.filter((q) => q.text.trim());
+        if (nonEmpty.length) {
+          const validLns = quoteBuf.map((q) => q.ln).filter((n) => n > 0);
+          const qStart = validLns.length ? validLns[0] : 0;
+          const qEnd = validLns.length ? validLns[validLns.length - 1] : 0;
+          const inner = nonEmpty.map((q) => `<p${lAttr(q.ln)}>${renderInline(q.text)}</p>`).join('');
+          html += `<blockquote class="md-quote"${itemAttr(qStart, qEnd)}>${inner}${cBtn}</blockquote>`;
+        }
       }
       quoteBuf = [];
     };
@@ -2307,11 +2431,13 @@
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const trimmed = line.trim();
+      const ln = lnAt(i);
 
       if (codeBuf !== null) {
         if (trimmed.startsWith('```')) {
-          html += `<pre class="md-code"><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+          html += `<pre class="md-code"${lAttr(codeStartLn, ln || codeStartLn)}><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
           codeBuf = null;
+          codeStartLn = 0;
         } else {
           codeBuf.push(line);
         }
@@ -2321,6 +2447,7 @@
         closeAllLists();
         flushQuote();
         codeBuf = [];
+        codeStartLn = ln;
         continue;
       }
       if (!trimmed) {
@@ -2342,13 +2469,14 @@
         const cols = Math.max(headers.length, aligns.length);
         const sizeCls = cols >= 5 ? ' is-wide' : (cols === 4 ? ' is-med' : (cols === 2 ? ' is-2col' : ''));
         const alignAttr = (ci) => (aligns[ci] ? ` style="text-align:${aligns[ci]}"` : '');
-        html += `<div class="table-wrap"><table class="md-table${sizeCls}"><thead><tr>`;
+        html += `<div class="table-wrap"><table class="md-table${sizeCls}"><thead><tr${lAttr(ln)}>`;
         for (let ci = 0; ci < cols; ci++) html += `<th${alignAttr(ci)}>${renderInline(headers[ci] || '')}</th>`;
         html += '</tr></thead><tbody>';
         i += 2;
         while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
           const cells = splitTableRow(lines[i]);
-          html += `<tr${cAttr}>`;
+          const rowLn = lnAt(i);
+          html += `<tr${itemAttr(rowLn)}>`;
           for (let ci = 0; ci < cols; ci++) {
             const isLast = ci === cols - 1;
             const hostCls = (commentable && isLast) ? ' class="cmt-td-host"' : '';
@@ -2363,7 +2491,7 @@
       }
       if (trimmed.startsWith('>')) {
         closeAllLists();
-        quoteBuf.push(trimmed.replace(/^>\s?/, ''));
+        quoteBuf.push({ text: trimmed.replace(/^>\s?/, ''), ln });
         continue;
       }
       flushQuote();
@@ -2372,7 +2500,7 @@
       if (hm) {
         closeAllLists();
         const htag = hm[1].length <= 3 ? 'h4' : 'h5';
-        html += `<${htag}>${renderInline(hm[2])}</${htag}>`;
+        html += `<${htag}${lAttr(ln)}>${renderInline(hm[2])}</${htag}>`;
         continue;
       }
 
@@ -2381,8 +2509,9 @@
         const indent = lm[1].replace(/\t/g, '  ').length;
         const ltag = lm[3] ? 'ol' : 'ul';
         const body = lm[4];
+        const liInner = commentable ? `<span class="li-text">${renderInline(body)}</span>${cBtn}` : renderInline(body);
         if (!listStack.length || indent > listStack[listStack.length - 1].indent) {
-          html += `<${ltag}><li${cAttr}>${renderInline(body)}${cBtn}`;
+          html += `<${ltag}><li${itemAttr(ln)}>${liInner}`;
           listStack.push({ tag: ltag, indent });
         } else {
           while (listStack.length > 1 && listStack[listStack.length - 1].indent > indent) {
@@ -2392,19 +2521,22 @@
           const cur = listStack[listStack.length - 1];
           if (cur.tag !== ltag) {
             listStack.pop();
-            html += `</li></${cur.tag}><${ltag}><li${cAttr}>${renderInline(body)}${cBtn}`;
+            html += `</li></${cur.tag}><${ltag}><li${itemAttr(ln)}>${liInner}`;
             listStack.push({ tag: ltag, indent });
           } else {
-            html += `</li><li${cAttr}>${renderInline(body)}${cBtn}`;
+            html += `</li><li${itemAttr(ln)}>${liInner}`;
           }
         }
         continue;
       }
 
       closeAllLists();
-      html += `<p${cAttr}>${renderInline(trimmed)}${cBtn}</p>`;
+      html += `<p${itemAttr(ln)}>${renderInline(trimmed)}${cBtn}</p>`;
     }
-    if (codeBuf !== null) html += `<pre class="md-code"><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+    if (codeBuf !== null) {
+      const endLn = lnAt(lines.length - 1) || codeStartLn;
+      html += `<pre class="md-code"${lAttr(codeStartLn, endLn)}><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+    }
     closeAllLists();
     flushQuote();
     return `<div class="md-prose${compact ? ' is-compact' : ''}">${html}</div>`;
@@ -2415,32 +2547,47 @@
     return base ? base[0].toUpperCase() + base.slice(1) : name;
   }
 
-  function parseSiblingDoc(name, md, sha = '') {
+  function parseSiblingDoc(name, md, sha = '', commitSha = '') {
     const clean = stripHtmlCommentsOutsideFences(md || '');
     const lines = clean.split(/\r?\n/);
+    const totalLines = !md ? 0 : (/\r?\n$/.test(md) ? lines.length - 1 : lines.length);
     let title = '';
+    let titleIdx = -1;
     const introLines = [];
+    let introLastContentIdx = -1;
     const sections = [];
     let cur = null;
     let inFence = false;
-    for (const line of lines) {
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
       if (/^ {0,3}```/.test(line)) inFence = !inFence;
       if (!inFence && !title && !cur && line.startsWith('# ')) {
         title = line.slice(2).trim();
+        titleIdx = idx;
+        introLastContentIdx = idx;
         continue;
       }
       if (!inFence && line.startsWith('## ')) {
-        cur = { title: line.slice(3).trim(), lines: [] };
+        if (cur) cur.endIdx = idx - 1;
+        cur = { title: line.slice(3).trim(), lineIdx: idx, lastContentIdx: idx, endIdx: idx, lines: [] };
         sections.push(cur);
         continue;
       }
-      if (cur) cur.lines.push(line);
-      else introLines.push(line);
+      if (cur) {
+        cur.lines.push({ idx, line });
+        if (line.trim()) cur.lastContentIdx = idx;
+      } else {
+        introLines.push({ idx, line });
+        if (line.trim()) introLastContentIdx = idx;
+      }
     }
+    const lastIdx = Math.max(0, totalLines - 1);
+    if (cur) cur.endIdx = Math.max(cur.lineIdx, lastIdx);
+    const introEndIdx = sections.length ? Math.max(0, sections[0].lineIdx - 1) : lastIdx;
     if (!title) title = prettifyDocFilename(name);
     let shortTitle = title.split(/[（(|｜—–]/)[0].trim() || title;
     if (shortTitle.length > 26) shortTitle = shortTitle.slice(0, 25).trim() + '…';
-    return { name, sha, md: md || '', title, shortTitle, introLines, sections };
+    return { name, sha, commitSha: commitSha || '', md: md || '', title, titleIdx, shortTitle, introLines, introLastContentIdx, introEndIdx, sections, totalLines };
   }
 
   function parsePlan(md) {
@@ -2465,7 +2612,9 @@
         continue;
       }
       if (!inFence && !isFenceLine && line.startsWith('## ')) {
-        curSec = { title: line.slice(3).trim(), lineIdx: idx, lastContentIdx: idx, hasTasks: false, groups: [], h3s: [], rawLines: [] };
+        if (curH3) curH3.endIdx = idx - 1;
+        if (curSec) curSec.endIdx = idx - 1;
+        curSec = { title: line.slice(3).trim(), lineIdx: idx, lastContentIdx: idx, endIdx: idx, hasTasks: false, groups: [], h3s: [], rawLines: [] };
         sections.push(curSec);
         curH3 = null;
         continue;
@@ -2476,6 +2625,7 @@
       if (inFence || isFenceLine) continue;
 
       if (line.startsWith('#### ')) {
+        if (curH3) curH3.endIdx = idx - 1;
         const gTitle = line.slice(5).trim();
         const gShort = gTitle.split(/[（(]/)[0].trim();
         curSec.groups.push({ title: gTitle, shortLabel: gShort, lineIdx: idx });
@@ -2484,8 +2634,9 @@
       }
 
       if (line.startsWith('### ')) {
+        if (curH3) curH3.endIdx = idx - 1;
         const groupIdx = curSec.groups.length ? curSec.groups.length - 1 : -1;
-        curH3 = { title: line.slice(4).trim(), lineIdx: idx, lastContentIdx: idx, groupIdx, lines: [], items: [], tasks: [] };
+        curH3 = { title: line.slice(4).trim(), lineIdx: idx, lastContentIdx: idx, endIdx: idx, groupIdx, lines: [], items: [], tasks: [] };
         curSec.h3s.push(curH3);
         continue;
       }
@@ -2493,7 +2644,7 @@
       if (taskMatch) {
         curSec.hasTasks = true;
         if (!curH3) {
-          curH3 = { title: curSec.title, lineIdx: curSec.lineIdx, lastContentIdx: idx, lines: [], items: [], tasks: [] };
+          curH3 = { title: curSec.title, lineIdx: curSec.lineIdx, lastContentIdx: idx, endIdx: idx, lines: [], items: [], tasks: [] };
           curSec.h3s.push(curH3);
         }
         curH3.tasks.push({
@@ -2508,7 +2659,11 @@
         if (line.trim()) curH3.lastContentIdx = idx;
       }
     }
-    return { docTitle, heroLines, sections, totalLines: lines.length };
+    const totalLines = !md ? 0 : (/\r?\n$/.test(md) ? lines.length - 1 : lines.length);
+    const lastIdx = Math.max(0, totalLines - 1);
+    if (curH3) curH3.endIdx = Math.max(curH3.lineIdx, lastIdx);
+    if (curSec) curSec.endIdx = Math.max(curSec.lineIdx, lastIdx);
+    return { docTitle, heroLines, sections, totalLines };
   }
 
   function findItinerarySec(parsed) {
@@ -2602,9 +2757,9 @@
       const cfg = getGhCfg();
       if (cfg.repo) {
         try {
-          const branch = cfg.branch || 'main';
+          const pdfRef = state.commitSha || cfg.branch || 'main';
           const pfx = ghTripPrefix(cfg);
-          const pRes = await ghFetch(`/repos/${cfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, {
+          const pRes = await ghFetch(`/repos/${cfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(pdfRef)}`, {
             headers: { 'Accept': 'application/vnd.github.raw+json' }
           });
           if (pRes.ok) {
@@ -2721,6 +2876,8 @@
         if (grp) {
           const divEl = document.createElement('div');
           divEl.className = 'leg-divider';
+          divEl.dataset.cmtFile = 'plan.md';
+          divEl.dataset.line = String(grp.lineIdx + 1);
           divEl.textContent = grp.title;
           main.appendChild(divEl);
         }
@@ -2801,15 +2958,19 @@
       card.dataset.cmtFile = 'plan.md';
       card.dataset.cmtSec = dayKey;
       card.dataset.cmtSecTitle = d.title;
-      const rowBtn = `<button type="button" class="cmt-row-btn" title="Comment on this" aria-label="Comment on this">${CMT_PLUS_SVG}</button>`;
+      card.dataset.cmtShort = dateShort || d.title;
+      card.dataset.headLine = String(d.lineIdx + 1);
+      card.dataset.lineStart = String(d.lineIdx + 1);
+      card.dataset.lineEnd = String(d.lastContentIdx + 1);
+      const rowBtn = `<button type="button" class="cmt-row-btn" title="Comment on this line" aria-label="Comment on this line">${CMT_PLUS_SVG}</button>`;
 
       const routeHtml = routeObj
-        ? `<div class="route-line" data-cmt-item="1">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}${rowBtn}</div>`
+        ? `<div class="route-line" data-cmt-item="1" data-line="${routeObj.idx + 1}">${renderInline(routeLine.replace(/^\*\*[^*]+\*\*\s*/, ''))}${rowBtn}</div>`
         : '';
 
       const passHtml = passes.length
         ? `<div class="pass-stack" style="${isFlightOnly ? 'margin:12px 0 0' : ''}">${passes.map((p) => `
-              <div class="pass-row" data-cmt-item="1">
+              <div class="pass-row" data-cmt-item="1" data-line="${p.idx + 1}">
                 <span class="pass-kind">${escapeHtml(p.kind)}</span>
                 <div class="pass-text">${renderInline(p.body, true)}</div>
                 ${rowBtn}
@@ -2821,7 +2982,7 @@
         ? `<ul class="tl">${activities.map((act) => {
             const pa = parseTimelineBullet(act.text);
             return `
-              <li class="tl-row${pa.isStar ? ' is-star' : ''}" data-cmt-item="1">
+              <li class="tl-row${pa.isStar ? ' is-star' : ''}" data-cmt-item="1" data-line="${act.idx + 1}">
                 <span class="tl-t">${escapeHtml(pa.timeLabel)}</span>
                 <span class="tl-rail"><span class="tl-node"></span></span>
                 <div class="tl-body">${renderInline(pa.rest, true)}</div>
@@ -2874,8 +3035,12 @@
       const card = document.createElement('div');
       card.className = 'section-card';
       card.dataset.cmtFile = 'plan.md';
-      card.dataset.cmtSec = `checklist:${group.title}`;
+      card.dataset.cmtSec = `checklist:${group.lineIdx}`;
       card.dataset.cmtSecTitle = group.title;
+      card.dataset.cmtShort = group.title;
+      card.dataset.headLine = String(group.lineIdx + 1);
+      card.dataset.lineStart = String(group.lineIdx + 1);
+      card.dataset.lineEnd = String(group.lastContentIdx + 1);
       card.innerHTML = `<div class="section-head"><h3>${escapeHtml(group.title)}</h3></div>`;
 
       const list = document.createElement('div');
@@ -2883,6 +3048,7 @@
         const row = document.createElement('div');
         row.className = 'task-row' + (t.checked ? ' done' : '');
         row.dataset.cmtItem = '1';
+        row.dataset.line = String(t.lineIdx + 1);
         const mark = document.createElement('span');
         mark.className = 'task-check';
         mark.setAttribute('role', 'img');
@@ -2894,8 +3060,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cmt-row-btn';
-        btn.title = 'Comment on this';
-        btn.setAttribute('aria-label', 'Comment on this');
+        btn.title = 'Comment on this line';
+        btn.setAttribute('aria-label', 'Comment on this line');
         btn.innerHTML = CMT_PLUS_SVG;
         row.appendChild(mark);
         row.appendChild(txt);
@@ -2920,6 +3086,10 @@
         card.dataset.cmtFile = 'plan.md';
         card.dataset.cmtSec = 'notes:overview';
         card.dataset.cmtSecTitle = label;
+        card.dataset.cmtShort = label;
+        card.dataset.headLine = '1';
+        card.dataset.lineStart = '1';
+        card.dataset.lineEnd = String(parsed.heroLines[parsed.heroLines.length - 1].idx + 1);
         card.innerHTML = `
           <div class="section-head"><h3>${label}</h3></div>
           ${renderMarkdownLines(heroFiltered, { commentable: true, plainQuotes: true })}
@@ -2938,8 +3108,12 @@
       const card = document.createElement('div');
       card.className = 'section-card';
       card.dataset.cmtFile = 'plan.md';
-      card.dataset.cmtSec = `notes:${sec.title}`;
+      card.dataset.cmtSec = `notes:${sec.lineIdx}`;
       card.dataset.cmtSecTitle = sec.title;
+      card.dataset.cmtShort = sec.title;
+      card.dataset.headLine = String(sec.lineIdx + 1);
+      card.dataset.lineStart = String(sec.lineIdx + 1);
+      card.dataset.lineEnd = String(sec.lastContentIdx + 1);
       card.innerHTML = `
         <div class="section-head"><h3>${escapeHtml(sec.title)}</h3></div>
         ${renderMarkdownLines(filtered, { commentable: true })}
@@ -2949,17 +3123,21 @@
   }
 
   function renderSiblingDocCards(main, doc, isSearch = false) {
-    const hasIntro = doc.introLines.some((l) => l.trim());
+    const hasIntro = doc.introLines.some((l) => lineTextOf(l).trim());
     if (hasIntro) {
       const filtered = isSearch
         ? (matchesQuery(doc.title) ? doc.introLines : filterLinesForQuery(doc.introLines))
         : doc.introLines;
-      if (filtered.some((l) => l.trim())) {
+      if (filtered.some((l) => lineTextOf(l).trim())) {
         const card = document.createElement('div');
         card.className = 'section-card';
         card.dataset.cmtFile = doc.name;
         card.dataset.cmtSec = 'intro';
         card.dataset.cmtSecTitle = doc.title;
+        card.dataset.cmtShort = doc.shortTitle;
+        card.dataset.headLine = String(doc.titleIdx >= 0 ? doc.titleIdx + 1 : 1);
+        card.dataset.lineStart = '1';
+        card.dataset.lineEnd = String(Math.max(1, doc.introLastContentIdx + 1));
         card.innerHTML = `
           <div class="section-head"><h3>${escapeHtml(doc.title)}</h3></div>
           ${renderMarkdownLines(filtered, { commentable: true })}
@@ -2969,6 +3147,10 @@
     } else if (!isSearch) {
       const h = document.createElement('h2');
       h.className = 'doc-intro-title';
+      if (doc.titleIdx >= 0) {
+        h.dataset.cmtFile = doc.name;
+        h.dataset.line = String(doc.titleIdx + 1);
+      }
       h.textContent = doc.title;
       main.appendChild(h);
     }
@@ -2977,12 +3159,16 @@
       const filtered = isSearch
         ? ((matchesQuery(sec.title) || matchesQuery(doc.title)) ? sec.lines : filterLinesForQuery(sec.lines))
         : sec.lines;
-      if (!filtered.some((l) => l.trim())) return;
+      if (!filtered.some((l) => lineTextOf(l).trim())) return;
       const card = document.createElement('div');
       card.className = 'section-card';
       card.dataset.cmtFile = doc.name;
-      card.dataset.cmtSec = sec.title;
+      card.dataset.cmtSec = `sec:${sec.lineIdx}`;
       card.dataset.cmtSecTitle = `${doc.shortTitle} · ${sec.title}`;
+      card.dataset.cmtShort = `${doc.name.replace(/\.md$/i, '')} · ${sec.title}`;
+      card.dataset.headLine = String(sec.lineIdx + 1);
+      card.dataset.lineStart = String(sec.lineIdx + 1);
+      card.dataset.lineEnd = String(sec.lastContentIdx + 1);
       const heading = isSearch ? `${doc.shortTitle} · ${sec.title}` : sec.title;
       card.innerHTML = `
         <div class="section-head"><h3>${escapeHtml(heading)}</h3></div>
@@ -3011,9 +3197,11 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'leg-pill' + (state.activeDoc === docName ? ' active' : '');
-        const cnt = docName
-          ? openCmts.filter((c) => c.file === docName).length
-          : openCmts.filter((c) => c.file === 'plan.md' && String(c.section || '').startsWith('notes:')).length;
+        const cnt = openCmts.filter((c) => {
+          const st = getThreadAnchorState(c);
+          if (docName) return (st.file || c.file) === docName;
+          return (st.status === 'mapped' || st.status === 'outdated') && st.file === 'plan.md' && st.section?.tab === 'notes';
+        }).length;
         btn.innerHTML = escapeHtml(label) + (cnt ? ` <span class="leg-cnt leg-cmt">${CMT_SVG}${cnt}</span>` : '');
         btn.onclick = () => {
           state.activeDoc = docName;
@@ -3068,9 +3256,12 @@
       for (const entry of idx) {
         if (!entry?.name) continue;
         const md = await idbGet(idbDocKey(entry.name, ns));
-        if (typeof md === 'string') loaded.push(parseSiblingDoc(entry.name, md, entry.sha || ''));
+        if (typeof md === 'string') loaded.push(parseSiblingDoc(entry.name, md, entry.sha || '', entry.commitSha || ''));
       }
-      if (activeTripNamespace() === ns) state.docs = loaded;
+      if (activeTripNamespace() === ns) {
+        state.docs = loaded;
+        state.docsCommitSha = (state.commitSha && loaded.every((d) => d.commitSha === state.commitSha)) ? state.commitSha : '';
+      }
       return loaded;
     }
     if (Array.isArray(embeddedBundle?.docs) && embeddedBundle.docs.length) {
@@ -3081,18 +3272,19 @@
       if (activeTripNamespace() === ns) state.docs = loaded;
       return loaded;
     }
-    if (activeTripNamespace() === ns) state.docs = [];
+    if (activeTripNamespace() === ns) { state.docs = []; state.docsCommitSha = ''; }
     return [];
   }
 
-  async function syncSiblingDocs(curCfg, pfx, branch, ns, force = false) {
+  async function syncSiblingDocs(curCfg, pfx, ref, ns, force = false, commitSha = '') {
     const isCurrent = () => activeTripNamespace() === ns && getGhCfg().repo === curCfg.repo;
+    const pinnedCommit = /^[0-9a-f]{40}$/.test(commitSha) ? commitSha : (/^[0-9a-f]{40}$/.test(ref) ? ref : '');
     try {
       // Strip trailing slash: GitHub returns HTTP 302 (dropping ?ref=) on /contents/<dir>/.
       const dirPath = pfx.replace(/\/+$/, '');
       const dirUrl = dirPath
-        ? `/repos/${curCfg.repo}/contents/${dirPath}?ref=${encodeURIComponent(branch)}`
-        : `/repos/${curCfg.repo}/contents?ref=${encodeURIComponent(branch)}`;
+        ? `/repos/${curCfg.repo}/contents/${dirPath}?ref=${encodeURIComponent(ref)}`
+        : `/repos/${curCfg.repo}/contents?ref=${encodeURIComponent(ref)}`;
       const res = await ghFetch(dirUrl, { cache: 'no-store' });
       if (!res.ok) {
         if (isCurrent()) state.docsError = `HTTP ${res.status}`;
@@ -3109,6 +3301,7 @@
 
       const prevIdx = (await idbGet(idbDocsIndexKey(ns))) || [];
       const prevMap = new Map(prevIdx.map((x) => [x.name, x.sha]));
+      const prevCommitMap = new Map(prevIdx.map((x) => [x.name, x.commitSha || '']));
       const results = new Map();
       let changed = prevIdx.length !== mdEntries.length || mdEntries.some((e) => prevMap.get(e.name) !== e.sha);
 
@@ -3120,16 +3313,16 @@
           if (!force && prevMap.get(e.name) === e.sha) {
             const cached = await idbGet(idbDocKey(e.name, ns));
             if (typeof cached === 'string') {
-              results.set(e.name, parseSiblingDoc(e.name, cached, e.sha));
+              results.set(e.name, parseSiblingDoc(e.name, cached, e.sha, pinnedCommit));
               continue;
             }
           }
           try {
-            const dRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}${encodeURIComponent(e.name)}?ref=${encodeURIComponent(branch)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-store' });
+            const dRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}${encodeURIComponent(e.name)}?ref=${encodeURIComponent(ref)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-store' });
             if (dRes.ok) {
               const txt = await dRes.text();
               await idbPut(idbDocKey(e.name, ns), txt);
-              results.set(e.name, parseSiblingDoc(e.name, txt, e.sha));
+              results.set(e.name, parseSiblingDoc(e.name, txt, e.sha, pinnedCommit));
               changed = true;
               continue;
             }
@@ -3138,16 +3331,19 @@
             fileErr = e2?.name === 'TypeError' ? 'network/CORS' : 'error';
           }
           const cached = await idbGet(idbDocKey(e.name, ns));
-          if (typeof cached === 'string') results.set(e.name, parseSiblingDoc(e.name, cached, prevMap.get(e.name) || ''));
+          if (typeof cached === 'string') {
+            results.set(e.name, parseSiblingDoc(e.name, cached, prevMap.get(e.name) || '', prevCommitMap.get(e.name) || ''));
+          }
         }
       }));
 
       const nextDocs = mdEntries.map((e) => results.get(e.name)).filter(Boolean);
-      await idbPut(idbDocsIndexKey(ns), nextDocs.map((d) => ({ name: d.name, sha: d.sha })));
+      await idbPut(idbDocsIndexKey(ns), nextDocs.map((d) => ({ name: d.name, sha: d.sha, commitSha: d.commitSha || '' })));
       if (isCurrent()) {
-        const hadDiff = state.docs.length !== nextDocs.length || nextDocs.some((d, i) => state.docs[i]?.name !== d.name || state.docs[i]?.sha !== d.sha);
+        const hadDiff = state.docs.length !== nextDocs.length || nextDocs.some((d, i) => state.docs[i]?.name !== d.name || state.docs[i]?.sha !== d.sha || state.docs[i]?.commitSha !== d.commitSha);
         state.docs = nextDocs;
-        state.docsError = nextDocs.length < mdEntries.length ? (fileErr || 'partial') : '';
+        state.docsError = (nextDocs.length < mdEntries.length || fileErr) ? (fileErr || 'partial') : '';
+        if (!state.docsError && pinnedCommit) state.docsCommitSha = pinnedCommit;
         return changed || hadDiff;
       }
       return false;
@@ -3157,10 +3353,10 @@
     }
   }
 
-  async function discoverRepoTrips(cfg = getGhCfg()) {
+  async function discoverRepoTrips(cfg = getGhCfg(), refOverride = '') {
     if (!cfg.repo) return [];
     try {
-      const branch = cfg.branch || 'main';
+      const branch = refOverride || cfg.branch || 'main';
       const res = await ghFetch(`/repos/${cfg.repo}/contents?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
       if (!res.ok) return getGhCfg().knownTrips || [];
       const entries = await res.json();
@@ -3244,7 +3440,8 @@
         : dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       const parts = [];
       if (info.branch) parts.push(`<code>${escapeHtml(info.branch)}</code>`);
-      if (info.sha) parts.push(`<code>${escapeHtml(String(info.sha).slice(0, 7))}</code>`);
+      const dispSha = String(info.commitSha || info.sha || '');
+      if (dispSha) parts.push(`<code title="${escapeHtml(dispSha)}">${escapeHtml(dispSha.slice(0, 7))}</code>`);
       if (state.docs.length) parts.push(`${state.docs.length} doc${state.docs.length === 1 ? '' : 's'}`);
       if (state.docsError) parts.push(`docs failed (${escapeHtml(state.docsError)})`);
       if (when) parts.push(escapeHtml(when));
@@ -3273,12 +3470,18 @@
     state.activeLeg = 'all';
     state.activeDoc = '';
     state.docsError = '';
+    state.docsCommitSha = '';
+    state.cmtDraft = null;
+    if (state.cmtView === 'compose') state.cmtView = 'list';
+    lastCommentsFetchAt = 0;
     const ns = activeTripNamespace();
     clearLegacyDirty(ns);
     state.md = lsGet(keyMd(ns)) || (await idbGet(idbMdKey(ns))) || '';
     state.sha = lsGet(keySha(ns)) || '';
+    state.commitSha = loadStoredCommitSha(ns, (cfg.repo || '').trim());
+    state.cmtDiffs = { headSha: '', entries: {} };
     state.parsed = parsePlan(state.md);
-    await loadCachedDocs(ns);
+    await Promise.all([loadCachedDocs(ns), loadCachedComments((cfg.repo || '').trim(), cfg.trip)]);
     render();
     if (state.cmtDrawerOpen) renderCommentsDrawer();
     if (cfg.repo && navigator.onLine !== false) {
@@ -3297,72 +3500,120 @@
       if (!cfg.repo) { if (!silent) showToast('Enter owner/repo first'); return; }
       try {
         if (!silent) showToast('Pulling...');
+        const reqBranch = (cfg.branch || 'main').trim() || 'main';
+        const cRes = await ghFetch(`/repos/${cfg.repo}/commits/${encodeURIComponent(reqBranch)}`, {
+          headers: { 'Accept': 'application/vnd.github.sha' },
+          cache: 'no-store'
+        });
+        if (cRes.status === 401) throw new Error('Sign in with GitHub to access this repo');
+        if (cRes.status === 403) throw new Error('Access denied (HTTP 403) — check GitHub App access or rate limit');
+        if (cRes.status === 404) {
+          throw new Error(isSignedIn()
+            ? `HTTP 404 — check repo access or branch (${reqBranch})`
+            : `HTTP 404 — sign in for private repos, or check branch (${reqBranch})`);
+        }
+        if (cRes.status === 422) throw new Error(`Branch or ref "${reqBranch}" not found`);
+        if (!cRes.ok) throw new Error(`HTTP ${cRes.status}`);
+        const commitSha = (await cRes.text()).trim().toLowerCase();
+        if (!/^[0-9a-f]{40}$/.test(commitSha)) throw new Error('Unexpected commit SHA response');
+        if ((getGhCfg().repo || '').trim() !== cfg.repo) return;
+
         if (!cfg.trip) {
-          await discoverRepoTrips(cfg);
+          await discoverRepoTrips(cfg, commitSha);
         }
         let curCfg = getGhCfg();
-        const branch = curCfg.branch || 'main';
+        const branch = (curCfg.branch || 'main').trim() || 'main';
         let pfx = ghTripPrefix(curCfg);
         let ns = activeTripNamespace();
-        if (clearLegacyDirty(ns)) state.sha = '';
-        let res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
-        if (res.status === 404 && curCfg.trip) {
-          const found = await discoverRepoTrips(curCfg);
-          if (!found.includes(curCfg.trip) && found.length === 1) {
-            curCfg = { ...getGhCfg(), trip: found[0] };
-            saveGhCfg(curCfg);
-            pfx = ghTripPrefix(curCfg);
-            ns = activeTripNamespace();
-            clearLegacyDirty(ns);
-            state.sha = lsGet(keySha(ns)) || '';
-            res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(branch)}`, { cache: 'no-store' });
-          }
-        }
-        if (res.status === 401) throw new Error('Sign in with GitHub to access this repo');
-        if (res.status === 403) throw new Error('Access denied (HTTP 403) — check GitHub App access or rate limit');
-        if (res.status === 404) {
-          throw new Error(isSignedIn()
-            ? `HTTP 404 — check repo access, branch (${branch}), or trip folder`
-            : `HTTP 404 — sign in for private repos, or check branch (${branch}) / folder`);
-        }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const changed = !silent || !state.md || (data.sha && data.sha !== state.sha);
-        if (changed) {
-          const bytes = Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
-          const md = new TextDecoder('utf-8').decode(bytes);
-          state.md = md;
-          state.sha = data.sha || '';
-          lsSet(keyMd(ns), md);
-          lsSet(keySha(ns), state.sha);
-          await idbPut(idbMdKey(ns), md);
-          state.parsed = parsePlan(md);
-        }
-        lsSet(keySynced(ns), JSON.stringify({ at: new Date().toISOString(), branch, sha: state.sha }));
-        lastPullAt = Date.now();
-        if (changed && (state.tab !== 'sync' || !silent)) {
-          render();
-        } else {
-          if (changed) updateHeaderTitle(state.parsed);
+        if (clearLegacyDirty(ns)) { state.sha = ''; state.commitSha = ''; }
+
+        const prevSynced = loadSyncedInfo(ns);
+        const sameRepo = !!(prevSynced?.repo && prevSynced.repo.toLowerCase() === curCfg.repo.toLowerCase());
+        const canSkipTree = silent && !forcePdfs && !!state.md && sameRepo
+          && state.commitSha === commitSha && !state.docsError
+          && state.docs.every((d) => d.commitSha === commitSha)
+          && (await idbGet(idbDocsIndexKey(ns))) !== null;
+
+        let changed = false;
+        let docsPromise;
+        if (canSkipTree) {
+          lsSet(keySynced(ns), JSON.stringify({ at: new Date().toISOString(), repo: curCfg.repo, branch, sha: state.sha, commitSha }));
+          lastPullAt = Date.now();
           refreshSyncStatusLine();
+          state.docsCommitSha = commitSha;
+          docsPromise = Promise.resolve(false);
+        } else {
+          let res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(commitSha)}`, { cache: 'no-store' });
+          if (res.status === 404 && curCfg.trip) {
+            const found = await discoverRepoTrips(curCfg, commitSha);
+            if (!found.includes(curCfg.trip) && found.length === 1) {
+              curCfg = { ...getGhCfg(), trip: found[0] };
+              saveGhCfg(curCfg);
+              pfx = ghTripPrefix(curCfg);
+              ns = activeTripNamespace();
+              clearLegacyDirty(ns);
+              state.sha = lsGet(keySha(ns)) || '';
+              state.commitSha = loadStoredCommitSha(ns, curCfg.repo);
+              res = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}plan.md?ref=${encodeURIComponent(commitSha)}`, { cache: 'no-store' });
+            }
+          }
+          if (res.status === 401) throw new Error('Sign in with GitHub to access this repo');
+          if (res.status === 403) throw new Error('Access denied (HTTP 403) — check GitHub App access or rate limit');
+          if (res.status === 404) {
+            throw new Error(isSignedIn()
+              ? `HTTP 404 — check repo access, branch (${branch}), or trip folder`
+              : `HTTP 404 — sign in for private repos, or check branch (${branch}) / folder`);
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if ((getGhCfg().repo || '').trim() !== curCfg.repo || activeTripNamespace() !== ns) return;
+          const commitChanged = state.commitSha !== commitSha;
+          changed = !silent || !state.md || !sameRepo || (data.sha && data.sha !== state.sha);
+          if (changed) {
+            const bytes = Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+            const md = new TextDecoder('utf-8').decode(bytes);
+            state.md = md;
+            state.sha = data.sha || '';
+            lsSet(keyMd(ns), md);
+            lsSet(keySha(ns), state.sha);
+            await idbPut(idbMdKey(ns), md);
+            state.parsed = parsePlan(md);
+          }
+          state.commitSha = commitSha;
+          lsSet(keyCommit(ns), commitSha);
+          if (commitChanged && state.cmtDiffs.headSha !== commitSha) {
+            state.cmtDiffs = { headSha: commitSha, entries: {} };
+          }
+          lsSet(keySynced(ns), JSON.stringify({ at: new Date().toISOString(), repo: curCfg.repo, branch, sha: state.sha, commitSha }));
+          lastPullAt = Date.now();
+          if ((changed || commitChanged) && (state.tab !== 'sync' || !silent)) {
+            render();
+          } else {
+            if (changed) updateHeaderTitle(state.parsed);
+            refreshSyncStatusLine();
+          }
+          docsPromise = syncSiblingDocs(curCfg, pfx, commitSha, ns, forcePdfs, commitSha).then((docsChanged) => {
+            if (docsChanged && state.tab !== 'sync') render();
+            else refreshSyncStatusLine();
+            if ((changed || commitChanged || docsChanged) && state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
+            return docsChanged;
+          });
         }
 
-        const docsPromise = syncSiblingDocs(curCfg, pfx, branch, ns, forcePdfs).then((docsChanged) => {
-          if (docsChanged && state.tab !== 'sync') render();
-          else refreshSyncStatusLine();
-          if ((changed || docsChanged) && state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
-          return docsChanged;
+        const cmtsPromise = fetchComments({ silent: true, forceReplies: !silent && forcePdfs, deferResolve: true });
+        const anchorsPromise = Promise.all([docsPromise, cmtsPromise]).then(() => {
+          const extra = (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) ? [state.cmtActiveNum] : [];
+          return resolveCommentAnchors({ includeNumbers: extra });
         });
-        const cmtsPromise = fetchComments({ silent: true, forceReplies: !silent && forcePdfs });
         await docsPromise;
         const pdfList = getReferencedPdfs([state.md, ...state.docs.map((d) => d.md)].join('\n'));
         const queue = [...pdfList];
-        await Promise.all(Array.from({ length: 4 }, async () => {
+        const pdfPromise = Promise.all(Array.from({ length: 4 }, async () => {
           while (queue.length) {
             const fname = queue.shift();
             if (!forcePdfs && (await idbGet(idbPdfKey(fname, ns)))) continue;
             try {
-              const pRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' } });
+              const pRes = await ghFetch(`/repos/${curCfg.repo}/contents/${pfx}attachments/${encodeURIComponent(fname)}?ref=${encodeURIComponent(commitSha)}`, { headers: { 'Accept': 'application/vnd.github.raw+json' } });
               if (pRes.ok) {
                 const pb = new Blob([await pRes.blob()], { type: 'application/pdf' });
                 await idbPut(idbPdfKey(fname, ns), pb);
@@ -3372,7 +3623,7 @@
           }
         }));
 
-        await cmtsPromise;
+        await Promise.all([pdfPromise, anchorsPromise]);
         if (!silent && forcePdfs) {
           discoverRepoBranches(curCfg).then((names) => {
             const s = document.getElementById('ghBranchSelect');
@@ -3465,9 +3716,426 @@
     const seen = getSeenMap()[thread.number];
     return !seen || seen < (thread.updatedAt || '');
   }
+  /* @pure-anchors-start */
   function normWs(s) {
     return String(s || '').replace(/\s+/g, ' ').trim();
   }
+  function truncateQuote(s, maxLen = 280) {
+    const n = normWs(s);
+    return n.length > maxLen ? n.slice(0, maxLen - 1).trimEnd() + '…' : n;
+  }
+  function tripLabelFor(trip) {
+    const clean = String(trip || '').trim().replace(/^\/+|\/+$/g, '');
+    if (!clean) return '';
+    const lbl = `trip:${clean}`;
+    return lbl.length <= 50 ? lbl : '';
+  }
+  function encodeRepoPath(repoPath) {
+    return String(repoPath || '')
+      .split('/')
+      .filter(Boolean)
+      .map((seg) => encodeURIComponent(seg).replace(/\(/g, '%28').replace(/\)/g, '%29'))
+      .join('/');
+  }
+  function shaMatches(a, b) {
+    const x = String(a || '').trim().toLowerCase();
+    const y = String(b || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{7,40}$/.test(x) || !/^[0-9a-f]{7,40}$/.test(y)) return false;
+    if (x.length === y.length) return x === y;
+    return x.startsWith(y) || y.startsWith(x);
+  }
+  function formatLineSpan(lineStart, lineEnd = lineStart) {
+    return (lineEnd && lineEnd > lineStart) ? `${lineStart}-${lineEnd}` : `${lineStart}`;
+  }
+  function buildPermalinkUrl(repo, commitSha, repoPath, lineStart, lineEnd = lineStart) {
+    const s = Number(lineStart);
+    const e = (Number(lineEnd) && Number(lineEnd) > s) ? Number(lineEnd) : s;
+    const isMd = /\.md$/i.test(repoPath);
+    const frag = e > s ? `L${s}-L${e}` : `L${s}`;
+    return `https://github.com/${repo}/blob/${String(commitSha).toLowerCase()}/${encodeRepoPath(repoPath)}${isMd ? '?plain=1' : ''}#${frag}`;
+  }
+  function parseGitHubPermalink(rawUrl, expectedRepo = '') {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+    const trimmed = rawUrl.trim();
+    const rawPathPart = trimmed.replace(/^https?:\/\/[^/?#]*/i, '').split(/[?#]/)[0];
+    if (/(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i.test(rawPathPart)) return null;
+    let u;
+    try { u = new URL(trimmed); } catch (_) { return null; }
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
+    if (u.hostname.toLowerCase() !== 'github.com') return null;
+    const pm = u.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/([0-9a-fA-F]{7,40})\/(.+)$/);
+    if (!pm) return null;
+    const repo = `${pm[1]}/${pm[2]}`;
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return null;
+    if (expectedRepo && repo.toLowerCase() !== String(expectedRepo).trim().toLowerCase()) return null;
+    const sha = pm[3].toLowerCase();
+    const rawSegs = pm[4].split('/');
+    const segs = [];
+    for (const rs of rawSegs) {
+      if (!rs) return null;
+      let dec;
+      try { dec = decodeURIComponent(rs); } catch (_) { return null; }
+      if (!dec || dec === '.' || dec === '..' || dec.includes('/') || /[\x00-\x1f\x7f]/.test(dec)) return null;
+      segs.push(dec);
+    }
+    const hm = u.hash.match(/^#L([1-9]\d*)(?:-L?([1-9]\d*))?$/i);
+    if (!hm) return null;
+    let lineStart = Number(hm[1]);
+    let lineEnd = hm[2] ? Number(hm[2]) : lineStart;
+    if (!Number.isSafeInteger(lineStart) || !Number.isSafeInteger(lineEnd)) return null;
+    if (lineStart > 1000000 || lineEnd > 1000000) return null;
+    if (lineEnd < lineStart) { const tmp = lineStart; lineStart = lineEnd; lineEnd = tmp; }
+    const path = segs.join('/');
+    return {
+      repo,
+      sha,
+      path,
+      lineStart,
+      lineEnd,
+      url: buildPermalinkUrl(repo, sha, path, lineStart, lineEnd)
+    };
+  }
+  function relTripFile(anchorPath, trip = '') {
+    const p = String(anchorPath || '');
+    const clean = String(trip || '').trim().replace(/^\/+|\/+$/g, '');
+    if (!clean) return p;
+    return p.startsWith(clean + '/') ? p.slice(clean.length + 1) : '';
+  }
+  function extractStandalonePermalink(line, expectedRepo, allowDash) {
+    let s = String(line || '').trim();
+    if (!s) return null;
+    if (allowDash) s = s.replace(/^[—–-]\s*/, '').trim();
+    if ((s.startsWith('*') && s.endsWith('*') && s.length > 2) || (s.startsWith('_') && s.endsWith('_') && s.length > 2)) {
+      s = s.slice(1, -1).trim();
+    }
+    const mdm = s.match(/^\[[^\]]+\]\(((?:[^()\s]+|\([^()\s]*\))+)\)$/);
+    if (mdm) return parseGitHubPermalink(mdm[1], expectedRepo);
+    const bare = s.match(/^<?(https?:\/\/github\.com\/[^\s<>]+)>?$/i);
+    if (bare) return parseGitHubPermalink(bare[1], expectedRepo);
+    return null;
+  }
+  function parseCommentIssue(issue, opts = {}) {
+    if (!issue || issue.pull_request) return null;
+    const repo = String(opts.repo || '').trim();
+    const trip = String(opts.trip || '').trim().replace(/^\/+|\/+$/g, '');
+    const labels = Array.isArray(issue.labels)
+      ? issue.labels.map((l) => (typeof l === 'string' ? l : l?.name)).filter(Boolean)
+      : [];
+    const cleaned = stripHtmlCommentsOutsideFences(String(issue.body || '')).replace(/\r\n/g, '\n');
+    const lines = cleaned.split('\n');
+    let i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+
+    let prefixTag = '';
+    let anchorIdx = i;
+    if (i < lines.length && /^(?:\*\([^*\n]{1,60}\)\*|_\([^_\n]{1,60}\)_)$/.test(lines[i].trim())) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      if (j < lines.length) {
+        prefixTag = lines[i].trim();
+        anchorIdx = j;
+      }
+    }
+
+    let anchor = null;
+    let quote = '';
+    let text = cleaned.trim();
+
+    if (anchorIdx < lines.length && /^[ \t]*>/.test(lines[anchorIdx])) {
+      let k = anchorIdx;
+      const qLines = [];
+      while (k < lines.length && /^[ \t]*>/.test(lines[k])) {
+        qLines.push(lines[k].replace(/^[ \t]*>[ \t]?/, ''));
+        k++;
+      }
+      let lastNonEmpty = qLines.length - 1;
+      while (lastNonEmpty >= 0 && !qLines[lastNonEmpty].trim()) lastNonEmpty--;
+      const found = lastNonEmpty >= 0 ? extractStandalonePermalink(qLines[lastNonEmpty], repo, true) : null;
+      if (found) {
+        anchor = found;
+        const bodyQ = qLines.slice(0, lastNonEmpty);
+        while (bodyQ.length && !bodyQ[0].trim()) bodyQ.shift();
+        while (bodyQ.length && !bodyQ[bodyQ.length - 1].trim()) bodyQ.pop();
+        quote = bodyQ.join('\n').trim();
+        const rest = lines.slice(k).join('\n').trim();
+        text = prefixTag ? (rest ? `${prefixTag}\n\n${rest}` : prefixTag) : rest;
+      }
+    } else if (anchorIdx < lines.length) {
+      const found = extractStandalonePermalink(lines[anchorIdx], repo, false);
+      if (found) {
+        anchor = found;
+        const rest = lines.slice(anchorIdx + 1).join('\n').trim();
+        text = prefixTag ? (rest ? `${prefixTag}\n\n${rest}` : prefixTag) : rest;
+      }
+    }
+
+    const ghUser = issue.user?.login || '';
+    const file = anchor ? relTripFile(anchor.path, trip) : '';
+    return {
+      number: issue.number,
+      title: String(issue.title || '').trim(),
+      state: issue.state === 'closed' ? 'closed' : 'open',
+      trip,
+      file,
+      anchor,
+      quote,
+      author: ghUser || 'Unknown',
+      ghUser,
+      text,
+      htmlUrl: issue.html_url || '',
+      createdAt: issue.created_at || '',
+      updatedAt: issue.updated_at || '',
+      replyCount: Number(issue.comments || 0),
+      labels
+    };
+  }
+  function parseIssueReply(c) {
+    const text = stripHtmlCommentsOutsideFences(String(c?.body || '')).replace(/\r\n/g, '\n').trim();
+    const ghUser = c?.user?.login || '';
+    return {
+      id: c.id,
+      author: ghUser || 'Unknown',
+      ghUser,
+      text,
+      createdAt: c.created_at || '',
+      updatedAt: c.updated_at || '',
+      htmlUrl: c.html_url || ''
+    };
+  }
+  function buildCommentIssuePayload({ repo, trip, file, commitSha, lineStart, lineEnd, shortSection, sectionTitle, quote, body }) {
+    const cleanRepo = String(repo || '').trim();
+    const cleanTrip = String(trip || '').trim().replace(/^\/+|\/+$/g, '');
+    const cleanBody = String(body || '').trim();
+    const cleanQuote = truncateQuote(quote || '', 280);
+    const firstLine = normWs(cleanBody.split(/\r?\n/)[0] || 'Comment');
+    const snippet = firstLine.length > 64 ? firstLine.slice(0, 63).trimEnd() + '…' : firstLine;
+    const sha = String(commitSha || '').trim().toLowerCase();
+    const s = Number(lineStart);
+    const hasAnchor = Boolean(cleanRepo && /^[0-9a-f]{40}$/.test(sha) && file && Number.isInteger(s) && s >= 1);
+
+    let fullBody;
+    let title;
+    if (hasAnchor) {
+      const e = (Number.isInteger(Number(lineEnd)) && Number(lineEnd) > s) ? Number(lineEnd) : s;
+      const repoPath = cleanTrip ? `${cleanTrip}/${file}` : file;
+      const url = buildPermalinkUrl(cleanRepo, sha, repoPath, s, e);
+      const safeFile = String(file).replace(/[`\[\]]/g, '');
+      const attr = `— [\`${safeFile}:${formatLineSpan(s, e)}\` @ \`${sha.slice(0, 7)}\`](${url})`;
+      const quoteBlock = cleanQuote ? `> ${cleanQuote}\n>\n> ${attr}` : `> ${attr}`;
+      fullBody = `${quoteBlock}\n\n${cleanBody}`;
+      const rawTag = normWs(shortSection || sectionTitle || file);
+      const secTag = rawTag.length > 22 ? rawTag.slice(0, 21).trimEnd() + '…' : rawTag;
+      title = secTag ? `[${secTag}] ${snippet}` : snippet;
+    } else {
+      fullBody = cleanQuote ? `> ${cleanQuote}\n\n${cleanBody}` : cleanBody;
+      title = snippet;
+    }
+    const lbl = tripLabelFor(cleanTrip);
+    return { title, body: fullBody, labels: lbl ? [lbl] : [] };
+  }
+  function shouldShowIssueTitle(th) {
+    const title = normWs(th?.title || '');
+    if (!title) return false;
+    const firstLine = normWs(String(th?.text || '').split(/\r?\n/)[0] || '');
+    if (!firstLine) return true;
+    const stripped = title.replace(/^\[[^\]]{1,28}\]\s*/, '').trim();
+    if (title === firstLine || stripped === firstLine) return false;
+    if (title.endsWith('…') && firstLine.startsWith(title.slice(0, -1))) return false;
+    if (stripped.endsWith('…') && firstLine.startsWith(stripped.slice(0, -1))) return false;
+    return true;
+  }
+  function splitFileLines(text) {
+    const s = String(text || '').replace(/\r\n/g, '\n');
+    if (!s) return [];
+    const arr = s.split('\n');
+    if (arr[arr.length - 1] === '') arr.pop();
+    return arr;
+  }
+  function parseUnifiedPatchToEdits(patch) {
+    const raw = String(patch || '').replace(/\r\n/g, '\n');
+    if (!raw) return [];
+    const lines = raw.endsWith('\n') ? raw.slice(0, -1).split('\n') : raw.split('\n');
+    const edits = [];
+    let inHunk = false;
+    let oLine = 1;
+    let nLine = 1;
+    let oRem = 0;
+    let nRem = 0;
+    let cur = null;
+    let curDel = [];
+    let curAdd = [];
+    const flush = () => {
+      if (!cur) return;
+      // Ignore pure trailing-newline-only hunks where line text is identical.
+      const sameText = curDel.length === curAdd.length && curDel.every((l, idx) => l === curAdd[idx]);
+      if (!sameText && (cur.oldCount > 0 || cur.newCount > 0)) edits.push(cur);
+      cur = null;
+      curDel = [];
+      curAdd = [];
+    };
+    for (const line of lines) {
+      const hm = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+      if (hm && (!inHunk || (oRem === 0 && nRem === 0))) {
+        flush();
+        const oStart = Number(hm[1]);
+        const oCount = hm[2] !== undefined ? Number(hm[2]) : 1;
+        const nStart = Number(hm[3]);
+        const nCount = hm[4] !== undefined ? Number(hm[4]) : 1;
+        oLine = oCount === 0 ? oStart + 1 : oStart;
+        nLine = nCount === 0 ? nStart + 1 : nStart;
+        oRem = oCount;
+        nRem = nCount;
+        inHunk = true;
+        continue;
+      }
+      if (!inHunk) continue;
+      if (line.startsWith('\\')) continue;
+      if (oRem === 0 && nRem === 0) { flush(); inHunk = false; continue; }
+      const ch = line[0];
+      if (ch === ' ' || (line === '' && oRem > 0 && nRem > 0)) {
+        flush();
+        oLine++;
+        nLine++;
+        oRem--;
+        nRem--;
+      } else if (ch === '-' && oRem > 0) {
+        if (!cur) cur = { oldStart: oLine, oldCount: 0, newStart: nLine, newCount: 0 };
+        cur.oldCount++;
+        curDel.push(line.slice(1));
+        oLine++;
+        oRem--;
+      } else if (ch === '+' && nRem > 0) {
+        if (!cur) cur = { oldStart: oLine, oldCount: 0, newStart: nLine, newCount: 0 };
+        cur.newCount++;
+        curAdd.push(line.slice(1));
+        nLine++;
+        nRem--;
+      }
+    }
+    flush();
+    return edits;
+  }
+  function diffLinesToEdits(oldText, newText) {
+    const oldLines = Array.isArray(oldText) ? oldText : splitFileLines(oldText);
+    const newLines = Array.isArray(newText) ? newText : splitFileLines(newText);
+    let pre = 0;
+    const minLen = Math.min(oldLines.length, newLines.length);
+    while (pre < minLen && oldLines[pre] === newLines[pre]) pre++;
+    let suf = 0;
+    while (suf < minLen - pre && oldLines[oldLines.length - 1 - suf] === newLines[newLines.length - 1 - suf]) suf++;
+    const a = oldLines.slice(pre, oldLines.length - suf);
+    const b = newLines.slice(pre, newLines.length - suf);
+    const n = a.length;
+    const m = b.length;
+    if (n === 0 && m === 0) return [];
+    if (n === 0 || m === 0 || n + m > 20000) {
+      return [{ oldStart: pre + 1, oldCount: n, newStart: pre + 1, newCount: m }];
+    }
+    const maxD = Math.min(n + m, 1200);
+    const offset = maxD;
+    const v = new Int32Array(2 * maxD + 1);
+    const trace = [];
+    let foundD = -1;
+    for (let d = 0; d <= maxD; d++) {
+      for (let k = -d; k <= d; k += 2) {
+        let x;
+        if (k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])) {
+          x = v[offset + k + 1];
+        } else {
+          x = v[offset + k - 1] + 1;
+        }
+        let y = x - k;
+        while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+        v[offset + k] = x;
+        if (x >= n && y >= m) { foundD = d; break; }
+      }
+      if (foundD !== -1) break;
+      trace.push(v.slice(offset - d, offset + d + 1));
+    }
+    if (foundD === -1) {
+      return [{ oldStart: pre + 1, oldCount: n, newStart: pre + 1, newCount: m }];
+    }
+    // Backtrack: 0 = equal, 1 = delete from a, 2 = insert from b (reversed)
+    const ops = [];
+    let x = n;
+    let y = m;
+    for (let d = foundD; d > 0; d--) {
+      const prevV = trace[d - 1];
+      const prevOff = d - 1;
+      const k = x - y;
+      const prevK = (k === -d || (k !== d && prevV[prevOff + k - 1] < prevV[prevOff + k + 1])) ? k + 1 : k - 1;
+      const prevX = prevV[prevOff + prevK];
+      const prevY = prevX - prevK;
+      while (x > prevX && y > prevY) { ops.push(0); x--; y--; }
+      if (x === prevX) { ops.push(2); y--; }
+      else { ops.push(1); x--; }
+    }
+    while (x > 0 && y > 0) { ops.push(0); x--; y--; }
+
+    const edits = [];
+    let oLine = pre + 1;
+    let nLine = pre + 1;
+    let cur = null;
+    for (let idx = ops.length - 1; idx >= 0; idx--) {
+      const op = ops[idx];
+      if (op === 0) {
+        if (cur) { edits.push(cur); cur = null; }
+        oLine++;
+        nLine++;
+      } else if (op === 1) {
+        if (!cur) cur = { oldStart: oLine, oldCount: 0, newStart: nLine, newCount: 0 };
+        cur.oldCount++;
+        oLine++;
+      } else {
+        if (!cur) cur = { oldStart: oLine, oldCount: 0, newStart: nLine, newCount: 0 };
+        cur.newCount++;
+        nLine++;
+      }
+    }
+    if (cur) edits.push(cur);
+    return edits;
+  }
+  function mapLineRange(edits, lineStart, lineEnd = lineStart, newTotalLines = null) {
+    const s = Number(lineStart);
+    const e = (Number(lineEnd) && Number(lineEnd) >= s) ? Number(lineEnd) : s;
+    if (!Number.isInteger(s) || s < 1) return { status: 'outdated', reason: 'out_of_range' };
+    let delta = 0;
+    for (const ed of (edits || [])) {
+      if (ed.oldCount === 0) {
+        if (ed.oldStart <= s) {
+          delta += ed.newCount;
+          continue;
+        }
+        if (ed.oldStart <= e) {
+          return {
+            status: 'outdated',
+            reason: 'modified',
+            newStart: s + delta,
+            newEnd: Math.max(s + delta, ed.newStart + ed.newCount - 1)
+          };
+        }
+        break;
+      }
+      const edEnd = ed.oldStart + ed.oldCount - 1;
+      if (edEnd < s) {
+        delta += ed.newCount - ed.oldCount;
+        continue;
+      }
+      if (ed.oldStart > e) break;
+      if (ed.newCount === 0) {
+        return { status: 'outdated', reason: 'deleted', newStart: ed.newStart, newEnd: ed.newStart - 1 };
+      }
+      return { status: 'outdated', reason: 'modified', newStart: ed.newStart, newEnd: ed.newStart + ed.newCount - 1 };
+    }
+    const ns = s + delta;
+    const ne = e + delta;
+    if (ns < 1 || (typeof newTotalLines === 'number' && newTotalLines >= 0 && ne > newTotalLines)) {
+      return { status: 'outdated', reason: 'out_of_range' };
+    }
+    return { status: 'mapped', lineStart: ns, lineEnd: ne, shifted: delta !== 0 };
+  }
+  /* @pure-anchors-end */
+
   function formatRelTime(iso) {
     if (!iso) return '';
     const dt = new Date(iso);
@@ -3481,107 +4149,23 @@
     return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
-  function parseCommentIssue(issue) {
-    if (!issue || issue.pull_request) return null;
-    const rawBody = String(issue.body || '');
-    const labels = Array.isArray(issue.labels)
-      ? issue.labels.map((l) => (typeof l === 'string' ? l : l?.name)).filter(Boolean)
-      : [];
-    let meta = null;
-    const mm = rawBody.match(/<!--\s*th-comment\s+(\{[\s\S]*?\})\s*-->/);
-    if (mm) {
-      try { meta = JSON.parse(mm[1]); } catch (_) { meta = null; }
-    }
-    let text = rawBody;
-    const endQuoteMatch = rawBody.match(/^<!--\s*\/th-quote\s*-->[ \t]*(?:\r?\n|$)/m);
-    if (endQuoteMatch) {
-      text = rawBody.slice(endQuoteMatch.index + endQuoteMatch[0].length).trim();
-    } else if (mm) {
-      text = rawBody.replace(mm[0], '').trim();
-    }
-    const tripLabel = labels.find((l) => l.startsWith('trip:'));
-    const trip = meta && typeof meta.trip === 'string'
-      ? meta.trip.replace(/^\/+|\/+$/g, '')
-      : (tripLabel ? tripLabel.slice(5).replace(/^\/+|\/+$/g, '') : '');
-    const ghUser = issue.user?.login || '';
-    const author = (meta?.author && String(meta.author).trim()) || ghUser || 'Unknown';
-    return {
-      number: issue.number,
-      title: issue.title || '',
-      state: issue.state === 'closed' ? 'closed' : 'open',
-      trip,
-      file: (meta?.file && String(meta.file).trim()) || 'plan.md',
-      section: meta?.section ? String(meta.section).trim() : '',
-      sectionTitle: meta?.sectionTitle ? String(meta.sectionTitle).trim() : (meta?.section ? String(meta.section).trim() : 'General'),
-      quote: meta?.quote ? String(meta.quote).trim() : '',
-      ref: meta?.ref ? String(meta.ref).trim() : '',
-      author,
-      ghUser,
-      text: text || issue.title || '',
-      htmlUrl: issue.html_url || '',
-      createdAt: issue.created_at || '',
-      updatedAt: issue.updated_at || '',
-      replyCount: Number(issue.comments || 0),
-      labels
-    };
+  function isRenderedTripFile(file) {
+    if (!file || file.includes('/') || file.startsWith('.')) return false;
+    if (file === 'plan.md') return true;
+    const low = file.toLowerCase();
+    return low.endsWith('.md') && !IGNORED_SIBLING_DOCS.has(low);
   }
-
-  function parseIssueReply(c) {
-    const rawBody = String(c?.body || '');
-    let meta = null;
-    const mm = rawBody.match(/<!--\s*th-reply\s+(\{[\s\S]*?\})\s*-->/);
-    if (mm) {
-      try { meta = JSON.parse(mm[1]); } catch (_) { meta = null; }
-    }
-    const text = mm ? rawBody.replace(mm[0], '').trim() : rawBody.trim();
-    const ghUser = c?.user?.login || '';
-    return {
-      id: c.id,
-      author: (meta?.author && String(meta.author).trim()) || ghUser || 'Unknown',
-      ghUser,
-      text,
-      createdAt: c.created_at || '',
-      updatedAt: c.updated_at || '',
-      htmlUrl: c.html_url || ''
-    };
+  function getFileCommitSha(file) {
+    if (file === 'plan.md') return state.commitSha || '';
+    const doc = state.docs.find((d) => d.name === file);
+    return doc?.commitSha || '';
   }
-
-  function buildCommentIssuePayload({ trip, file, section, sectionTitle, quote, author, ref, body }) {
-    const cleanTrip = (trip || '').replace(/^\/+|\/+$/g, '');
-    const cleanQuote = normWs(quote || '').slice(0, 280).trim();
-    const meta = {
-      v: 1,
-      trip: cleanTrip,
-      file: file || 'plan.md',
-      section: section || '',
-      sectionTitle: sectionTitle || section || 'General',
-      quote: cleanQuote,
-      author: (author || '').trim(),
-      ref: ref || 'main'
-    };
-    const metaJson = JSON.stringify(meta).replace(/-->/g, '--\\u003e');
-    const where = [meta.file, meta.sectionTitle].filter(Boolean).map((s) => '`' + s.replace(/`/g, '') + '`').join(' · ');
-    const quoteBlock = cleanQuote
-      ? cleanQuote.split(/\r?\n/).map((l) => `> ${l}`).join('\n') + `\n>\n> — *${where}*`
-      : `> — *${where || 'General'}*`;
-    const fullBody = `<!-- th-comment ${metaJson} -->\n${quoteBlock}\n<!-- /th-quote -->\n\n${body.trim()}`;
-    const shortSec = (section && !section.includes(':'))
-      ? section
-      : (sectionTitle || (file && file !== 'plan.md' ? file : 'General'));
-    const secTag = shortSec.length > 22 ? shortSec.slice(0, 21) + '…' : shortSec;
-    const firstLine = normWs(body.trim().split(/\r?\n/)[0] || 'Comment');
-    const snippet = firstLine.length > 64 ? firstLine.slice(0, 63) + '…' : firstLine;
-    const labels = [CMT_LABEL];
-    if (cleanTrip && (`trip:${cleanTrip}`).length <= 50) labels.push(`trip:${cleanTrip}`);
-    return { title: `[${secTag}] ${snippet}`, body: fullBody, labels };
-  }
-
   function getTripComments() {
     const cfg = getGhCfg();
     const repo = (cfg.repo || '').trim();
-    if (!repo || (state.commentsRepo && state.commentsRepo !== repo)) return [];
-    const curTrip = (cfg.trip || '').replace(/^\/+|\/+$/g, '');
-    return state.comments.filter((t) => (t.trip || '') === curTrip);
+    const curTrip = cleanTripName(cfg.trip);
+    if (!repo || state.commentsRepo !== repo || state.commentsTrip !== curTrip) return [];
+    return state.comments;
   }
 
   function formatCommentsStatusText() {
@@ -3623,19 +4207,40 @@
     btn.setAttribute('aria-label', lbl);
   }
 
-  async function loadCachedComments(repo = (getGhCfg().repo || '').trim()) {
-    if (!repo) { state.comments = []; state.commentsRepo = ''; return; }
-    const cached = await idbGet(idbCommentsKey(repo));
-    if (Array.isArray(cached) && (getGhCfg().repo || '').trim() === repo) {
-      state.comments = cached;
-      state.commentsRepo = repo;
-      const open = getTripComments().filter((t) => t.state === 'open' && t.replyCount > 0);
-      for (const t of open) {
-        const rep = await idbGet(idbRepliesKey(repo, t.number));
-        if (rep && Array.isArray(rep.items)) state.replies.set(t.number, rep);
-      }
-      updateCommentsTopBtn();
+  async function loadCachedComments(repo = (getGhCfg().repo || '').trim(), trip = getGhCfg().trip) {
+    const curTrip = cleanTripName(trip);
+    if (!repo) {
+      state.comments = [];
+      state.commentsRepo = '';
+      state.commentsTrip = '';
+      state.cmtDiffs = { headSha: '', entries: {} };
+      return;
     }
+    const [cached, cachedDiffs] = await Promise.all([
+      idbGet(idbCommentsKey(repo, curTrip)),
+      idbGet(idbDiffsKey(repo, curTrip))
+    ]);
+    const nowCfg = getGhCfg();
+    if ((nowCfg.repo || '').trim() !== repo || cleanTripName(nowCfg.trip) !== curTrip) return;
+    if (Array.isArray(cached)) {
+      state.comments = cached;
+    } else if (state.commentsRepo !== repo || state.commentsTrip !== curTrip) {
+      state.comments = [];
+    }
+    state.commentsRepo = repo;
+    state.commentsTrip = curTrip;
+    if (cachedDiffs && typeof cachedDiffs.headSha === 'string' && cachedDiffs.entries && typeof cachedDiffs.entries === 'object') {
+      state.cmtDiffs = cachedDiffs;
+    } else if (state.cmtDiffs.headSha !== state.commitSha) {
+      state.cmtDiffs = { headSha: state.commitSha || '', entries: {} };
+    }
+    const open = state.comments.filter((t) => t.state === 'open' && t.replyCount > 0);
+    for (const t of open) {
+      if (state.replies.has(t.number)) continue;
+      const rep = await idbGet(idbRepliesKey(repo, t.number));
+      if (rep && Array.isArray(rep.items)) state.replies.set(t.number, rep);
+    }
+    updateCommentsTopBtn();
   }
 
   async function fetchThreadReplies(num, opts = {}) {
@@ -3684,58 +4289,79 @@
   }
 
   function commentsSignature(list) {
-    return list.map((c) => `${c.number}:${c.state}:${c.updatedAt}:${c.replyCount}:${c.quote}`).join('|');
+    return list.map((c) => {
+      const st = getThreadAnchorState(c);
+      return `${c.number}:${c.state}:${c.updatedAt}:${c.replyCount}:${c.title}:${c.anchor?.url || ''}:${st.status}:${st.reason || ''}:${st.file || ''}:${st.lineStart || ''}:${st.lineEnd || ''}:${st.section?.secKey || ''}`;
+    }).join('|');
   }
 
   async function fetchComments(opts = {}) {
     const cfg = getGhCfg();
     const repo = (cfg.repo || '').trim();
+    const curTrip = cleanTripName(cfg.trip);
     if (!repo || navigator.onLine === false) return;
+    const reqKey = `${repo}\n${curTrip}`;
     if (commentsInFlight) {
-      if (opts.silent) return commentsInFlight;
+      if (opts.silent && commentsInFlightKey === reqKey) return commentsInFlight;
       try { await commentsInFlight; } catch (_) {}
     }
+    const isStillCurrent = () => {
+      const c = getGhCfg();
+      return (c.repo || '').trim() === repo && cleanTripName(c.trip) === curTrip;
+    };
     const run = (async () => {
       const prevSig = commentsSignature(getTripComments());
+      const tripLabel = tripLabelFor(curTrip);
       state.commentsLoading = true;
       refreshCommentsStatusHint();
       try {
         const all = [];
         for (let page = 1; page <= 10; page++) {
-          const res = await ghFetch(`/repos/${repo}/issues?labels=${encodeURIComponent(CMT_LABEL)}&state=all&per_page=100&page=${page}`, { cache: 'no-store' });
+          const qs = tripLabel
+            ? `labels=${encodeURIComponent(tripLabel)}&state=all&per_page=100&page=${page}`
+            : `state=all&per_page=100&page=${page}`;
+          const res = await ghFetch(`/repos/${repo}/issues?${qs}`, { cache: 'no-store' });
           if (res.status === 401 || res.status === 403) {
-            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'denied';
+            if (isStillCurrent()) state.commentsAccess = 'denied';
             if (!opts.silent) showToast(isSignedIn() ? 'Comments need Issues permission on this repo' : 'Sign in with GitHub in Sync to view comments');
             return;
           }
           if (res.status === 410) {
-            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'disabled';
+            if (isStillCurrent()) state.commentsAccess = 'disabled';
             if (!opts.silent) showToast('GitHub Issues are disabled on this repo');
             return;
           }
           if (!res.ok) {
-            if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'error';
+            if (isStillCurrent()) state.commentsAccess = 'error';
             if (!opts.silent) showToast(`Comments refresh failed (HTTP ${res.status})`);
             return;
           }
           const arr = await res.json();
           if (!Array.isArray(arr)) break;
           for (const it of arr) {
-            const parsed = parseCommentIssue(it);
-            if (parsed) all.push(parsed);
+            const parsed = parseCommentIssue(it, { repo, trip: curTrip });
+            if (!parsed) continue;
+            if (!curTrip) {
+              if (parsed.labels.some((l) => l.startsWith('trip:'))) continue;
+            } else if (!tripLabel) {
+              // Trip folder name exceeded GitHub's 50-char label limit: match by anchor path.
+              if (!parsed.file) continue;
+            }
+            all.push(parsed);
           }
           const link = res.headers.get('Link') || '';
           if (arr.length < 100 || !/rel="next"/.test(link)) break;
         }
-        if ((getGhCfg().repo || '').trim() !== repo) return;
         all.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        await idbPut(idbCommentsKey(repo, curTrip), all);
+        if (!isStillCurrent()) return;
         state.comments = all;
         state.commentsRepo = repo;
+        state.commentsTrip = curTrip;
         state.commentsAccess = 'ok';
         lastCommentsFetchAt = Date.now();
-        await idbPut(idbCommentsKey(repo), all);
 
-        const q = getTripComments().filter((t) => t.state === 'open' && t.replyCount > 0);
+        const q = all.filter((t) => t.state === 'open' && t.replyCount > 0);
         await Promise.all(Array.from({ length: 4 }, async () => {
           while (q.length) {
             const th = q.shift();
@@ -3748,13 +4374,19 @@
           if (active) markThreadSeen(active, repo);
         }
 
+        if (!opts.deferResolve) {
+          const extra = (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) ? [state.cmtActiveNum] : [];
+          await resolveCommentAnchors({ includeNumbers: extra, skipRender: true });
+        }
+        if (!isStillCurrent()) return;
+
         const nextSig = commentsSignature(getTripComments());
         updateCommentsTopBtn();
         if (prevSig !== nextSig && state.tab !== 'sync') render();
         if (state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
         if (!opts.silent) showToast('Comments refreshed');
       } catch (_) {
-        if ((getGhCfg().repo || '').trim() === repo) state.commentsAccess = 'error';
+        if (isStillCurrent()) state.commentsAccess = 'error';
         if (!opts.silent) showToast('Comments refresh failed');
       } finally {
         state.commentsLoading = false;
@@ -3764,12 +4396,373 @@
       }
     })();
     commentsInFlight = run;
-    try { await run; } finally { if (commentsInFlight === run) commentsInFlight = null; }
+    commentsInFlightKey = reqKey;
+    try { await run; } finally { if (commentsInFlight === run) { commentsInFlight = null; commentsInFlightKey = ''; } }
   }
 
-  /* -------- Text mapping & drift-proof inline highlighting -------- */
+  /* -------- Diff-based line mapping (commit_sha -> HEAD) -------- */
+  function getLoadedFileAtHead(file, headSha) {
+    if (file === 'plan.md') {
+      if (state.commitSha !== headSha || (!state.md && !state.parsed)) return { ready: false, text: '', totalLines: 0 };
+      const totalLines = state.parsed ? state.parsed.totalLines : splitFileLines(state.md).length;
+      return { ready: true, exists: true, text: state.md, totalLines };
+    }
+    const doc = state.docs.find((d) => d.name === file);
+    if (doc) {
+      if (doc.commitSha !== headSha) return { ready: false, stale: true, text: '', totalLines: 0 };
+      return { ready: true, exists: true, text: doc.md, totalLines: doc.totalLines };
+    }
+    if (state.docsError || state.docsCommitSha !== headSha) return { ready: false, text: '', totalLines: 0 };
+    return { ready: true, exists: false, text: '', totalLines: 0 };
+  }
+
+  function fetchCompareOnce(repo, baseSha, headSha) {
+    const key = `${repo}\n${baseSha}\n${headSha}`;
+    if (diffFetchInFlight.has(key)) return diffFetchInFlight.get(key);
+    const p = (async () => {
+      const res = await ghFetch(`/repos/${repo}/compare/${encodeURIComponent(baseSha)}...${encodeURIComponent(headSha)}?per_page=1`, { cache: 'no-store' });
+      if (res.status === 404 || res.status === 422) return { ok: false, status: res.status };
+      if (!res.ok) return { ok: false, status: res.status, transient: true };
+      const data = await res.json();
+      return { ok: true, data };
+    })().catch(() => ({ ok: false, status: 0, transient: true }))
+      .finally(() => { if (diffFetchInFlight.get(key) === p) diffFetchInFlight.delete(key); });
+    diffFetchInFlight.set(key, p);
+    return p;
+  }
+
+  async function computeDirectFileDiff(repo, baseSha, headSha, anchorPath, targetPath, curTrip) {
+    const targetFile = relTripFile(targetPath, curTrip);
+    if (!isRenderedTripFile(targetFile)) {
+      return targetPath !== anchorPath ? { kind: 'edits', newPath: targetPath, edits: [] } : null;
+    }
+    const headInfo = getLoadedFileAtHead(targetFile, headSha);
+    if (!headInfo.ready) return null;
+    try {
+      const res = await ghFetch(`/repos/${repo}/contents/${encodeRepoPath(anchorPath)}?ref=${encodeURIComponent(baseSha)}`, {
+        headers: { 'Accept': 'application/vnd.github.raw+json' },
+        cache: 'no-store'
+      });
+      if (res.status === 404 || res.status === 422) return { kind: 'missing' };
+      if (!res.ok) return null;
+      const oldText = await res.text();
+      if (!headInfo.exists) return { kind: 'removed' };
+      const edits = diffLinesToEdits(oldText, headInfo.text);
+      if (targetPath !== anchorPath) return { kind: 'edits', newPath: targetPath, edits };
+      return edits.length ? { kind: 'edits', edits } : { kind: 'same' };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function resolveCommentAnchors(opts = {}) {
+    const cfg = getGhCfg();
+    const repo = (cfg.repo || '').trim();
+    const curTrip = cleanTripName(cfg.trip);
+    const headSha = state.commitSha || '';
+    if (!repo || !headSha || navigator.onLine === false) return false;
+    const isStillCurrent = () => {
+      const c = getGhCfg();
+      return (c.repo || '').trim() === repo && cleanTripName(c.trip) === curTrip && state.commitSha === headSha;
+    };
+    if (state.cmtDiffs.headSha !== headSha) {
+      state.cmtDiffs = { headSha, entries: {} };
+    }
+    const includeSet = new Set((opts.includeNumbers || []).map(Number));
+    const threads = getTripComments().filter((t) =>
+      t.anchor && isRenderedTripFile(t.file) && (t.state === 'open' || includeSet.has(t.number))
+    );
+    const byBase = new Map();
+    for (const t of threads) {
+      const baseSha = t.anchor.sha;
+      if (shaMatches(baseSha, headSha)) continue;
+      const eKey = `${baseSha}\n${t.anchor.path}`;
+      if (Object.prototype.hasOwnProperty.call(state.cmtDiffs.entries, eKey)) continue;
+      if (!byBase.has(baseSha)) byBase.set(baseSha, new Set());
+      byBase.get(baseSha).add(t.anchor.path);
+    }
+    if (!byBase.size) return false;
+
+    const prevSig = opts.skipRender ? '' : commentsSignature(getTripComments());
+    const newEntries = new Map();
+    const baseQueue = Array.from(byBase.entries());
+    await Promise.all(Array.from({ length: Math.min(4, baseQueue.length) }, async () => {
+      while (baseQueue.length) {
+        const [baseSha, pathSet] = baseQueue.shift();
+        const paths = Array.from(pathSet);
+        const cmp = await fetchCompareOnce(repo, baseSha, headSha);
+        const fallback = [];
+        if (cmp.ok && cmp.data) {
+          const d = cmp.data;
+          const isExactAncestor = d.status === 'ahead'
+            && (!d.merge_base_commit?.sha || !d.base_commit?.sha || d.merge_base_commit.sha === d.base_commit.sha);
+          if (d.status === 'identical') {
+            for (const ap of paths) newEntries.set(`${baseSha}\n${ap}`, { kind: 'same' });
+          } else if (isExactAncestor && Array.isArray(d.files)) {
+            const truncated = d.files.length >= 300;
+            for (const ap of paths) {
+              const f = d.files.find((x) => x.previous_filename === ap && x.status === 'renamed')
+                || d.files.find((x) => x.filename === ap);
+              if (!f) {
+                if (truncated) fallback.push([ap, ap]);
+                else newEntries.set(`${baseSha}\n${ap}`, { kind: 'same' });
+              } else if (f.status === 'removed') {
+                newEntries.set(`${baseSha}\n${ap}`, { kind: 'removed' });
+              } else if (f.status === 'unchanged') {
+                newEntries.set(`${baseSha}\n${ap}`, { kind: 'same' });
+              } else if (f.status === 'added') {
+                newEntries.set(`${baseSha}\n${ap}`, { kind: 'missing' });
+              } else if (f.status === 'renamed' && f.previous_filename === ap) {
+                if (typeof f.patch === 'string') {
+                  newEntries.set(`${baseSha}\n${ap}`, { kind: 'edits', newPath: f.filename, edits: parseUnifiedPatchToEdits(f.patch) });
+                } else if (f.changes === 0) {
+                  newEntries.set(`${baseSha}\n${ap}`, { kind: 'edits', newPath: f.filename, edits: [] });
+                } else {
+                  fallback.push([ap, f.filename]);
+                }
+              } else if (typeof f.patch === 'string') {
+                const edits = parseUnifiedPatchToEdits(f.patch);
+                newEntries.set(`${baseSha}\n${ap}`, edits.length ? { kind: 'edits', edits } : { kind: 'same' });
+              } else if (f.changes === 0) {
+                newEntries.set(`${baseSha}\n${ap}`, { kind: 'same' });
+              } else {
+                fallback.push([ap, ap]);
+              }
+            }
+          } else {
+            // Diverged or behind: three-dot compare is not base..head, so diff the file directly.
+            for (const ap of paths) fallback.push([ap, ap]);
+          }
+        } else if (!cmp.transient && (cmp.status === 404 || cmp.status === 422)) {
+          // Could be missing commit or no common ancestor; probe the file at baseSha once.
+          for (const ap of paths) fallback.push([ap, ap]);
+        }
+        for (const [ap, tp] of fallback) {
+          const entry = await computeDirectFileDiff(repo, baseSha, headSha, ap, tp, curTrip);
+          if (entry) newEntries.set(`${baseSha}\n${ap}`, entry);
+        }
+      }
+    }));
+
+    if (!newEntries.size || !isStillCurrent()) return false;
+    if (state.cmtDiffs.headSha !== headSha) state.cmtDiffs = { headSha, entries: {} };
+    for (const [k, v] of newEntries.entries()) state.cmtDiffs.entries[k] = v;
+    await idbPut(idbDiffsKey(repo, curTrip), state.cmtDiffs);
+    if (!isStillCurrent()) return false;
+
+    if (!opts.skipRender) {
+      const nextSig = commentsSignature(getTripComments());
+      if (prevSig !== nextSig) {
+        if (state.tab !== 'sync') render();
+        if (state.cmtDrawerOpen) renderCommentsDrawer({ preserveInput: true });
+      }
+    }
+    return true;
+  }
+
+  function locateFileLine(file, line) {
+    const ln = Number(line);
+    if (!file || !Number.isInteger(ln) || ln < 1) return null;
+    if (file === 'plan.md') {
+      const parsed = state.parsed;
+      if (!parsed) return null;
+      const firstSecLine = parsed.sections.length ? parsed.sections[0].lineIdx + 1 : (parsed.totalLines + 1);
+      if (ln < firstSecLine) {
+        if (parsed.heroLines.length) {
+          const hasCjk = /[\u4e00-\u9fff]/.test(parsed.docTitle || parsed.heroLines[0].line);
+          const label = hasCjk ? '路线总览' : 'Overview';
+          return {
+            tab: 'notes', activeDoc: '', file, secKey: 'notes:overview',
+            secTitle: label, shortLabel: label, headLine: 1,
+            startLine: 1, lastContentLine: parsed.heroLines[parsed.heroLines.length - 1].idx + 1,
+            endLine: Math.max(1, firstSecLine - 1), groupIdx: -1
+          };
+        }
+        return { tab: 'itinerary', activeDoc: '', file, secKey: '', secTitle: parsed.docTitle || 'plan.md', shortLabel: 'plan.md', headLine: 1, startLine: 1, lastContentLine: 1, endLine: Math.max(1, firstSecLine - 1), groupIdx: -1 };
+      }
+      const itinSec = findItinerarySec(parsed);
+      const taskSet = new Set(findTaskSections(parsed));
+      for (const sec of parsed.sections) {
+        const sStart = sec.lineIdx + 1;
+        const sEnd = sec.endIdx + 1;
+        if (ln < sStart || ln > sEnd) continue;
+        if (sec === itinSec) {
+          for (let i = 0; i < sec.h3s.length; i++) {
+            const d = sec.h3s[i];
+            const dStart = d.lineIdx + 1;
+            const dEnd = d.endIdx + 1;
+            if (ln >= dStart && ln <= dEnd) {
+              const dateShort = extractDateShort((d.title.split(/[·|]/)[0] || '').trim());
+              const dayKey = dateShort || String(i);
+              return {
+                tab: 'itinerary', activeDoc: '', file, secKey: dayKey,
+                secTitle: d.title, shortLabel: dateShort || d.title,
+                headLine: dStart, startLine: dStart, lastContentLine: d.lastContentIdx + 1, endLine: dEnd,
+                groupIdx: d.groupIdx
+              };
+            }
+          }
+          const grp = sec.groups.find((g) => g.lineIdx + 1 === ln);
+          return {
+            tab: 'itinerary', activeDoc: '', file, secKey: '',
+            secTitle: grp ? grp.title : sec.title, shortLabel: grp ? grp.shortLabel : sec.title,
+            headLine: sStart, startLine: sStart, lastContentLine: sec.lastContentIdx + 1, endLine: sEnd,
+            groupIdx: -1
+          };
+        }
+        if (taskSet.has(sec)) {
+          for (const g of sec.h3s) {
+            const gStart = g.lineIdx + 1;
+            const gEnd = g.endIdx + 1;
+            if (ln >= gStart && ln <= gEnd) {
+              return {
+                tab: 'tasks', activeDoc: '', file, secKey: `checklist:${g.lineIdx}`,
+                secTitle: g.title, shortLabel: g.title,
+                headLine: gStart, startLine: gStart, lastContentLine: g.lastContentIdx + 1, endLine: gEnd,
+                groupIdx: -1
+              };
+            }
+          }
+          return {
+            tab: 'tasks', activeDoc: '', file, secKey: '',
+            secTitle: sec.title, shortLabel: sec.title,
+            headLine: sStart, startLine: sStart, lastContentLine: sec.lastContentIdx + 1, endLine: sEnd,
+            groupIdx: -1
+          };
+        }
+        return {
+          tab: 'notes', activeDoc: '', file, secKey: `notes:${sec.lineIdx}`,
+          secTitle: sec.title, shortLabel: sec.title,
+          headLine: sStart, startLine: sStart, lastContentLine: sec.lastContentIdx + 1, endLine: sEnd,
+          groupIdx: -1
+        };
+      }
+      return null;
+    }
+
+    const doc = state.docs.find((d) => d.name === file);
+    if (!doc) return null;
+    const firstSecLine = doc.sections.length ? doc.sections[0].lineIdx + 1 : (doc.totalLines + 1);
+    if (ln < firstSecLine) {
+      const hasIntro = doc.introLines.some((l) => lineTextOf(l).trim());
+      return {
+        tab: 'notes', activeDoc: doc.name, file, secKey: hasIntro ? 'intro' : '',
+        secTitle: doc.title, shortLabel: doc.shortTitle,
+        headLine: doc.titleIdx >= 0 ? doc.titleIdx + 1 : 1,
+        startLine: 1, lastContentLine: Math.max(1, doc.introLastContentIdx + 1),
+        endLine: Math.max(1, firstSecLine - 1), groupIdx: -1
+      };
+    }
+    for (const sec of doc.sections) {
+      const sStart = sec.lineIdx + 1;
+      const sEnd = sec.endIdx + 1;
+      if (ln >= sStart && ln <= sEnd) {
+        return {
+          tab: 'notes', activeDoc: doc.name, file, secKey: `sec:${sec.lineIdx}`,
+          secTitle: `${doc.shortTitle} · ${sec.title}`,
+          shortLabel: `${doc.name.replace(/\.md$/i, '')} · ${sec.title}`,
+          headLine: sStart, startLine: sStart, lastContentLine: sec.lastContentIdx + 1, endLine: sEnd,
+          groupIdx: -1
+        };
+      }
+    }
+    return null;
+  }
+
+  function getThreadAnchorState(thread) {
+    const a = thread?.anchor;
+    if (!a) return { status: 'general' };
+    if (!isRenderedTripFile(thread.file)) {
+      return { status: 'external', file: thread.file || a.path };
+    }
+    const headSha = state.commitSha || '';
+    if (!headSha) return { status: 'unmapped', reason: 'no_head', file: thread.file };
+
+    const isSameSha = shaMatches(a.sha, headSha);
+    let entry = null;
+    if (isSameSha) {
+      entry = { kind: 'same' };
+    } else if (state.cmtDiffs.headSha === headSha) {
+      entry = state.cmtDiffs.entries[`${a.sha}\n${a.path}`] || null;
+    }
+    if (!entry) return { status: 'unmapped', reason: 'pending', file: thread.file };
+    if (entry.kind === 'missing') return { status: 'unmapped', reason: 'missing', file: thread.file };
+    if (entry.kind === 'removed') return { status: 'outdated', reason: 'file_removed', file: thread.file, section: null };
+
+    const curTrip = cleanTripName(getGhCfg().trip);
+    const targetFile = entry.newPath ? relTripFile(entry.newPath, curTrip) : thread.file;
+    const renamed = Boolean(entry.newPath && entry.newPath !== a.path);
+    if (!isRenderedTripFile(targetFile)) {
+      return { status: 'external', file: targetFile || entry.newPath || a.path, renamed };
+    }
+    const headInfo = getLoadedFileAtHead(targetFile, headSha);
+    if (!headInfo.ready) return { status: 'unmapped', reason: headInfo.stale ? 'stale_doc' : 'pending', file: targetFile };
+    if (!headInfo.exists) {
+      return isSameSha
+        ? { status: 'unmapped', reason: 'missing', file: targetFile }
+        : { status: 'outdated', reason: 'file_removed', file: targetFile, section: null };
+    }
+
+    const edits = entry.kind === 'edits' ? (entry.edits || []) : [];
+    const mapped = mapLineRange(edits, a.lineStart, a.lineEnd, headInfo.totalLines);
+    if (mapped.status === 'mapped') {
+      return {
+        status: 'mapped',
+        file: targetFile,
+        lineStart: mapped.lineStart,
+        lineEnd: mapped.lineEnd,
+        shifted: mapped.shifted,
+        renamed,
+        section: locateFileLine(targetFile, mapped.lineStart)
+      };
+    }
+    if (isSameSha && mapped.reason === 'out_of_range') {
+      return { status: 'unmapped', reason: 'out_of_range', file: targetFile };
+    }
+    let section = null;
+    if (mapped.reason === 'modified' && mapped.newStart && mapped.newEnd) {
+      const s1 = locateFileLine(targetFile, mapped.newStart);
+      const s2 = locateFileLine(targetFile, mapped.newEnd);
+      if (s1 && s2 && s1.secKey && s1.secKey === s2.secKey) {
+        if (mapped.newStart > s1.headLine || (mapped.newStart === s1.headLine && mapped.newEnd === s1.headLine)) {
+          section = s1;
+        }
+      }
+    } else if (mapped.reason === 'deleted' && mapped.newStart) {
+      const s1 = mapped.newStart > 1 ? locateFileLine(targetFile, mapped.newStart - 1) : null;
+      const s2 = locateFileLine(targetFile, mapped.newStart);
+      if (s1 && s2 && s1.secKey && s1.secKey === s2.secKey) section = s1;
+    }
+    return { status: 'outdated', reason: mapped.reason, file: targetFile, renamed, section };
+  }
+
+  function formatAnchorRef(thread) {
+    const a = thread?.anchor;
+    if (!a) return '';
+    const name = thread.file || a.path;
+    return `${name}:${formatLineSpan(a.lineStart, a.lineEnd)} @ ${a.sha.slice(0, 7)}`;
+  }
+  function explainAnchorStatus(st, thread) {
+    const short = thread?.anchor?.sha ? thread.anchor.sha.slice(0, 7) : '';
+    if (st.status === 'outdated') {
+      if (st.reason === 'deleted') return `Line deleted since ${short}`;
+      if (st.reason === 'file_removed') return `File removed since ${short}`;
+      if (st.reason === 'out_of_range') return `Line no longer exists since ${short}`;
+      return `Line edited since ${short}`;
+    }
+    if (st.status === 'unmapped') {
+      if (st.reason === 'no_head') return 'Pull from GitHub to map line anchors to the current commit';
+      if (st.reason === 'missing') return `Commit ${short} or file could not be found`;
+      if (st.reason === 'out_of_range') return `Line is past the end of the file at ${short}`;
+      if (st.reason === 'stale_doc') return 'Sibling doc is from an older sync — pull to refresh';
+      return `Reconnect or refresh to diff from ${short} to the current commit`;
+    }
+    return '';
+  }
+
+  /* -------- Quote extraction & line-level DOM pinning -------- */
   const BLOCK_TAGS = new Set(['TD', 'TH', 'TR', 'LI', 'P', 'DIV', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE']);
-  const SKIP_TEXT_SEL = '.cmt-pin, .cmt-row-btn, .cmt-outdated-bar, .cmt-day-pill, .section-head, .day-head, script, style';
+  const SKIP_TEXT_SEL = '.cmt-pin, .cmt-row-btn, .cmt-outdated-bar, .cmt-day-pill, .section-head, .day-head, .tl-rail, .task-check, script, style';
 
   function closestBlock(node, stopRoot) {
     let el = node.parentElement;
@@ -3779,51 +4772,69 @@
     }
     return stopRoot;
   }
-
-  function buildTextMap(root, extraSkipSel = '') {
+  function extractPlainText(root, extraSkipSel = '') {
     const skipSel = extraSkipSel ? `${SKIP_TEXT_SEL}, ${extraSkipSel}` : SKIP_TEXT_SEL;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode(n) {
         if (n.nodeType === 1) {
           if (n.matches && n.matches(skipSel)) return NodeFilter.FILTER_REJECT;
+          if (n.classList?.contains('tl-t') && n.textContent.trim() === '·') return NodeFilter.FILTER_REJECT;
           if (n.tagName === 'BR') return NodeFilter.FILTER_ACCEPT;
           return NodeFilter.FILTER_SKIP;
         }
         return NodeFilter.FILTER_ACCEPT;
       }
     });
-    let norm = '';
-    const map = [];
+    let out = '';
     let lastBlock = null;
-    const pushSpace = (ref) => {
-      if (norm.length > 0 && norm[norm.length - 1] !== ' ') {
-        norm += ' ';
-        map.push(ref);
-      }
-    };
+    const pushSpace = () => { if (out.length && out[out.length - 1] !== ' ') out += ' '; };
     let n;
     while ((n = walker.nextNode())) {
-      if (n.nodeType === 1 && n.tagName === 'BR') { pushSpace(null); continue; }
+      if (n.nodeType === 1 && n.tagName === 'BR') { pushSpace(); continue; }
       const val = n.nodeValue || '';
       if (!val) continue;
       const blk = closestBlock(n, root);
-      if (lastBlock && blk !== lastBlock) pushSpace(null);
+      if (lastBlock && blk !== lastBlock) pushSpace();
       lastBlock = blk;
-      for (let i = 0; i < val.length; i++) {
-        const ch = val[i];
-        if (/\s/.test(ch)) pushSpace({ node: n, offset: i });
-        else { norm += ch; map.push({ node: n, offset: i }); }
-      }
+      out += val;
     }
-    return { norm, map };
+    return truncateQuote(out, 280);
   }
-
   function extractItemQuote(itemEl) {
-    const extra = itemEl.tagName === 'TR' ? '' : '.tl-t, .tl-rail, .pass-kind, .task-check, ul, ol';
-    return buildTextMap(itemEl, extra).norm.trim().slice(0, 280).trim();
+    const extra = itemEl.tagName === 'TR' ? '' : '.pass-kind, ul, ol';
+    return extractPlainText(itemEl, extra);
   }
   function extractRangeQuote(range) {
-    return buildTextMap(range.cloneContents(), '.tl-t, .tl-rail, .pass-kind, .task-check').norm.trim().slice(0, 280).trim();
+    return extractPlainText(range.cloneContents(), '.pass-kind');
+  }
+  function rangeLineSpan(range, secEl) {
+    const walker = document.createTreeWalker(secEl, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) {
+          if (n.matches && n.matches(SKIP_TEXT_SEL)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_SKIP;
+        }
+        return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let minL = 0;
+    let maxL = 0;
+    let n;
+    while ((n = walker.nextNode())) {
+      const val = n.nodeValue || '';
+      const from = n === range.startContainer ? range.startOffset : 0;
+      const to = n === range.endContainer ? range.endOffset : val.length;
+      if (!val.slice(from, to).trim()) continue;
+      const host = n.parentElement?.closest('[data-line]');
+      if (!host || !secEl.contains(host)) continue;
+      const s = Number(host.dataset.line) || 0;
+      const e = Number(host.dataset.lineEnd) || s;
+      if (s > 0) {
+        minL = minL ? Math.min(minL, s) : s;
+        maxL = Math.max(maxL, e);
+      }
+    }
+    return minL > 0 ? { lineStart: minL, lineEnd: maxL } : null;
   }
 
   function makePinBtn(thread) {
@@ -3840,116 +4851,103 @@
     return btn;
   }
 
-  function highlightQuoteInElement(container, thread) {
-    const nq = normWs(thread.quote);
-    if (!nq) return false;
-    const target = container.querySelector(':scope > .day-body') || container;
-    const { norm, map } = buildTextMap(target, '.tl-t, .tl-rail, .pass-kind, .task-check');
-    const idx = norm.indexOf(nq);
-    if (idx === -1) return false;
-
-    const groups = [];
-    for (let k = idx; k < idx + nq.length; k++) {
-      const ref = map[k];
-      if (!ref) continue;
-      const last = groups[groups.length - 1];
-      if (last && last.node === ref.node) last.end = ref.offset + 1;
-      else groups.push({ node: ref.node, start: ref.offset, end: ref.offset + 1 });
+  function appendPinToLineEl(el, pin) {
+    const sub = el.querySelector(':scope > .tl-body, :scope > .pass-text, :scope > .task-text, :scope > .li-text');
+    if (sub) { sub.appendChild(pin); return; }
+    if (el.tagName === 'TR') {
+      const cells = el.querySelectorAll(':scope > td, :scope > th');
+      const last = cells[cells.length - 1];
+      if (last) { last.insertBefore(pin, last.querySelector(':scope > .cmt-row-btn') || null); return; }
     }
-    if (!groups.length) return false;
-
-    const numStr = String(thread.number);
-    const isActive = state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum === thread.number;
-    let lastMark = null;
-
-    for (let g = groups.length - 1; g >= 0; g--) {
-      const { node, start, end } = groups[g];
-      if (!node.parentNode) continue;
-      const parent = node.parentElement;
-      let mark;
-      if (parent && parent.tagName === 'MARK' && parent.classList.contains('cmt-hl') && start === 0 && end === node.nodeValue.length) {
-        const set = new Set((parent.dataset.threads || '').split(/\s+/).filter(Boolean));
-        set.add(numStr);
-        parent.dataset.threads = Array.from(set).join(' ');
-        if (isActive) parent.classList.add('is-active');
-        mark = parent;
-      } else {
-        let mid = node;
-        if (end < mid.nodeValue.length) mid.splitText(end);
-        if (start > 0) mid = mid.splitText(start);
-        mark = document.createElement('mark');
-        mark.className = 'cmt-hl' + (isActive ? ' is-active' : '');
-        mark.dataset.threads = numStr;
-        mid.parentNode.insertBefore(mark, mid);
-        mark.appendChild(mid);
-      }
-      if (!lastMark) lastMark = mark;
+    if (el.tagName === 'BLOCKQUOTE') {
+      const ps = el.querySelectorAll(':scope > p');
+      if (ps.length) { ps[ps.length - 1].appendChild(pin); return; }
     }
-
-    if (lastMark) {
-      let anchor = lastMark;
-      while (anchor.parentElement && anchor.parentElement !== target && anchor.parentElement.matches('a, code.copyable, button, mark.cmt-hl')) {
-        anchor = anchor.parentElement;
-      }
-      anchor.parentNode.insertBefore(makePinBtn(thread), anchor.nextSibling);
-    }
-    return true;
+    const before = el.querySelector(':scope > .cmt-row-btn, :scope > ul, :scope > ol');
+    el.insertBefore(pin, before || null);
   }
 
   function applyCommentHighlights(root) {
-    state.cmtDomStatus.clear();
     updateCommentsTopBtn();
     const open = getTripComments().filter((t) => t.state === 'open');
     if (!open.length) return;
-    const containers = Array.from(root.querySelectorAll('[data-cmt-sec]'));
-    if (!containers.length) return;
 
-    const byKey = new Map();
-    const byFile = new Map();
-    for (const el of containers) {
-      const f = el.dataset.cmtFile || 'plan.md';
-      const s = el.dataset.cmtSec || '';
-      byKey.set(`${f}\n${s}`, el);
-      if (!byFile.has(f)) byFile.set(f, []);
-      byFile.get(f).push(el);
+    const secByKey = new Map();
+    for (const el of root.querySelectorAll('[data-cmt-sec]')) {
+      secByKey.set(`${el.dataset.cmtFile || 'plan.md'}\n${el.dataset.cmtSec || ''}`, el);
     }
+    const linesByFile = new Map();
+    for (const el of root.querySelectorAll('[data-line]')) {
+      const file = el.dataset.cmtFile || el.closest('[data-cmt-file]')?.dataset.cmtFile || '';
+      const start = Number(el.dataset.line) || 0;
+      const end = Number(el.dataset.lineEnd) || start;
+      if (!file || start < 1) continue;
+      if (!linesByFile.has(file)) linesByFile.set(file, []);
+      linesByFile.get(file).push({ el, start, end });
+    }
+    if (!secByKey.size && !linesByFile.size) return;
 
     const sectionThreads = new Map();
-    const sectionUnanchored = new Map();
+    const sectionBarItems = new Map();
     const addSec = (map, el, val) => {
+      if (!el) return;
       if (!map.has(el)) map.set(el, []);
       map.get(el).push(val);
     };
+    const activeNum = (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) ? state.cmtActiveNum : null;
 
     for (const th of open) {
-      const exact = byKey.get(`${th.file}\n${th.section}`);
-      if (th.quote) {
-        if (exact && highlightQuoteInElement(exact, th)) {
-          state.cmtDomStatus.set(th.number, 'anchored');
-          addSec(sectionThreads, exact, th);
-          continue;
+      const st = getThreadAnchorState(th);
+      if (st.status === 'mapped') {
+        const secEl = st.section?.secKey ? secByKey.get(`${st.file}\n${st.section.secKey}`) : null;
+        const cardHead = secEl ? (Number(secEl.dataset.headLine) || 0) : 0;
+        const cardEnd = secEl ? (Number(secEl.dataset.lineEnd) || 0) : 0;
+        const isWholeCard = !!(secEl && cardHead > 0 && cardEnd > cardHead && st.lineStart <= cardHead && st.lineEnd >= cardEnd);
+
+        let hits = [];
+        if (!isWholeCard) {
+          const cands = (linesByFile.get(st.file) || []).filter((c) => c.start <= st.lineEnd && c.end >= st.lineStart);
+          hits = cands.filter((a) => {
+            const aContained = a.start >= st.lineStart && a.end <= st.lineEnd;
+            for (const b of cands) {
+              if (a === b) continue;
+              // Drop wider wrapper (e.g. blockquote) when a narrower child matches a sub-range.
+              if (!aContained && a.el.contains(b.el) && a.start <= b.start && b.end <= a.end) return false;
+              // Drop child when its enclosing wrapper is itself wholly inside the thread range.
+              if (b.el.contains(a.el) && b.start <= a.start && a.end <= b.end && b.start >= st.lineStart && b.end <= st.lineEnd) return false;
+            }
+            return true;
+          });
         }
-        let movedEl = null;
-        if (normWs(th.quote).length >= 12) {
-          for (const cand of (byFile.get(th.file) || [])) {
-            if (cand === exact) continue;
-            if (highlightQuoteInElement(cand, th)) { movedEl = cand; break; }
+
+        if (hits.length) {
+          const numStr = String(th.number);
+          const touchedSecs = new Set();
+          for (const h of hits) {
+            h.el.classList.add('cmt-line-hit');
+            const set = new Set((h.el.dataset.threads || '').split(/\s+/).filter(Boolean));
+            set.add(numStr);
+            h.el.dataset.threads = Array.from(set).join(' ');
+            if (activeNum === th.number) h.el.classList.add('is-cmt-active');
+            const ownerSec = h.el.closest('[data-cmt-sec]');
+            if (ownerSec) touchedSecs.add(ownerSec);
           }
+          appendPinToLineEl(hits[hits.length - 1].el, makePinBtn(th));
+          for (const sEl of touchedSecs) addSec(sectionThreads, sEl, th);
+        } else if (secEl && !state.query) {
+          addSec(sectionThreads, secEl, th);
+          addSec(sectionBarItems, secEl, {
+            thread: th,
+            outdated: false,
+            badge: `L${formatLineSpan(st.lineStart, st.lineEnd)}`
+          });
         }
-        if (movedEl) {
-          state.cmtDomStatus.set(th.number, 'anchored');
-          addSec(sectionThreads, movedEl, th);
-          continue;
+      } else if (st.status === 'outdated' && st.section?.secKey && !state.query) {
+        const secEl = secByKey.get(`${st.file}\n${st.section.secKey}`);
+        if (secEl) {
+          addSec(sectionThreads, secEl, th);
+          addSec(sectionBarItems, secEl, { thread: th, outdated: true, badge: 'Outdated' });
         }
-        if (exact && !state.query) {
-          state.cmtDomStatus.set(th.number, 'outdated');
-          addSec(sectionThreads, exact, th);
-          addSec(sectionUnanchored, exact, { thread: th, outdated: true });
-        }
-      } else if (exact) {
-        state.cmtDomStatus.set(th.number, 'general');
-        addSec(sectionThreads, exact, th);
-        addSec(sectionUnanchored, exact, { thread: th, outdated: false });
       }
     }
 
@@ -3977,17 +4975,18 @@
       else el.querySelector(':scope > .section-head')?.appendChild(pill);
     }
 
-    for (const [el, items] of sectionUnanchored.entries()) {
+    for (const [el, items] of sectionBarItems.entries()) {
       const bar = document.createElement('div');
       bar.className = 'cmt-outdated-bar';
-      for (const { thread, outdated } of items) {
+      for (const { thread, outdated, badge } of items) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cmt-outdated-item';
+        btn.className = 'cmt-outdated-item' + (outdated ? '' : ' is-section');
         btn.dataset.thread = String(thread.number);
-        const preview = outdated ? `“${thread.quote}”` : thread.text.split(/\r?\n/)[0];
+        const firstTxt = stripMdInline((thread.text || thread.title || '').split(/\r?\n/)[0]);
+        const preview = (outdated && thread.quote) ? `“${thread.quote}”` : firstTxt;
         btn.innerHTML = `${CMT_SVG}<span class="cmt-outdated-txt"><strong>#${thread.number}</strong> ${escapeHtml(preview)}</span>`
-          + (outdated ? '<span class="cmt-tag is-warn">Text changed</span>' : '')
+          + (badge ? `<span class="cmt-tag${outdated ? ' is-warn' : ' is-mono'}">${escapeHtml(badge)}</span>` : '')
           + (isThreadUnread(thread) ? '<span class="cmt-dot"></span>' : '');
         btn.onclick = () => openCommentThread(thread.number, { fromList: false });
         bar.appendChild(btn);
@@ -3998,39 +4997,25 @@
     }
   }
 
-  function isThreadOutdated(thread) {
-    if (!thread?.quote) return false;
-    const dom = state.cmtDomStatus.get(thread.number);
-    if (dom === 'anchored') return false;
-    if (dom === 'outdated') return true;
-    const src = thread.file === 'plan.md'
-      ? state.md
-      : (state.docs.find((d) => d.name === thread.file)?.md || '');
-    if (!src) return false;
-    const plain = normWs(
-      stripHtmlCommentsOutsideFences(src)
-        .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/\\\|/g, '|')
-        .replace(/\\#/g, '#')
-        .replace(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g, '$1')
-        .replace(/[*`]/g, '')
-        .replace(/\|/g, ' ')
-    );
-    return !plain.includes(normWs(thread.quote));
-  }
-
   function syncActiveHighlightClasses() {
     const active = (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum) ? String(state.cmtActiveNum) : '';
-    document.querySelectorAll('mark.cmt-hl').forEach((m) => {
-      m.classList.toggle('is-active', !!active && (m.dataset.threads || '').split(/\s+/).includes(active));
+    document.querySelectorAll('.cmt-line-hit').forEach((el) => {
+      el.classList.toggle('is-cmt-active', !!active && (el.dataset.threads || '').split(/\s+/).includes(active));
     });
     document.querySelectorAll('.cmt-pin').forEach((b) => {
       b.classList.toggle('is-active', !!active && b.dataset.thread === active);
     });
   }
 
+  function canJumpToThread(st) {
+    return Boolean((st.status === 'mapped' && st.section) || (st.status === 'outdated' && st.section?.secKey));
+  }
+
   function jumpToThread(thread, closeOnMobile = false) {
     if (!thread) return;
+    const st = getThreadAnchorState(thread);
+    if (!canJumpToThread(st)) return;
+    const loc = st.section;
     if (state.query) {
       state.query = '';
       const si = document.getElementById('searchInput');
@@ -4038,32 +5023,38 @@
       if (si) si.value = '';
       if (cb) cb.style.display = 'none';
     }
-    if (thread.file === 'plan.md') {
-      const sec = thread.section || '';
-      if (sec.startsWith('checklist:')) {
-        if (state.tab !== 'tasks') switchTab('tasks'); else render();
-      } else if (sec.startsWith('notes:')) {
-        state.activeDoc = '';
-        if (state.tab !== 'notes') switchTab('notes'); else render();
-      } else if (sec) {
-        const itin = findItinerarySec(state.parsed);
-        const day = itin?.h3s?.find((d, i) => (extractDateShort(d.title.split(/[·|]/)[0].trim()) || String(i)) === sec);
-        if (day) {
-          if (state.activeLeg !== 'all' && String(day.groupIdx) !== state.activeLeg) state.activeLeg = 'all';
-          state.openDays.add(sec);
-          if (state.tab !== 'itinerary') switchTab('itinerary'); else render();
-        }
+    if (loc.tab === 'itinerary') {
+      if (loc.groupIdx >= 0 && state.activeLeg !== 'all' && String(loc.groupIdx) !== state.activeLeg) {
+        state.activeLeg = 'all';
+      } else if (!loc.secKey && state.activeLeg !== 'all') {
+        state.activeLeg = 'all';
       }
-    } else if (state.docs.some((d) => d.name === thread.file)) {
-      state.activeDoc = thread.file;
+      if (loc.secKey) state.openDays.add(loc.secKey);
+      if (state.tab !== 'itinerary') switchTab('itinerary'); else render();
+    } else if (loc.tab === 'tasks') {
+      if (state.tab !== 'tasks') switchTab('tasks'); else render();
+    } else if (loc.tab === 'notes') {
+      state.activeDoc = loc.activeDoc || '';
       if (state.tab !== 'notes') switchTab('notes'); else render();
     }
     if (closeOnMobile && window.innerWidth < 760) closeCommentsDrawer();
     requestAnimationFrame(() => {
       const n = String(thread.number);
-      const target = document.querySelector(`mark.cmt-hl[data-threads~="${n}"]`)
-        || document.querySelector(`.cmt-outdated-item[data-thread="${n}"]`)
-        || (thread.section ? document.querySelector(`[data-cmt-file="${CSS.escape(thread.file)}"][data-cmt-sec="${CSS.escape(thread.section)}"]`) : null);
+      let target = document.querySelector(`.cmt-line-hit[data-threads~="${n}"]`)
+        || document.querySelector(`.cmt-outdated-item[data-thread="${n}"]`);
+      if (!target && st.status === 'mapped') {
+        // Closed threads aren't pinned; locate the matching source-line element directly.
+        for (const el of document.querySelectorAll('[data-line]')) {
+          const f = el.dataset.cmtFile || el.closest('[data-cmt-file]')?.dataset.cmtFile || '';
+          if (f !== st.file) continue;
+          const s = Number(el.dataset.line) || 0;
+          const e = Number(el.dataset.lineEnd) || s;
+          if (s <= st.lineEnd && e >= st.lineStart) { target = el; break; }
+        }
+      }
+      if (!target && loc.secKey) {
+        target = document.querySelector(`[data-cmt-file="${CSS.escape(st.file)}"][data-cmt-sec="${CSS.escape(loc.secKey)}"]`);
+      }
       if (target) {
         const dc = target.closest('.day-card');
         if (dc && !dc.classList.contains('open')) {
@@ -4071,12 +5062,12 @@
           if (dc.dataset.cmtSec) state.openDays.add(dc.dataset.cmtSec);
         }
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (target.tagName === 'MARK') {
-          document.querySelectorAll(`mark.cmt-hl[data-threads~="${n}"]`).forEach((m) => {
-            m.classList.remove('is-pulse');
-            void m.offsetWidth;
-            m.classList.add('is-pulse');
-          });
+        const pulseEls = document.querySelectorAll(`.cmt-line-hit[data-threads~="${n}"]`);
+        const toPulse = pulseEls.length ? Array.from(pulseEls) : (target.classList.contains('cmt-outdated-item') ? [target] : []);
+        for (const el of toPulse) {
+          el.classList.remove('is-pulse');
+          void el.offsetWidth;
+          el.classList.add('is-pulse');
         }
       }
     });
@@ -4084,10 +5075,19 @@
 
   /* -------- Copy helpers, Drawer UI & Mutations -------- */
   function formatThreadMarkdown(t) {
-    const loc = [t.file, t.sectionTitle || t.section].filter(Boolean).join(' · ');
-    const lines = [`### #${t.number} · ${loc} (${t.state})`];
-    if (t.quote) lines.push(`> ${t.quote}`);
-    lines.push(`- **${t.author}:** ${t.text}`);
+    const st = getThreadAnchorState(t);
+    const ref = formatAnchorRef(t);
+    const loc = [st.section?.shortLabel || '', ref || 'General'].filter(Boolean).join(' · ');
+    const flags = [t.state];
+    if (st.status === 'outdated') flags.push('outdated');
+    else if (st.status === 'mapped' && (st.shifted || st.renamed)) {
+      flags.push(`now ${st.renamed ? st.file + ':' : 'L'}${formatLineSpan(st.lineStart, st.lineEnd)}`);
+    }
+    const lines = [`### #${t.number} · ${loc} (${flags.join(', ')})`];
+    if (shouldShowIssueTitle(t)) lines.push(`**${t.title}**`);
+    if (t.anchor?.url) lines.push(`Anchor: ${t.anchor.url}`);
+    if (t.quote) lines.push(...t.quote.split(/\r?\n/).map((l) => `> ${l}`));
+    if (t.text) lines.push(`- **${t.author}:** ${t.text}`);
     const rep = state.replies.get(t.number);
     if (rep?.items?.length) {
       for (const r of rep.items) lines.push(`- **${r.author}:** ${r.text}`);
@@ -4118,10 +5118,17 @@
     }
   }
   function openCommentComposer(anchor, fromList = false) {
+    const lineStart = Number(anchor?.lineStart) || 0;
+    const lineEnd = lineStart ? Math.max(lineStart, Number(anchor?.lineEnd) || lineStart) : 0;
+    const file = lineStart ? (anchor?.file || 'plan.md') : '';
+    const commitSha = lineStart ? (anchor?.commitSha || getFileCommitSha(file)) : '';
     state.cmtDraft = {
-      file: anchor?.file || 'plan.md',
-      section: anchor?.section || '',
-      sectionTitle: anchor?.sectionTitle || 'General',
+      file,
+      commitSha,
+      lineStart,
+      lineEnd,
+      shortSection: anchor?.shortSection || '',
+      sectionTitle: lineStart ? (anchor?.sectionTitle || file) : 'General',
       quote: anchor?.quote || '',
       body: '',
       error: '',
@@ -4150,8 +5157,15 @@
     if (wasUnread && state.tab !== 'sync') render();
     if (opts.jump && window.innerWidth >= 760) jumpToThread(th, false);
     renderCommentsDrawer();
+    const tasks = [];
     if (th.replyCount > 0 || opts.forceReplies) {
-      await fetchThreadReplies(th.number, { force: !!opts.forceReplies });
+      tasks.push(fetchThreadReplies(th.number, { force: !!opts.forceReplies }));
+    }
+    if (th.anchor && getThreadAnchorState(th).status === 'unmapped' && navigator.onLine !== false) {
+      tasks.push(resolveCommentAnchors({ includeNumbers: [th.number] }));
+    }
+    if (tasks.length) {
+      await Promise.all(tasks);
       if (state.cmtDrawerOpen && state.cmtView === 'thread' && state.cmtActiveNum === th.number) {
         renderCommentsDrawer({ preserveInput: true });
       }
@@ -4190,23 +5204,32 @@
     }
     const ta = document.getElementById('cmtComposeText');
     if (ta) draft.body = ta.value;
+    if (draft.lineStart && !/^[0-9a-f]{40}$/i.test(draft.commitSha || '')) {
+      draft.error = 'Pull from GitHub in Sync first to pin to an exact commit, or remove the line anchor.';
+      renderCommentsDrawer({ preserveInput: true });
+      return;
+    }
     if (!draft.body.trim()) {
       draft.error = 'Write a comment first.';
       renderCommentsDrawer({ preserveInput: true });
       return;
     }
+    const curTrip = cleanTripName(cfg.trip);
+    const expectedLabel = tripLabelFor(curTrip);
     draft.submitting = true;
     draft.error = '';
     renderCommentsDrawer({ preserveInput: true });
     try {
       const payload = buildCommentIssuePayload({
-        trip: cfg.trip || '',
+        repo,
+        trip: curTrip,
         file: draft.file,
-        section: draft.section,
+        commitSha: draft.commitSha,
+        lineStart: draft.lineStart,
+        lineEnd: draft.lineEnd,
+        shortSection: draft.shortSection,
         sectionTitle: draft.sectionTitle,
         quote: draft.quote,
-        author: '',
-        ref: cfg.branch || 'main',
         body: draft.body
       });
       const res = await ghFetch(`/repos/${repo}/issues`, {
@@ -4223,23 +5246,30 @@
       }
       let created = await res.json();
       const gotLabels = (created.labels || []).map((l) => (typeof l === 'string' ? l : l?.name));
-      if (!gotLabels.includes(CMT_LABEL)) {
+      if (expectedLabel && !gotLabels.includes(expectedLabel)) {
         try {
           const lr = await ghFetch(`/repos/${repo}/issues/${created.number}/labels`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ labels: payload.labels })
+            body: JSON.stringify({ labels: [expectedLabel] })
           });
           if (lr.ok) created.labels = await lr.json();
         } catch (_) {}
       }
-      const parsed = parseCommentIssue(created);
+      const parsed = parseCommentIssue(created, { repo, trip: curTrip });
+      const sameBucket = state.commentsRepo === repo && state.commentsTrip === curTrip;
+      const baseList = sameBucket ? state.comments : ((await idbGet(idbCommentsKey(repo, curTrip))) || []);
+      const nextList = [parsed, ...baseList.filter((c) => c.number !== parsed.number)];
+      await idbPut(idbCommentsKey(repo, curTrip), nextList);
       state.commentsAccess = 'ok';
       state.commentsRepo = repo;
-      state.comments = [parsed, ...state.comments.filter((c) => c.number !== parsed.number)];
+      state.commentsTrip = curTrip;
+      state.comments = nextList;
       state.replies.set(parsed.number, { updatedAt: parsed.updatedAt, count: 0, items: [] });
       markThreadSeen(parsed, repo);
-      await idbPut(idbCommentsKey(repo), state.comments);
+      if (parsed.anchor && !shaMatches(parsed.anchor.sha, state.commitSha)) {
+        await resolveCommentAnchors({ includeNumbers: [parsed.number], skipRender: true });
+      }
       state.cmtDraft = null;
       state.cmtActiveNum = parsed.number;
       state.cmtView = 'thread';
@@ -4247,8 +5277,8 @@
       if (state.tab !== 'sync') render();
       else { refreshCommentsStatusHint(); updateCommentsTopBtn(); }
       renderCommentsDrawer();
-      if (!(parsed.labels || []).includes(CMT_LABEL)) {
-        showToast(`Posted #${parsed.number} (note: label dropped — push access needed)`);
+      if (expectedLabel && !(parsed.labels || []).includes(expectedLabel)) {
+        showToast(`Posted #${parsed.number} (note: ${expectedLabel} label dropped — push access needed)`);
       } else {
         showToast(`Comment #${parsed.number} posted`);
       }
@@ -4310,7 +5340,7 @@
       state.cmtReplyDrafts.delete(num);
       state.cmtReplyBusy = false;
       await idbPut(idbRepliesKey(repo, num), entry);
-      await idbPut(idbCommentsKey(repo), state.comments);
+      await idbPut(idbCommentsKey(repo, state.commentsTrip), state.comments);
       if (state.tab !== 'sync') render();
       renderCommentsDrawer();
       const bodyEl = document.querySelector('#cmtDrawer .cmt-d-body');
@@ -4336,10 +5366,14 @@
         body: JSON.stringify({ state: nextState })
       });
       if (!res.ok) { showToast(explainIssueWriteError(res.status)); return; }
-      const updated = parseCommentIssue(await res.json());
+      const curTrip = cleanTripName(cfg.trip);
+      const updated = parseCommentIssue(await res.json(), { repo, trip: curTrip });
       state.comments = state.comments.map((t) => (t.number === num ? updated : t));
       markThreadSeen(updated, repo);
-      await idbPut(idbCommentsKey(repo), state.comments);
+      await idbPut(idbCommentsKey(repo, curTrip), state.comments);
+      if (nextState === 'open' && updated.anchor) {
+        await resolveCommentAnchors({ includeNumbers: [num], skipRender: true });
+      }
       if (state.tab !== 'sync') render();
       else { refreshCommentsStatusHint(); updateCommentsTopBtn(); }
       renderCommentsDrawer({ preserveInput: true });
@@ -4377,7 +5411,6 @@
     if (curComposeTa && state.cmtDraft) state.cmtDraft.body = curComposeTa.value;
     const curReplyTa = opts.preserveInput ? document.getElementById('cmtReplyText') : null;
     if (curReplyTa && state.cmtActiveNum) state.cmtReplyDrafts.set(state.cmtActiveNum, curReplyTa.value);
-    const cfg = getGhCfg();
     const login = activeAuthLogin();
     const refreshSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
     const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
@@ -4385,7 +5418,10 @@
 
     if (state.cmtView === 'compose' && state.cmtDraft) {
       const d = state.cmtDraft;
-      const loc = [d.file !== 'plan.md' ? d.file : '', d.sectionTitle || d.section || 'General'].filter(Boolean).join(' · ');
+      const missingSha = !!(d.lineStart && !/^[0-9a-f]{40}$/i.test(d.commitSha || ''));
+      const refTag = d.lineStart
+        ? `${d.file}:${formatLineSpan(d.lineStart, d.lineEnd)}${d.commitSha ? ` @ ${d.commitSha.slice(0, 7)}` : ''}`
+        : '';
       drawer.innerHTML = `
         <div class="cmt-d-head">
           <div class="cmt-d-title">
@@ -4398,8 +5434,10 @@
         </div>
         <div class="cmt-d-body">
           ${renderAccessNoticeHtml()}
+          ${missingSha ? `<div class="cmt-notice">No synced commit SHA for this file yet. Tap <strong>Pull</strong> in <strong>Sync</strong> to pin to an exact line, or post without a line anchor.<div style="margin-top:7px"><button type="button" class="btn sm" id="cmtDropAnchorBtn">Remove line anchor</button></div></div>` : ''}
           <div style="margin-bottom:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0">
-            <span class="cmt-tag is-wrap">${escapeHtml(loc)}</span>
+            <span class="cmt-tag is-wrap">${escapeHtml(d.lineStart ? (d.sectionTitle || d.file) : 'General')}</span>
+            ${refTag ? `<span class="cmt-tag is-mono is-wrap">${escapeHtml(refTag)}</span>` : ''}
           </div>
           ${d.quote ? `<div class="cmt-quote-box">${escapeHtml(d.quote)}</div>` : ''}
           ${login ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Posting as <strong>@${escapeHtml(login)}</strong></div>` : ''}
@@ -4407,10 +5445,24 @@
           ${d.error ? `<div class="cmt-err">${escapeHtml(d.error)}</div>` : ''}
           <div class="btn-group" style="justify-content:flex-end">
             <button type="button" class="btn sm" id="cmtCancelBtn"${d.submitting ? ' disabled' : ''}>Cancel</button>
-            <button type="button" class="btn solid sm" id="cmtSubmitBtn"${d.submitting ? ' disabled' : ''}>${d.submitting ? 'Posting…' : 'Comment'}</button>
+            <button type="button" class="btn solid sm" id="cmtSubmitBtn"${(d.submitting || missingSha) ? ' disabled' : ''}>${d.submitting ? 'Posting…' : 'Comment'}</button>
           </div>
         </div>
       `;
+      const dropBtn = drawer.querySelector('#cmtDropAnchorBtn');
+      if (dropBtn) {
+        dropBtn.onclick = () => {
+          if (!state.cmtDraft) return;
+          state.cmtDraft.file = '';
+          state.cmtDraft.commitSha = '';
+          state.cmtDraft.lineStart = 0;
+          state.cmtDraft.lineEnd = 0;
+          state.cmtDraft.shortSection = '';
+          state.cmtDraft.sectionTitle = 'General';
+          state.cmtDraft.error = '';
+          renderCommentsDrawer({ preserveInput: true });
+        };
+      }
       drawer.querySelector('#cmtCloseBtn').onclick = closeCommentsDrawer;
       drawer.querySelector('#cmtBackBtn').onclick = () => { state.cmtDraft = null; openCommentsList(); };
       drawer.querySelector('#cmtCancelBtn').onclick = () => {
@@ -4425,10 +5477,17 @@
       const th = state.comments.find((t) => t.number === state.cmtActiveNum);
       if (!th) { state.cmtView = 'list'; renderCommentsDrawer(); return; }
       const rep = state.replies.get(th.number);
-      const outdated = isThreadOutdated(th);
-      const loc = [th.file !== 'plan.md' ? th.file : '', th.sectionTitle || th.section || 'General'].filter(Boolean).join(' · ');
+      const st = getThreadAnchorState(th);
+      const statusHint = explainAnchorStatus(st, th);
+      const refLabel = formatAnchorRef(th);
+      const safeAnchorUrl = th.anchor?.url ? sanitizeHref(th.anchor.url) : '';
+      const nowLabel = (st.status === 'mapped' && (st.shifted || st.renamed))
+        ? `now ${st.renamed ? st.file + ':' : 'L'}${formatLineSpan(st.lineStart, st.lineEnd)}`
+        : '';
       const replyDraft = state.cmtReplyDrafts.get(th.number) || '';
-      const canJump = !!(th.section || th.file !== 'plan.md');
+      const canJump = canJumpToThread(st);
+      const jumpLabel = st.status === 'outdated' ? 'Jump to section' : 'Jump to line';
+      const showTitle = shouldShowIssueTitle(th);
       drawer.innerHTML = `
         <div class="cmt-d-head">
           <div class="cmt-d-title">
@@ -4444,20 +5503,24 @@
           </div>
         </div>
         <div class="cmt-d-body">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px;min-width:0">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px;min-width:0">
             <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0;flex:1">
-              <span class="cmt-tag is-wrap">${escapeHtml(loc)}</span>
-              ${outdated ? '<span class="cmt-tag is-warn">Outdated quote</span>' : ''}
+              ${st.section?.secTitle ? `<span class="cmt-tag is-wrap">${escapeHtml(st.section.secTitle)}</span>` : (!th.anchor ? '<span class="cmt-tag">General</span>' : '')}
+              ${safeAnchorUrl ? `<a class="cmt-tag is-mono is-wrap" href="${escapeHtml(safeAnchorUrl)}" target="_blank" rel="noopener" title="View exact line at ${escapeHtml(th.anchor.sha)} on GitHub">${escapeHtml(refLabel)} ↗</a>` : ''}
+              ${nowLabel ? `<span class="cmt-tag is-mono" title="Mapped to current commit">${escapeHtml(nowLabel)}</span>` : ''}
+              ${st.status === 'outdated' ? `<span class="cmt-tag is-warn" title="${escapeHtml(statusHint)}">Outdated</span>` : ''}
+              ${st.status === 'unmapped' ? `<span class="cmt-tag" title="${escapeHtml(statusHint)}">Unmapped</span>` : ''}
             </div>
-            ${canJump ? '<button type="button" class="cmt-icon-btn" id="cmtJumpBtn" style="font-size:11.5px;color:var(--accent);flex-shrink:0">Jump to text</button>' : ''}
+            ${canJump ? `<button type="button" class="cmt-icon-btn" id="cmtJumpBtn" style="font-size:11.5px;color:var(--accent);flex-shrink:0;min-height:22px;padding:1px 5px">${jumpLabel}</button>` : ''}
           </div>
+          ${showTitle ? `<div class="cmt-thread-title">${escapeHtml(th.title)}</div>` : ''}
           ${th.quote ? `<div class="cmt-quote-box">${escapeHtml(th.quote)}</div>` : ''}
           <div class="cmt-msg">
             <div class="cmt-msg-head">
               <span class="cmt-author">${escapeHtml(th.author)}</span>
               <span class="cmt-time" title="${escapeHtml(th.createdAt)}">${escapeHtml(formatRelTime(th.createdAt))}</span>
             </div>
-            ${renderMarkdownLines(th.text.split(/\r?\n/), { compact: true })}
+            ${th.text ? renderMarkdownLines(th.text.split(/\r?\n/), { compact: true }) : ''}
           </div>
           ${rep ? rep.items.map((r) => `
             <div class="cmt-msg">
@@ -4517,10 +5580,23 @@
           ${renderAccessNoticeHtml()}
           ${shown.length ? shown.map((t) => {
             const unread = isThreadUnread(t);
-            const outdated = t.state === 'open' && isThreadOutdated(t);
-            const shortLoc = t.file !== 'plan.md'
-              ? (t.section && t.section !== 'intro' ? `${t.file.replace(/\.md$/i, '')} · ${t.section}` : t.file)
-              : (t.section && !t.section.includes(':') ? t.section : (t.sectionTitle || 'General'));
+            const st = getThreadAnchorState(t);
+            const outdated = t.state === 'open' && st.status === 'outdated';
+            const unmapped = t.state === 'open' && st.status === 'unmapped';
+            let shortLoc = 'General';
+            if (t.anchor) {
+              const origSpan = formatLineSpan(t.anchor.lineStart, t.anchor.lineEnd);
+              const dispFile = t.file || t.anchor.path;
+              if (st.status === 'mapped') {
+                const curSpan = formatLineSpan(st.lineStart, st.lineEnd);
+                shortLoc = st.section?.shortLabel ? `${st.section.shortLabel} · L${curSpan}` : `${st.file}:${curSpan}`;
+              } else if (st.section?.shortLabel) {
+                shortLoc = `${st.section.shortLabel} · L${origSpan}`;
+              } else {
+                shortLoc = `${dispFile}:${origSpan}`;
+              }
+            }
+            const showTitle = shouldShowIssueTitle(t);
             const repTxt = t.replyCount ? `${t.replyCount} repl${t.replyCount === 1 ? 'y' : 'ies'}` : 'No replies';
             return `
               <div class="cmt-card${unread ? ' is-unread' : ''}" data-open-thread="${t.number}">
@@ -4529,12 +5605,14 @@
                     ${unread ? '<span class="cmt-dot" title="New activity"></span>' : ''}
                     <strong style="flex-shrink:0">#${t.number}</strong>
                     <span class="cmt-tag">${escapeHtml(shortLoc)}</span>
-                    ${outdated ? '<span class="cmt-tag is-warn">Outdated</span>' : ''}
+                    ${outdated ? `<span class="cmt-tag is-warn" title="${escapeHtml(explainAnchorStatus(st, t))}">Outdated</span>` : ''}
+                    ${unmapped ? `<span class="cmt-tag" title="${escapeHtml(explainAnchorStatus(st, t))}">Unmapped</span>` : ''}
                   </div>
                   <span style="flex-shrink:0">${escapeHtml(formatRelTime(t.updatedAt || t.createdAt))}</span>
                 </div>
+                ${showTitle ? `<div class="cmt-card-title">${escapeHtml(t.title)}</div>` : ''}
                 ${t.quote ? `<div class="cmt-quote-box is-clamp">${escapeHtml(t.quote)}</div>` : ''}
-                <div class="cmt-card-snippet">${escapeHtml(t.text)}</div>
+                ${t.text ? `<div class="cmt-card-snippet">${escapeHtml(stripMdInline(t.text))}</div>` : ''}
                 <div class="cmt-card-foot">
                   <span>${escapeHtml(t.author)}</span>
                   <span>${repTxt}</span>
@@ -4545,7 +5623,7 @@
             <div class="cmt-empty">
               ${state.cmtFilter === 'closed'
                 ? 'No resolved comments yet.'
-                : 'No open comments.<br>Highlight any sentence to comment, hover a line, or tap <strong>Pick a line</strong>.'}
+                : 'No open comments.<br>Hover a line, tap <strong>Pick a line</strong>, or select text to quote and comment.'}
             </div>
           `}
         </div>
@@ -4567,14 +5645,7 @@
         else renderCommentsDrawer();
       };
       drawer.querySelector('#cmtNewGenBtn').onclick = () => {
-        const curFile = (state.tab === 'notes' && state.activeDoc) ? state.activeDoc : 'plan.md';
-        const curDoc = curFile !== 'plan.md' ? state.docs.find((d) => d.name === curFile) : null;
-        openCommentComposer({
-          file: curFile,
-          section: curDoc ? 'intro' : '',
-          sectionTitle: curDoc ? curDoc.shortTitle : 'General',
-          quote: ''
-        }, true);
+        openCommentComposer(null, true);
       };
       drawer.querySelectorAll('[data-open-thread]').forEach((card) => {
         card.onclick = () => openCommentThread(Number(card.dataset.openThread), { fromList: true, jump: true });
@@ -4613,13 +5684,19 @@
     const secStart = startEl.closest('[data-cmt-sec]');
     const secEnd = endEl.closest('[data-cmt-sec]');
     if (!secStart || secStart !== secEnd) { hideSelectionBtn(); return; }
+    const span = rangeLineSpan(range, secStart);
+    if (!span) { hideSelectionBtn(); return; }
     const quote = extractRangeQuote(range);
     if (quote.length < 2) { hideSelectionBtn(); return; }
+    const file = secStart.dataset.cmtFile || 'plan.md';
 
     pendingSelection = {
-      file: secStart.dataset.cmtFile || 'plan.md',
-      section: secStart.dataset.cmtSec || '',
-      sectionTitle: secStart.dataset.cmtSecTitle || secStart.dataset.cmtSec || 'General',
+      file,
+      commitSha: getFileCommitSha(file),
+      lineStart: span.lineStart,
+      lineEnd: span.lineEnd,
+      shortSection: secStart.dataset.cmtShort || '',
+      sectionTitle: secStart.dataset.cmtSecTitle || file,
       quote
     };
     btn.innerHTML = `${CMT_PLUS_SVG}<span>Comment</span>`;
@@ -4887,11 +5964,15 @@
       if (repoChanged) {
         lastBranchesFetchAt = 0;
         lastCommentsFetchAt = 0;
+        state.commitSha = '';
         state.comments = [];
         state.commentsRepo = '';
+        state.commentsTrip = '';
+        state.cmtDiffs = { headSha: '', entries: {} };
         state.replies.clear();
         state.commentsAccess = 'unknown';
         state.docs = [];
+        state.docsCommitSha = '';
         state.docsError = '';
         state.activeDoc = '';
       }
@@ -4905,7 +5986,7 @@
     const handleRepoSwitch = async () => {
       const nextCfg = persistSyncForm({ resetOnRepoChange: true });
       if (!nextCfg.repo) return;
-      await loadCachedComments(nextCfg.repo);
+      await loadCachedComments(nextCfg.repo, nextCfg.trip);
       if (navigator.onLine !== false) {
         await Promise.all([discoverRepoTrips(nextCfg), discoverRepoBranches(nextCfg)]);
       }
@@ -5077,7 +6158,7 @@
     if (state.tab !== 'sync' && cfg.repo && state.annotateMode) {
       const ab = document.createElement('div');
       ab.className = 'branch-banner';
-      ab.innerHTML = `<span>Comment mode — tap any line's bubble to comment (or highlight text).</span><button type="button" class="ghost-btn">Done</button>`;
+      ab.innerHTML = `<span>Comment mode — tap any line's bubble to comment (or select text to quote).</span><button type="button" class="ghost-btn">Done</button>`;
       ab.querySelector('button').onclick = () => {
         setAnnotateMode(false);
         if (state.cmtDrawerOpen) renderCommentsDrawer();
@@ -5160,10 +6241,16 @@
       const item = rowBtn.closest('[data-cmt-item]');
       const sec = rowBtn.closest('[data-cmt-sec]');
       if (item && sec) {
+        const file = sec.dataset.cmtFile || 'plan.md';
+        const lineStart = Number(item.dataset.line) || 0;
+        const lineEnd = Number(item.dataset.lineEnd) || lineStart;
         openCommentComposer({
-          file: sec.dataset.cmtFile || 'plan.md',
-          section: sec.dataset.cmtSec || '',
-          sectionTitle: sec.dataset.cmtSecTitle || sec.dataset.cmtSec || 'General',
+          file,
+          commitSha: getFileCommitSha(file),
+          lineStart,
+          lineEnd,
+          shortSection: sec.dataset.cmtShort || '',
+          sectionTitle: sec.dataset.cmtSecTitle || file,
           quote: extractItemQuote(item)
         }, false);
       }
@@ -5207,14 +6294,6 @@
         e.preventDefault();
         openSiblingDoc(docTarget);
         return;
-      }
-    }
-    const hlEl = tEl.closest('mark.cmt-hl');
-    if (hlEl && !tEl.closest('a, code.copyable, button')) {
-      const sel = window.getSelection ? window.getSelection() : null;
-      if (!sel || sel.isCollapsed) {
-        const first = (hlEl.dataset.threads || '').split(/\s+/).filter(Boolean)[0];
-        if (first) openCommentThread(Number(first), { fromList: false });
       }
     }
   });
@@ -5295,8 +6374,11 @@
     const text = await file.text();
     state.md = text;
     state.sha = '';
+    state.commitSha = '';
+    state.docsCommitSha = '';
     lsSet(keyMd(), text);
     lsRemove(keySha());
+    lsRemove(keyCommit());
     lsRemove(keySynced());
     idbPut(idbMdKey(), text);
     state.parsed = parsePlan(text);
@@ -5323,8 +6405,9 @@
     }
     const prevDocs = state.docs.length;
     const prevCmts = state.comments.length;
+    const prevDiffs = Object.keys(state.cmtDiffs.entries || {}).length;
     await Promise.all([loadCachedDocs(), loadCachedComments()]);
-    if (state.docs.length !== prevDocs || state.comments.length !== prevCmts) needRender = true;
+    if (state.docs.length !== prevDocs || state.comments.length !== prevCmts || Object.keys(state.cmtDiffs.entries || {}).length !== prevDiffs) needRender = true;
     if (needRender && state.md && state.tab !== 'sync') render();
     else updateCommentsTopBtn();
   }
@@ -5357,7 +6440,12 @@
       const md = await res.text();
       if (/^\s*<!doctype\s+html/i.test(md)) throw new Error('HTML fallback');
       state.md = md;
+      state.sha = '';
+      state.commitSha = '';
+      state.docsCommitSha = '';
       lsSet(keyMd(), md);
+      lsRemove(keySha());
+      lsRemove(keyCommit());
       await idbPut(idbMdKey(), md);
       state.parsed = parsePlan(md);
       if (state.tab !== 'sync') render();
